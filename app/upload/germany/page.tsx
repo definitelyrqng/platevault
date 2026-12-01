@@ -1251,8 +1251,8 @@ export default function GermanyUploadPage() {
                     <p className="text-zinc-600">Suffix 0–9, 0H–9H, 0E–9E identifies vehicle</p>
                   </>}
                   {category === "red" && <>
-                    <p><span className="font-mono text-zinc-200">B-041234</span> — 04 Dealer</p>
-                    <p><span className="font-mono text-zinc-200">B-061234</span> — 06 Trade</p>
+                    <p><span className="font-mono text-zinc-200">B-041234</span> — 04 Short-term (old)</p>
+                    <p><span className="font-mono text-zinc-200">B-061234</span> — 06 Dealer</p>
                     <p className="text-zinc-600">Red background · no EU band</p>
                   </>}
                   {category === "official" && <>

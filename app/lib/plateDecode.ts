@@ -147,9 +147,16 @@ function decodeGermany(t: string): Decoded | null {
   // red plates: M 06 12345
   if ((m = rest.match(/^(0[4-7])[\s-]*(\d{1,5})$/))) {
     const red = RED_PLATE_CODES.find((c) => c.code === m![1]);
-    return { ...base, kind: "Red plate", plateType: `de-red-${m[1]}-single`,
-      parts: [dp.parts, { text: m[1], title: red ? red.label.split("— ")[1] : "Red plate code", detail: `${m[1]} marks a red plate: ${red ? red.label.split("— ")[1].toLowerCase() : ""}. Red plates are valid for several vehicles and carry no inspection sticker.` }, { text: m[2], title: "Number", detail: "The running number of the red plate." }],
-      facts: dp.facts };
+    const RED_DETAIL: Record<string, { kind: string; detail: string; facts: string[] }> = {
+      "04": { kind: "Red short-term plate (old)", detail: "04 marks short-term plates (Kurzzeitkennzeichen). Until 1998 they were red like this one; today's short-term plates are different (a yellow field on the right).", facts: ["Short-term plates are for a single transfer or test trip, not for everyday driving."] },
+      "05": { kind: "Red plate for inspection organisations", detail: "05 is issued to technical inspection bodies and experts (TÜV, DEKRA and similar) for test drives.", facts: ["Vehicles on 05 plates are exempt from vehicle tax."] },
+      "06": { kind: "Dealer plate (red)", detail: "06 is the dealer plate: car dealers, manufacturers and workshops use it for test drives, transfers and trips to the workshop with vehicles that are not registered.", facts: ["It is not for private use or for commuting, and one plate can be used on several vehicles."] },
+      "07": { kind: "Oldtimer plate (red)", detail: "07 is for owners of historic vehicles: events, test drives, transfers and trips to the workshop. It is an alternative to the H plate for occasional use.", facts: ["Red 07 plates are one of the few red plates a private person can get."] },
+    };
+    const rd = RED_DETAIL[m[1]];
+    return { ...base, kind: rd.kind, plateType: `de-red-${m[1]}-single`,
+      parts: [dp.parts, { text: m[1], title: red ? red.label.split("— ")[1] : "Red plate code", detail: rd.detail }, { text: m[2], title: "Number", detail: "Up to three more digits follow the 0x series." }],
+      facts: [...dp.facts, ...rd.facts, "Red plates are not tied to one vehicle and carry no inspection sticker."] };
   }
 
   // short-term / export plates with a validity date: M 12345 26.11.26, CHA-259B 03/01/07, M AB 123 A 12.04.27

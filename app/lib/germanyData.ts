@@ -836,7 +836,7 @@ export const GERMANY_CATEGORIES: GermanyCategory[] = [
   { id: "seasonal-h",      label: "Seasonal Oldtimer",    emoji: "🗓️", desc: "Seasonal H-Kennzeichen — seasonal historic vehicle plate",              group: "special"   },
   { id: "seasonal-electric", label: "Seasonal Electric", emoji: "⚡", desc: "Seasonal electric vehicle plate — E suffix plus the season", group: "special"   },
   { id: "electric",        label: "Electric (E)",         emoji: "⚡", desc: "E-Kennzeichen — electric or hydrogen vehicle, E suffix",                group: "special"   },
-  { id: "red",             label: "Red Plate",            emoji: "🔴", desc: "Rotes Kennzeichen — dealer / inspection / trade / oldtimer collector",  group: "special"   },
+  { id: "red",             label: "Red Plate",            emoji: "🔴", desc: "Rotes Kennzeichen — 04 old short-term · 05 inspection · 06 dealer · 07 oldtimer",  group: "special"   },
   { id: "official",        label: "Official / Consulate", emoji: "🏢", desc: "Official services & consulates — REGION-123456",                        group: "special"   },
   // Official
   { id: "state-authority", label: "State Authority",      emoji: "🏛️", desc: "State parliament / government vehicles (BBL, THL, NRW…)",              group: "official"  },
@@ -873,10 +873,10 @@ export const GERMANY_PLATE_FORMATS: GermanyPlateFormat[] = [
 
 // ── Red plate sub-types ───────────────────────────────────────────────────────
 export const RED_PLATE_CODES = [
-  { code: "04", label: "04 — Dealer Plate" },
-  { code: "05", label: "05 — Technical Inspection" },
-  { code: "06", label: "06 — Trade Plates" },
-  { code: "07", label: "07 — Oldtimer Collector" },
+  { code: "04", label: "04 — Short-term (old red plates, until 1998)" },
+  { code: "05", label: "05 — Inspection organisations (TÜV, DEKRA…)" },
+  { code: "06", label: "06 — Dealers, manufacturers & workshops" },
+  { code: "07", label: "07 — Oldtimer owners" },
 ] as const;
 
 export type RedPlateCode = "04" | "05" | "06" | "07";
@@ -1183,10 +1183,10 @@ export const PLATE_TYPE_LABELS: Record<string, string> = {
   "de-transferable-us":     "Transferable — US-Style",
   "de-transferable-moto":   "Transferable — Motorcycle",
   "de-transferable":        "Transferable (Wechselkennzeichen)",
-  "de-red-04":              "Red Plate — 04 Dealer",
-  "de-red-05":              "Red Plate — 05 Technical Inspection",
-  "de-red-06":              "Red Plate — 06 Trade Plates",
-  "de-red-07":              "Red Plate — 07 Oldtimer Collector",
+  "de-red-04":              "Red Plate — 04 Short-term (old)",
+  "de-red-05":              "Red Plate — 05 Inspection",
+  "de-red-06":              "Red Plate — 06 Dealer",
+  "de-red-07":              "Red Plate — 07 Oldtimer",
   "de-official-single":     "Official — Single-line",
   "de-official-double":     "Official — Two-line",
   "de-official-us":         "Official — US-Style",
