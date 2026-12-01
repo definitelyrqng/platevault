@@ -211,7 +211,7 @@ function decodeGermany(t: string): Decoded | null {
 function decodeAustria(t: string): Decoded | null {
   // diplomatic: WD-56, WK 12
   let m = t.match(/^([BGKNOSTVW][DK])[\s-]+(\d{1,4})$/);
-  if (m) return { country: "austria", kind: "Diplomatic / consular plate", text: t,
+  if (m) return { country: "austria", kind: "Diplomatic / consular plate", text: t, plateType: "at-diplomatic-single-euroband",
     parts: [{ text: m[1], title: m[1][1] === "D" ? "Diplomatic (D)" : "Consular (K)", detail: `${m[1][0]} is the federal state of registration; D marks diplomats, K consular staff.` }, { text: m[2], title: "Number", detail: "The running number of the vehicle." }], facts: [] };
   m = t.match(/^([A-ZÄÖÜ]{1,2})[\s-]*(\d{1,5})[\s-]*([A-Z]{1,2})?$/);
   if (!m) return null;
@@ -223,7 +223,7 @@ function decodeAustria(t: string): Decoded | null {
     : [{ text: m[1], title: `District: ${district!.name.replace(/ District$/, "")}`, detail: `${m[1]} is the code of ${district!.name}. The district is where the car was registered.` }];
   parts.push({ text: m[2], title: "Number", detail: "Up to five digits." });
   if (m[3]) parts.push({ text: m[3], title: "Letters", detail: "One or two letters picked at registration; no meaning of their own." });
-  return { country: "austria", kind: special ? "Special-service plate" : "Austrian plate", text: t, parts, facts: [],
+  return { country: "austria", kind: special ? "Special-service plate" : "Austrian plate", text: t, parts, facts: [], plateType: special ? "at-official-single-no-euroband" : "at-regular-single-euroband",
     regionCode: district && !special ? m[1] : undefined, regionName: district?.name.replace(/ District$/, "") };
 }
 
@@ -232,7 +232,7 @@ function decodeCzech(t: string): Decoded | null {
   if (!m) return null;
   const region = CZECH_REGIONS_2001.find((r) => r.code === m[2]);
   if (!region) return null;
-  return { country: "czech", kind: "Czech plate (2001 system)", text: t,
+  return { country: "czech", kind: "Czech plate (2001 system)", text: t, plateType: "cz-car2001-single-euro",
     parts: [
       { text: m[1], title: "Series", detail: "The first digit is a running series; it has no regional meaning." },
       { text: m[2], title: `Region: ${region.name.replace(" (alt.)", "")}`, detail: `${m[2]} is the region where the vehicle was first registered: ${region.name}.` },
@@ -243,13 +243,13 @@ function decodeCzech(t: string): Decoded | null {
 
 function decodeCroatia(t: string): Decoded | null {
   let m = t.match(/^(\d{3})[\s-]+([A-Z])[\s-]+(\d{1,3})$/);
-  if (m && CROATIA_DIPLOMATIC_CODES[m[1]]) return { country: "croatia", kind: "Diplomatic plate", text: t,
+  if (m && CROATIA_DIPLOMATIC_CODES[m[1]]) return { country: "croatia", kind: "Diplomatic plate", text: t, plateType: "diplomatic__single-line",
     parts: [{ text: m[1], title: `Country: ${CROATIA_DIPLOMATIC_CODES[m[1]]}`, detail: `${m[1]} is the code of ${CROATIA_DIPLOMATIC_CODES[m[1]]}.` }, { text: m[2], title: "Category letter", detail: "A letter for the type of mission." }, { text: m[3], title: "Number", detail: "Vehicle number." }], facts: [] };
   m = t.match(/^([A-ZČĆŽŠĐ]{2})[\s-]*(\d{3,4})[\s-]*([A-ZČĆŽŠĐ]{1,2})$/);
   if (!m) return null;
   const r = CROATIA_REGIONS.find((x) => x.code === m![1]);
   if (!r) return null;
-  return { country: "croatia", kind: "Croatian plate", text: t,
+  return { country: "croatia", kind: "Croatian plate", text: t, plateType: "regular__single-line-euroband",
     parts: [{ text: m[1], title: `Town: ${r.city}`, detail: `${m[1]} is the code of ${r.city}, where the vehicle was registered.` }, { text: m[2], title: "Number", detail: "Three or four digits." }, { text: m[3], title: "Letters", detail: "One or two letters; no meaning of their own." }],
     facts: [], regionCode: m[1], regionName: r.city };
 }
@@ -259,7 +259,7 @@ function decodeBulgaria(t: string): Decoded | null {
   if (!m) return null;
   const r = BULGARIA_REGIONS.find((x) => x.code === m[1]);
   if (!r) return null;
-  return { country: "bulgaria", kind: "Bulgarian plate", text: t,
+  return { country: "bulgaria", kind: "Bulgarian plate", text: t, plateType: "standard__single-euroband",
     parts: [{ text: m[1], title: `Province: ${r.province.replace(" Province", "")}`, detail: `${m[1]} is the code of ${r.province}, where the vehicle was registered.` }, { text: m[2], title: "Number", detail: "Four digits." }, { text: m[3], title: "Letters", detail: "Two letters; no meaning of their own." }],
     facts: [], regionCode: m[1], regionName: r.province.replace(" Province", "") };
 }
@@ -269,7 +269,7 @@ function decodeAlbania(t: string): Decoded | null {
   if (!m) return null;
   const r = getAlbaniaRegion(m[1]);
   if (!r) return null;
-  return { country: "albania", kind: "Albanian plate", text: t,
+  return { country: "albania", kind: "Albanian plate", text: t, plateType: "car-1993-single",
     parts: [{ text: m[1], title: `District: ${r.city}`, detail: `${m[1]} is the code of ${r.district}. It only appears on plates issued 1993–2010; newer Albanian plates no longer show a region.` }, { text: m[2], title: "Number", detail: "Three digits." }, { text: m[3], title: "Letters", detail: "Two letters." }],
     facts: [], regionCode: m[1], regionName: r.city };
 }
@@ -277,18 +277,18 @@ function decodeAlbania(t: string): Decoded | null {
 function decodeBosnia(t: string): Decoded | null {
   const LETTERS = "Letters are limited to A, E, J, K, M, O and T, the seven letters that look the same in the Latin and the Cyrillic alphabet.";
   let m = t.match(/^TA[\s-]*(\d{6})$/);
-  if (m) return { country: "bosnia", kind: "Taxi plate", text: t,
+  if (m) return { country: "bosnia", kind: "Taxi plate", text: t, plateType: "taxi__single-euroband",
     parts: [{ text: "TA", title: "Taxi", detail: "TA marks a taxi." }, { text: m[1], title: "Number", detail: "Six digits." }], facts: [] };
   m = t.match(/^(TT|MT)[\s-]*(\d{6})$/);
-  if (m) return { country: "bosnia", kind: m[1] === "TT" ? "Testing plate" : "Portable plate", text: t,
+  if (m) return { country: "bosnia", kind: m[1] === "TT" ? "Testing plate" : "Portable plate", text: t, plateType: "provisional__single-euroband",
     parts: [{ text: m[1], title: m[1] === "TT" ? "Testne tablice (testing)" : "Prenosne tablice (portable)", detail: m[1] === "TT" ? "TT plates are red testing plates used on vehicles being tested or delivered." : "MT plates are red portable plates that can be moved between vehicles." }, { text: m[2], title: "Number", detail: "Six digits." }],
     facts: [] };
   m = t.match(/^(\d{2,4})[\s-]+([AEJKMOT])[\s-]+(\d{3})$/);
-  if (m && BOSNIA_DIPLOMATIC_CODES[m[1]]) return { country: "bosnia", kind: "Diplomatic plate", text: t,
+  if (m && BOSNIA_DIPLOMATIC_CODES[m[1]]) return { country: "bosnia", kind: "Diplomatic plate", text: t, plateType: "diplomatic__single-no-euroband",
     parts: [{ text: m[1], title: `Country: ${BOSNIA_DIPLOMATIC_CODES[m[1]]}`, detail: `${m[1]} is the code of ${BOSNIA_DIPLOMATIC_CODES[m[1]]}.` }, { text: m[2], title: "Letter", detail: LETTERS }, { text: m[3], title: "Number", detail: "Three digits." }],
     facts: ["Diplomatic plates are blue with gold lettering and have no euroband."] };
   m = t.match(/^([AEJKMOT])(\d{2})[\s-]+([AEJKMOT])[\s-]+(\d{3})$/);
-  if (m) return { country: "bosnia", kind: "Bosnian plate", text: t,
+  if (m) return { country: "bosnia", kind: "Bosnian plate", text: t, plateType: "regular__single-euroband",
     parts: [
       { text: `${m[1]}${m[2]}`, title: "First block: letter and two digits", detail: "The first part of the series (A00 to O99 and so on). It is just a series, not a place." },
       { text: m[3], title: "Middle letter", detail: LETTERS },
@@ -297,7 +297,7 @@ function decodeBosnia(t: string): Decoded | null {
     facts: ["Since 1998 Bosnian and Herzegovinian plates are deliberately not tied to a town or canton: a plate does not tell you where the car was registered.",
       "Agricultural vehicles use the same format on a green plate, so the text alone cannot tell them apart."] };
   m = t.match(/^(\d{3})[\s-]+([AEJKMOT])[\s-]+(\d{3})$/);
-  if (m) return { country: "bosnia", kind: "1998 system plate", text: t,
+  if (m) return { country: "bosnia", kind: "1998 system plate", text: t, plateType: "year-1998__single-no-euroband",
     parts: [{ text: m[1], title: "Series", detail: "Three digits. This older format was used before the reform." }, { text: m[2], title: "Letter", detail: LETTERS }, { text: m[3], title: "Number", detail: "Three digits." }], facts: [] };
   return null;
 }
