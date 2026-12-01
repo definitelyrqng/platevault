@@ -165,7 +165,8 @@ function decodeGermany(t: string): Decoded | null {
     const date = `${m[4]}.${m[5]}.${yy}`;
     const isExport = !!(m[1] || m[3]);                     // short-term plates (yellow) carry digits only
     const printed = `${m[4]}/${m[5]}/${m[6]}`;
-    return { ...base, kind: isExport ? "Export plate" : "Short-term plate", plateType: isExport ? "de-export-single" : "de-transit-5day-single",
+    const plateText = `${d[1]} ${m[1] ? m[1] + " " : ""}${m[2]}${m[3]} ${m[4]}.${m[5]}.${m[6].slice(-2)}`;    // the form the upload page uses: dotted date, space after the letters
+    return { ...base, text: plateText, kind: isExport ? "Export plate" : "Short-term plate", plateType: isExport ? "de-export-single" : "de-transit-5day-single",
       parts: [dp.parts, ...(m[1] ? [{ text: m[1], title: "Letters", detail: "The identification letters." }] : []),
         { text: `${m[2]}${m[3]}`, title: "Number", detail: m[3] ? "The running number; the letter is part of the series." : "The running number." },
         { text: printed, title: `Valid until ${date}`, detail: isExport ? "Export plates (Ausfuhrkennzeichen) are valid for a limited time so a vehicle can be driven out of the country; the date is the day they expire." : "Short-term plates (yellow) are valid for up to 5 days; the date is the day they expire." }],
