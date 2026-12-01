@@ -152,12 +152,16 @@ function decodeGermany(t: string): Decoded | null {
       facts: dp.facts };
   }
 
-  // short-term / export plates: M 12345 26.11.26 or M AB 123 12.04.27
-  if ((m = rest.match(/^(?:([A-Z]{1,3})[\s-]*)?(\d{1,6})\s+(\d{2})\.(\d{2})\.(\d{2})$/))) {
-    const date = `${m[3]}.${m[4]}.20${m[5]}`;
-    const isExport = !!m[1];
+  // short-term / export plates with a validity date: M 12345 26.11.26, CHA-259B 03/01/07, M AB 123 A 12.04.27
+  if ((m = rest.match(/^(?:([A-Z]{1,3})[\s-]*)?(\d{1,6})\s*([A-Z]?)\s+(\d{2})[./\-](\d{2})[./\-](\d{2}|\d{4})$/))) {
+    const yy = m[6].length === 2 ? `20${m[6]}` : m[6];
+    const date = `${m[4]}.${m[5]}.${yy}`;
+    const isExport = !!(m[1] || m[3]);                     // short-term plates (yellow) carry digits only
+    const printed = `${m[4]}/${m[5]}/${m[6]}`;
     return { ...base, kind: isExport ? "Export plate" : "Short-term plate", plateType: isExport ? "de-export-single" : "de-transit-5day-single",
-      parts: [dp.parts, ...(m[1] ? [{ text: m[1], title: "Letters", detail: "The identification letters." }] : []), { text: m[2], title: "Number", detail: "The running number." }, { text: `${m[3]}.${m[4]}.${m[5]}`, title: `Valid until ${date}`, detail: isExport ? "Export plates (yellow) are valid for a limited time to drive a vehicle out of the country." : "Short-term plates (yellow) are valid for up to 5 days." }],
+      parts: [dp.parts, ...(m[1] ? [{ text: m[1], title: "Letters", detail: "The identification letters." }] : []),
+        { text: `${m[2]}${m[3]}`, title: "Number", detail: m[3] ? "The running number; the letter is part of the series." : "The running number." },
+        { text: printed, title: `Valid until ${date}`, detail: isExport ? "Export plates (Ausfuhrkennzeichen) are valid for a limited time so a vehicle can be driven out of the country; the date is the day they expire." : "Short-term plates (yellow) are valid for up to 5 days; the date is the day they expire." }],
       facts: dp.facts };
   }
 
