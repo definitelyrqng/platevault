@@ -287,6 +287,11 @@ export default function LegalPage() {
                     <td className="py-2 text-zinc-400">Art. 6(1)(f) — legitimate interest</td>
                   </tr>
                   <tr>
+                    <td className="py-2 pr-4 text-zinc-300">Security monitoring (visit alerts)</td>
+                    <td className="py-2 pr-4 text-zinc-400">Country and region derived from the connection, the page visited; the IP address is not stored or sent</td>
+                    <td className="py-2 text-zinc-400">Art. 6(1)(f) — legitimate interest</td>
+                  </tr>
+                  <tr>
                     <td className="py-2 pr-4 text-zinc-300">Legal compliance</td>
                     <td className="py-2 pr-4 text-zinc-400">Any data required by law</td>
                     <td className="py-2 text-zinc-400">Art. 6(1)(c) — legal obligation</td>

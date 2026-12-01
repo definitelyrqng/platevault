@@ -12,6 +12,7 @@ import { getMaintenanceSettings } from "@/app/lib/maintenance";
 import { getAnnouncement } from "@/app/lib/announcement";
 import { getDirectNotice } from "@/app/lib/directNotice";
 import DirectVisitNotice from "./components/DirectVisitNotice";
+import GeoAlertBeacon from "./components/GeoAlertBeacon";
 import { getSessionUser, getUnreadCount } from "@/app/lib/session";
 import { AuthProvider } from "./components/AuthProvider";
 
@@ -72,6 +73,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <AnnouncementBanner {...announcement} />
           <NavProgress />
           <DirectVisitNotice {...directNotice} />
+          <GeoAlertBeacon />
           <SidebarGate />
           <div className="min-h-[70vh]">{children}</div>
           <footer className="mb-20 border-t border-zinc-800/60 md:mb-0">
