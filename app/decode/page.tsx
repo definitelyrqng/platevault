@@ -13,7 +13,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
   const { q } = await searchParams;
   return {
     title: "Plate Decoder — what does a license plate mean?",
-    description: "Type any license plate and see what every part means: district, state, plate type, season, electric or historic marks, diplomatic country codes, federal agencies and more. Germany, Austria, Czechia, Croatia, Bulgaria, Albania.",
+    description: "Type any license plate and see what every part means: district, state, plate type, season, electric or historic marks, diplomatic country codes, federal agencies and more. Germany, Austria, Czechia, Croatia, Bulgaria, Albania, Bosnia.",
     alternates: { canonical: "/decode" },
     robots: q ? { index: false, follow: true } : undefined,     // result pages are not indexed, only the tool itself
   };
@@ -30,6 +30,7 @@ const EXAMPLES: { text: string; note: string }[] = [
   { text: "W 12345 A", note: "Vienna" },
   { text: "1A2 3456", note: "Prague" },
   { text: "ZG 1234-AB", note: "Zagreb" },
+  { text: "A12-E-345", note: "Bosnia" },
 ];
 
 export default async function DecodePage({ searchParams }: { searchParams: Promise<{ q?: string; c?: string }> }) {
@@ -168,7 +169,7 @@ export default async function DecodePage({ searchParams }: { searchParams: Promi
         <section className="mt-10 grid gap-4 text-sm leading-relaxed text-zinc-400 sm:grid-cols-3">
           {[
             { t: "German plates", d: "District (B, M, HH…), state, E for electric, H for historic, seasonal months, red and short-term plates, diplomatic country codes, federal ministries, police and military." },
-            { t: "More countries", d: "Austrian districts and special services, Czech regions, Croatian towns, Bulgarian provinces and Albanian districts." },
+            { t: "More countries", d: "Austrian districts and special services, Czech regions, Croatian towns, Bulgarian provinces, Albanian districts and Bosnian series." },
             { t: "Built from the archive", d: "Every result links to the plates other members spotted there, and to the region on the map." },
           ].map((b) => (
             <div key={b.t} className="rounded-2xl border border-zinc-800/70 bg-zinc-900/30 p-5">

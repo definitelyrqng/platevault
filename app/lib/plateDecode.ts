@@ -8,6 +8,7 @@ import { CZECH_REGIONS_2001 } from "./czechData";
 import { CROATIA_REGIONS, CROATIA_DIPLOMATIC_CODES } from "./croatiaData";
 import { BULGARIA_REGIONS } from "./bulgariaData";
 import { getAlbaniaRegion } from "./albaniaRegions";
+import { BOSNIA_DIPLOMATIC_CODES } from "./bosniaData";
 
 /** One printed piece of a plate and what it means. */
 export type DecodedPart = { text: string; title: string; detail: string };
@@ -273,11 +274,39 @@ function decodeAlbania(t: string): Decoded | null {
     facts: [], regionCode: m[1], regionName: r.city };
 }
 
+function decodeBosnia(t: string): Decoded | null {
+  const LETTERS = "Letters are limited to A, E, J, K, M, O and T, the seven letters that look the same in the Latin and the Cyrillic alphabet.";
+  let m = t.match(/^TA[\s-]*(\d{6})$/);
+  if (m) return { country: "bosnia", kind: "Taxi plate", text: t,
+    parts: [{ text: "TA", title: "Taxi", detail: "TA marks a taxi." }, { text: m[1], title: "Number", detail: "Six digits." }], facts: [] };
+  m = t.match(/^(TT|MT)[\s-]*(\d{6})$/);
+  if (m) return { country: "bosnia", kind: m[1] === "TT" ? "Testing plate" : "Portable plate", text: t,
+    parts: [{ text: m[1], title: m[1] === "TT" ? "Testne tablice (testing)" : "Prenosne tablice (portable)", detail: m[1] === "TT" ? "TT plates are red testing plates used on vehicles being tested or delivered." : "MT plates are red portable plates that can be moved between vehicles." }, { text: m[2], title: "Number", detail: "Six digits." }],
+    facts: [] };
+  m = t.match(/^(\d{2,4})[\s-]+([AEJKMOT])[\s-]+(\d{3})$/);
+  if (m && BOSNIA_DIPLOMATIC_CODES[m[1]]) return { country: "bosnia", kind: "Diplomatic plate", text: t,
+    parts: [{ text: m[1], title: `Country: ${BOSNIA_DIPLOMATIC_CODES[m[1]]}`, detail: `${m[1]} is the code of ${BOSNIA_DIPLOMATIC_CODES[m[1]]}.` }, { text: m[2], title: "Letter", detail: LETTERS }, { text: m[3], title: "Number", detail: "Three digits." }],
+    facts: ["Diplomatic plates are blue with gold lettering and have no euroband."] };
+  m = t.match(/^([AEJKMOT])(\d{2})[\s-]+([AEJKMOT])[\s-]+(\d{3})$/);
+  if (m) return { country: "bosnia", kind: "Bosnian plate", text: t,
+    parts: [
+      { text: `${m[1]}${m[2]}`, title: "First block: letter and two digits", detail: "The first part of the series (A00 to O99 and so on). It is just a series, not a place." },
+      { text: m[3], title: "Middle letter", detail: LETTERS },
+      { text: m[4], title: "Number", detail: "Three digits, counted up within the series." },
+    ],
+    facts: ["Since 1998 Bosnian and Herzegovinian plates are deliberately not tied to a town or canton: a plate does not tell you where the car was registered.",
+      "Agricultural vehicles use the same format on a green plate, so the text alone cannot tell them apart."] };
+  m = t.match(/^(\d{3})[\s-]+([AEJKMOT])[\s-]+(\d{3})$/);
+  if (m) return { country: "bosnia", kind: "1998 system plate", text: t,
+    parts: [{ text: m[1], title: "Series", detail: "Three digits. This older format was used before the reform." }, { text: m[2], title: "Letter", detail: LETTERS }, { text: m[3], title: "Number", detail: "Three digits." }], facts: [] };
+  return null;
+}
+
 // ─────────────────────────────── entry point ───────────────────────────────
 
-export const DECODER_COUNTRIES = ["germany", "austria", "czech", "croatia", "bulgaria", "albania"] as const;
+export const DECODER_COUNTRIES = ["germany", "austria", "czech", "croatia", "bulgaria", "albania", "bosnia"] as const;
 const DECODERS: Record<string, (t: string) => Decoded | null> = {
-  germany: decodeGermany, austria: decodeAustria, czech: decodeCzech, croatia: decodeCroatia, bulgaria: decodeBulgaria, albania: decodeAlbania,
+  germany: decodeGermany, austria: decodeAustria, czech: decodeCzech, croatia: decodeCroatia, bulgaria: decodeBulgaria, albania: decodeAlbania, bosnia: decodeBosnia,
 };
 
 /** Decodes a plate. With no country, every country is tried and all matches are returned (first = most likely). */
