@@ -182,7 +182,7 @@ function decodeGermany(t: string): Decoded | null {
     parts.push({ text: digits, title: "Number", detail: "One to four digits." });
     const facts = [...dp.facts];
     const total = d[1].length + letters.length + digits.length + (suffix ? 1 : 0);
-    if (total > 8) facts.push(`With ${total} characters this is longer than the 8 a standard plate can hold: check the spelling.`);
+    if (total > 8) return null;                            // a German plate holds 8 characters at most (district + letters + digits + E/H): not a real plate
     let kind = "Regular plate";
     let cat = "regular";
     if (suffix === "E") {
