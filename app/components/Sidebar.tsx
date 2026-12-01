@@ -21,6 +21,7 @@ const MORE_ITEMS = [
   { href: "/companies",   label: "Companies",   icon: "building" },
   { href: "/polls",       label: "Polls",       icon: "chart-dots" },
   { href: "/challenges",  label: "Challenges",  icon: "target" },
+  { href: "/decode",      label: "Plate decoder", icon: "search" },
   { href: "/quiz",        label: "Quiz",        icon: "question-mark" },
   { href: "/rules",       label: "Rules",       icon: "books" },
 ];
