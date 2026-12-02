@@ -2,7 +2,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { prisma } from "@/app/lib/prisma";
 
-export type SessionUser = { id: string; numericId: number; username: string; role: string };
+export type SessionUser = { id: string; numericId: number; username: string; role: string; avatarUrl: string | null };
 
 /**
  * The logged-in user for this request, or null. Cached per request, so the
@@ -13,7 +13,7 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   if (!token) return null;
   const session = await prisma.session.findUnique({
     where: { token },
-    select: { expiresAt: true, user: { select: { id: true, numericId: true, username: true, role: true } } },
+    select: { expiresAt: true, user: { select: { id: true, numericId: true, username: true, role: true, avatarUrl: true } } },
   });
   if (!session || session.expiresAt < new Date()) return null;
   return session.user;

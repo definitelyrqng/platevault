@@ -246,10 +246,12 @@ export default function Sidebar() {
 
               <div className="relative hidden md:block">
                 <button onClick={() => toggle("user")} aria-expanded={open === "user"} aria-label="Account menu"
-                  className={`grid h-9 w-9 place-items-center rounded-full text-xs font-bold uppercase ring-1 transition ${
+                  className={`grid h-9 w-9 place-items-center overflow-hidden rounded-full text-xs font-bold uppercase ring-1 transition ${
                     open === "user" ? "bg-indigo-600 text-white ring-indigo-400" : "bg-zinc-800 text-zinc-200 ring-zinc-700 hover:ring-zinc-500"
                   }`}>
-                  {me.username.slice(0, 2)}
+                  {me.avatarUrl
+                    ? <img src={me.avatarUrl} alt="" className="h-full w-full object-cover" />
+                    : me.username.slice(0, 2)}
                 </button>
                 {open === "user" && (
                   <div className="absolute right-0 top-full mt-2 w-56 rounded-xl border border-zinc-800 bg-zinc-900 p-1.5 shadow-2xl shadow-black/50">
@@ -302,9 +304,9 @@ export default function Sidebar() {
               ? { href: "/notifications", icon: "bell", label: "Alerts", badge: unread }
               : { href: "/leaderboard",   icon: "trophy", label: "Top" },
             me
-              ? { href: `/u/${me.numericId}`, icon: "user", label: "Profile" }
+              ? { href: `/u/${me.numericId}`, icon: "user", label: "Profile", image: me.avatarUrl }
               : { href: "/login",             icon: "user", label: "Log in" },
-          ] as Array<{ href: string; icon: string; label: string; cta?: boolean; badge?: number }>
+          ] as Array<{ href: string; icon: string; label: string; cta?: boolean; badge?: number; image?: string | null }>
         ).map((item) => {
           const active = isActive(item.href);
           return (
@@ -313,7 +315,9 @@ export default function Sidebar() {
                 item.cta ? "bg-indigo-600 px-4 text-white" : active ? "text-white" : "text-zinc-500 hover:text-zinc-300"
               }`}>
               <span className="relative">
-                <Icon name={item.icon} size={20} />
+                {item.image
+                  ? <img src={item.image} alt="" className={`h-5 w-5 rounded-full object-cover ring-1 ${active ? "ring-white" : "ring-zinc-700"}`} />
+                  : <Icon name={item.icon} size={20} />}
                 {item.badge ? (
                   <span className="absolute -right-1.5 -top-1 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-rose-500 px-0.5 text-[8px] font-bold text-white">
                     {item.badge > 9 ? "9+" : item.badge}
