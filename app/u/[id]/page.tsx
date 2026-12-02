@@ -5,6 +5,8 @@ import UserAdminPanel from "./UserAdminPanel";
 import Flag from "@/app/components/Flag";
 import { getCountryMeta } from "@/app/lib/countries";
 import FollowButton from "@/app/components/FollowButton";
+import SpotCard, { PhotoPill } from "@/app/components/SpotCard";
+import { countVehicles, countVehiclesBy } from "@/app/lib/vehicles";
 
 
 export const dynamic = "force-dynamic";
@@ -108,11 +110,11 @@ export default async function UserProfilePage({
           numericId: true,
           country: true,
           plateText: true,
+          plateType: true,
           imageUrl: true,
           brand: true,
           model: true,
-          createdAt: true,
-          _count: { select: { likes: true } },
+          _count: { select: { likes: true, comments: true } },
         },
         where: { deletedAt: null, ...(viewerIsMod ? {} : { hidden: false }) },
         orderBy: { createdAt: "desc" },
@@ -135,7 +137,7 @@ export default async function UserProfilePage({
   const pinnedSpots = user.pinnedSpotIds.length > 0
     ? await prisma.upload.findMany({
         where: { id: { in: user.pinnedSpotIds }, deletedAt: null, ...(viewerIsMod ? {} : { hidden: false }) },
-        select: { id: true, numericId: true, plateText: true, imageUrl: true, country: true, brand: true, model: true, _count: { select: { likes: true } } },
+        select: { id: true, numericId: true, plateText: true, plateType: true, imageUrl: true, country: true, brand: true, model: true, _count: { select: { likes: true, comments: true } } },
       })
     : [];
   // Re-order to match pinnedSpotIds order
@@ -149,7 +151,8 @@ export default async function UserProfilePage({
     // For achievements + country completion, fetch lightweight data for ALL uploads
     prisma.upload.findMany({
       where: { userId: user.id, deletedAt: null, hidden: false },
-      select: { country: true, createdAt: true },
+      select: { id: true, country: true, plateText: true, tags: true, imageUrl: true },
+      orderBy: { createdAt: "desc" },
     }),
     prisma.pollVote.count({ where: { userId: user.id } }),
   ]);
@@ -158,18 +161,26 @@ export default async function UserProfilePage({
   const totalSpots = allUploadsForStats.length;
   const countriesSpotted = new Set(allUploadsForStats.map((u) => u.country)).size;
 
-  type Achievement = { icon: string; label: string; desc: string; earned: boolean };
+  const likes = likesAgg._count._all;
+  type Achievement = { icon: string; label: string; desc: string; have: number; goal: number };
   const ACHIEVEMENTS: Achievement[] = [
-    { icon: "📷", label: "First Spot",      desc: "Upload your first plate",        earned: totalSpots >= 1 },
-    { icon: "🔟", label: "Ten Spots",        desc: "Upload 10 plates",               earned: totalSpots >= 10 },
-    { icon: "💯", label: "Century",          desc: "Upload 100 plates",              earned: totalSpots >= 100 },
-    { icon: "5️⃣0️⃣0️⃣", label: "Half Thousand", desc: "Upload 500 plates",           earned: totalSpots >= 500 },
-    { icon: "🌍", label: "Globe Trotter",   desc: "Spot plates from 3 countries",   earned: countriesSpotted >= 3 },
-    { icon: "🗺️", label: "World Explorer",  desc: "Spot plates from 10 countries",  earned: countriesSpotted >= 10 },
-    { icon: "🗳️", label: "Voter",           desc: "Cast your first poll vote",      earned: pollVoteCount >= 1 },
-    { icon: "❤️", label: "Crowd Pleaser",   desc: "Receive 50 likes",               earned: likesAgg._count._all >= 50 },
-    { icon: "🏆", label: "Fan Favourite",   desc: "Receive 500 likes",              earned: likesAgg._count._all >= 500 },
+    { icon: "📷", label: "First Spot",     desc: "Upload your first plate",       have: totalSpots,       goal: 1 },
+    { icon: "🔟", label: "Ten Spots",      desc: "Upload 10 plates",              have: totalSpots,       goal: 10 },
+    { icon: "💯", label: "Century",        desc: "Upload 100 plates",             have: totalSpots,       goal: 100 },
+    { icon: "🚀", label: "Half Thousand",  desc: "Upload 500 plates",             have: totalSpots,       goal: 500 },
+    { icon: "🌍", label: "Globe Trotter",  desc: "Spot plates from 3 countries",  have: countriesSpotted, goal: 3 },
+    { icon: "🗺️", label: "World Explorer", desc: "Spot plates from 10 countries", have: countriesSpotted, goal: 10 },
+    { icon: "🗳️", label: "Voter",          desc: "Cast your first poll vote",     have: pollVoteCount,    goal: 1 },
+    { icon: "❤️", label: "Crowd Pleaser",  desc: "Receive 50 likes",              have: likes,            goal: 50 },
+    { icon: "🏆", label: "Fan Favourite",  desc: "Receive 500 likes",             have: likes,            goal: 500 },
   ];
+  const earnedCount = ACHIEVEMENTS.filter((x) => x.have >= x.goal).length;
+
+  // vehicles, not photos: a plate spotted twice counts once
+  const plateCount = countVehicles(allUploadsForStats);
+  const byCountry = [...countVehiclesBy(allUploadsForStats, (u) => u.country)].sort((x, y) => y[1] - x[1]);
+  const topCountryCount = byCountry[0]?.[1] ?? 1;
+  const mosaic = allUploadsForStats.slice(0, 5);
 
   // ─── Country completion ────────────────────────────────────────────────────
   // Total countries that have at least one spot in the archive
@@ -193,92 +204,77 @@ export default async function UserProfilePage({
   const memberSince = fmtMonthYear(user.createdAt);
   const badge = roleBadge(user.role);
 
+  const actionCls = "rounded-xl border border-zinc-700 bg-zinc-900/80 px-4 py-2 text-sm font-medium text-zinc-200 backdrop-blur transition-colors hover:border-indigo-500 hover:text-white";
+  const panel = "rounded-2xl border border-zinc-800/70 bg-zinc-900/30 p-5";
+  const panelTitle = "text-xs font-bold uppercase tracking-widest text-zinc-500";
+  const stats = [
+    { label: "Spots", value: user._count.uploads, hint: "photos uploaded", hot: false },
+    { label: "Plates", value: plateCount, hint: "each counted once", hot: false },
+    { label: "Countries", value: countriesSpotted, hint: `of ${totalArchiveCountries} in the archive`, hot: false },
+    { label: "Likes", value: likes, hint: "from the community", hot: false },
+    { label: "Streak", value: user.currentStreak, hint: `best ${user.longestStreak} day${user.longestStreak !== 1 ? "s" : ""}`, hot: user.currentStreak > 0 },
+  ];
+
   return (
-    <main className="mx-auto w-full max-w-6xl px-4 sm:px-6 py-8">
-      <section className="relative overflow-hidden rounded-3xl border border-zinc-800 bg-zinc-900/40">
-        {/* Banner */}
-        {user.bannerUrl ? (
-          <div className="h-44 sm:h-56 overflow-hidden">
-            <img src={user.bannerUrl} alt="Profile banner" className="w-full h-full object-cover" />
-            <div className="absolute inset-x-0 top-0 h-44 sm:h-56 bg-gradient-to-b from-transparent to-zinc-900/40 pointer-events-none" />
-          </div>
-        ) : (
-          <div className="relative h-40 sm:h-48" style={{ background: "linear-gradient(135deg, oklch(0.13 0.04 275) 0%, oklch(0.10 0.02 260) 50%, oklch(0.12 0.03 290) 100%)" }}>
-            {/* Decorative glow — must stay inside the banner and never catch clicks */}
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_20%_50%,rgba(99,102,241,0.15),transparent)]" />
-          </div>
-        )}
+    <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      {/* ─── Header ───────────────────────────────────────────────────────── */}
+      <section className="overflow-hidden rounded-3xl border border-zinc-800/70 bg-zinc-900/40">
+        <div className="relative h-44 overflow-hidden bg-zinc-900 sm:h-64">
+          {user.bannerUrl ? (
+            <img src={user.bannerUrl} alt="" className="h-full w-full object-cover" />
+          ) : mosaic.length > 0 ? (
+            // no banner yet: the member's own latest photos make one
+            <div className="flex h-full w-full">
+              {mosaic.map((u, i) => (
+                <img key={u.id} src={u.imageUrl} alt="" className={`h-full min-w-0 flex-1 object-cover opacity-60 ${i > 2 ? "hidden sm:block" : ""}`} />
+              ))}
+            </div>
+          ) : (
+            <div className="h-full w-full bg-[radial-gradient(ellipse_80%_100%_at_20%_40%,rgba(99,102,241,0.25),transparent)]" />
+          )}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/30 to-transparent" />
+        </div>
 
-        <div className="px-6 pb-8 pt-0 sm:px-8">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex items-end gap-5">
-              {/* Avatar */}
-              <div className="relative shrink-0 -mt-14">
-                {user.avatarUrl ? (
-                  <img
-                    src={user.avatarUrl}
-                    alt={user.username}
-                    className="h-28 w-28 rounded-3xl object-cover ring-4 ring-zinc-950 shadow-xl"
-                  />
-                ) : (
-                  <div className="grid h-28 w-28 place-items-center rounded-3xl bg-gradient-to-br from-indigo-800/60 to-zinc-900 ring-4 ring-zinc-950 shadow-xl">
-                    <span className="text-3xl font-black text-zinc-100">{initials}</span>
-                  </div>
-                )}
-                <div className="absolute -bottom-1 -right-1 grid h-7 w-7 place-items-center rounded-full bg-zinc-900 border border-zinc-700">
-                  <span className="text-[10px] font-mono text-zinc-400">#{user.numericId}</span>
-                </div>
+        <div className="relative px-5 pb-6 sm:px-8">
+          <div className="-mt-16 flex flex-col items-center gap-4 text-center md:flex-row md:items-end md:text-left">
+            {user.avatarUrl ? (
+              <img src={user.avatarUrl} alt={user.username} className="h-32 w-32 shrink-0 rounded-full object-cover shadow-2xl ring-4 ring-zinc-950" />
+            ) : (
+              <div className="grid h-32 w-32 shrink-0 place-items-center rounded-full bg-gradient-to-br from-indigo-700 to-zinc-900 shadow-2xl ring-4 ring-zinc-950">
+                <span className="text-4xl font-black text-zinc-50">{initials}</span>
               </div>
+            )}
 
-              <div className="pb-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <div className="text-3xl font-black text-zinc-50 sm:text-4xl tracking-tight">@{user.username}</div>
-                  {badge.label && (
-                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badge.cls}`}>{badge.label}</span>
-                  )}
-                </div>
-                <div className="mt-1.5 text-sm text-zinc-500">Spotting since {memberSince}</div>
+            <div className="min-w-0 flex-1 md:pb-1">
+              <div className="flex flex-wrap items-center justify-center gap-2.5 md:justify-start">
+                <h1 className="break-all text-3xl font-black tracking-tight text-zinc-50 sm:text-4xl">@{user.username}</h1>
+                {badge.label && <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badge.cls}`}>{badge.label}</span>}
               </div>
+              <p className="mt-1.5 text-sm text-zinc-400">
+                Member #{user.numericId} · <span title={`Joined ${relativeDays(user.createdAt)}`}>Spotting since {memberSince}</span>
+              </p>
             </div>
 
-            {/* Action buttons */}
-            <div className="shrink-0 self-end flex items-center gap-2">
+            <div className="flex shrink-0 flex-wrap items-center justify-center gap-2 md:pb-1">
               {isOwnProfile ? (
                 <>
-                  <a href="/settings/profile"
-                    className="rounded-xl border border-zinc-700 bg-zinc-800/60 hover:bg-zinc-700/60 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors">
-                    Edit profile
-                  </a>
-                  <a href="/stats"
-                    className="rounded-xl border border-zinc-700 bg-zinc-800/60 hover:bg-zinc-700/60 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors">
-                    My Stats
-                  </a>
+                  <a href="/settings/profile" className={actionCls}>Edit profile</a>
+                  <a href="/stats" className={actionCls}>My stats</a>
                 </>
               ) : (
                 <>
                   <FollowButton targetNumericId={user.numericId} />
-                  {sessionUserId && (
-                    <a href={`/messages?with=${user.numericId}`}
-                      className="rounded-xl border border-zinc-700 bg-zinc-800/60 hover:bg-zinc-700/60 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors">
-                      💬 Message
-                    </a>
-                  )}
+                  {sessionUserId && <a href={`/messages?with=${user.numericId}`} className={actionCls}>Message</a>}
                 </>
               )}
             </div>
           </div>
 
-          {/* Bio */}
           {user.bio ? (
-            <p className="mt-5 max-w-2xl text-sm leading-relaxed text-zinc-300">{user.bio}</p>
+            <p className="mx-auto mt-5 max-w-2xl whitespace-pre-line text-center text-sm leading-relaxed text-zinc-300 md:mx-0 md:text-left">{user.bio}</p>
           ) : isOwnProfile ? (
-            <a href="/settings/profile"
-              className="mt-5 inline-block rounded-2xl border border-dashed border-zinc-700 bg-zinc-950/20 px-4 py-3 text-sm text-zinc-500 hover:border-indigo-700/60 hover:text-zinc-400 transition-colors">
-              + Add a bio to your profile
-            </a>
-          ) : (
-            <p className="mt-5 text-sm text-zinc-600 italic">No bio yet. A mystery!</p>
-          )}
+            <a href="/settings/profile" className="mt-5 block text-center text-sm text-indigo-300 hover:text-indigo-200 md:text-left">+ Add a bio to your profile</a>
+          ) : null}
 
           {/* Ban notice — shown to the banned user themselves */}
           {isOwnProfile && isBanned && (
@@ -313,169 +309,104 @@ export default async function UserProfilePage({
               actorRole={viewerRole}
             />
           )}
+
+          <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-zinc-800/70 bg-zinc-800/70 sm:grid-cols-5">
+            {stats.map((x, i) => (
+              <div key={x.label} className={`bg-zinc-950 px-4 py-3.5 text-center ${i === stats.length - 1 ? "col-span-2 sm:col-span-1" : ""}`}>
+                <dt className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{x.label}</dt>
+                <dd className={`mt-1 text-2xl font-bold tabular-nums ${x.hot ? "text-amber-400" : "text-zinc-50"}`}>{x.hot && "🔥 "}{x.value.toLocaleString()}</dd>
+                <dd className="truncate text-xs text-zinc-600">{x.hint}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
-      <section className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <a href="#spots" className="rounded-2xl border border-zinc-800 bg-gradient-to-b from-zinc-900/60 to-zinc-900/20 p-5 hover:border-indigo-800/60 hover:bg-indigo-950/20 hover:shadow-md hover:shadow-indigo-950/40 transition-all group">
-          <div className="text-xs uppercase tracking-wider text-zinc-500 group-hover:text-indigo-500 transition-colors">Uploads</div>
-          <div className="mt-1.5 text-3xl font-semibold text-zinc-50 group-hover:text-indigo-200 transition-colors">{user._count.uploads}</div>
-          <div className="mt-1 text-xs text-zinc-500 group-hover:text-indigo-400 transition-colors">View all spots ↓</div>
-        </a>
-        {[
-          { label: "Likes received", value: likesAgg._count._all, hint: "from the community" },
-          { label: "Member since", value: memberSince, hint: `Joined ${relativeDays(user.createdAt)}` },
-        ].map((s) => (
-          <div key={s.label} className="rounded-2xl border border-zinc-800 bg-gradient-to-b from-zinc-900/60 to-zinc-900/20 p-5 hover:border-zinc-700 transition-colors">
-            <div className="text-xs uppercase tracking-wider text-zinc-500">{s.label}</div>
-            <div className="mt-1.5 text-3xl font-semibold text-zinc-50">{s.value}</div>
-            <div className="mt-1 text-xs text-zinc-500">{s.hint}</div>
-          </div>
-        ))}
-        {/* Streak card */}
-        <div className={`rounded-2xl border p-5 transition-colors ${
-          user.currentStreak > 0
-            ? "border-amber-800/50 bg-gradient-to-b from-amber-950/30 to-zinc-900/20 hover:border-amber-700/60"
-            : "border-zinc-800 bg-gradient-to-b from-zinc-900/60 to-zinc-900/20 hover:border-zinc-700"
-        }`}>
-          <div className="text-xs uppercase tracking-wider text-zinc-500">Upload Streak</div>
-          <div className={`mt-1.5 text-3xl font-semibold flex items-center gap-2 ${user.currentStreak > 0 ? "text-amber-300" : "text-zinc-50"}`}>
-            {user.currentStreak > 0 && <span>🔥</span>}
-            {user.currentStreak}
-            <span className="text-base font-normal text-zinc-500">days</span>
-          </div>
-          <div className="mt-1 text-xs text-zinc-500">
-            Best: {user.longestStreak} day{user.longestStreak !== 1 ? "s" : ""}
-          </div>
-        </div>
-      </section>
-
-      {/* ─── Achievements ─────────────────────────────────────────────────────── */}
-      <section className="mt-6">
-        <div className="mb-3 flex items-center gap-3">
-          <h2 className="text-lg font-semibold text-zinc-100">Achievements</h2>
-          <span className="ml-auto text-xs text-zinc-500">
-            {ACHIEVEMENTS.filter((a) => a.earned).length}/{ACHIEVEMENTS.length} earned
-          </span>
-        </div>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-9">
-          {ACHIEVEMENTS.map((a) => (
-            <div
-              key={a.label}
-              title={a.desc}
-              className={`relative flex flex-col items-center gap-1 rounded-2xl border p-3 text-center transition-all ${
-                a.earned
-                  ? "border-indigo-800/50 bg-indigo-950/20 hover:border-indigo-700/60 hover:bg-indigo-950/30"
-                  : "border-zinc-800/60 bg-zinc-900/20 opacity-40 grayscale"
-              }`}
-            >
-              <span className="text-2xl">{a.icon}</span>
-              <span className={`text-[10px] font-semibold leading-tight ${a.earned ? "text-indigo-300" : "text-zinc-500"}`}>
-                {a.label}
-              </span>
-              {a.earned && (
-                <span className="absolute -top-1.5 -right-1.5 h-3.5 w-3.5 rounded-full bg-indigo-500 ring-2 ring-zinc-950" />
-              )}
+      <div className="mt-8 grid gap-8 lg:grid-cols-[280px_minmax(0,1fr)]">
+        {/* ─── Side column (below the spots on small screens) ─────────────── */}
+        <aside className="order-2 space-y-4 lg:order-1">
+          <section className={panel}>
+            <div className="flex items-center justify-between">
+              <h2 className={panelTitle}>Countries</h2>
+              <span className="text-xs tabular-nums text-zinc-500">{completionPct}% of the archive</span>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ─── Country completion ───────────────────────────────────────────────── */}
-      <section className="mt-4 rounded-2xl border border-zinc-800 bg-gradient-to-b from-zinc-900/60 to-zinc-900/20 p-5">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-3">
-            <h2 className="text-sm font-semibold text-zinc-100">Country Completion</h2>
-          </div>
-          <span className="text-xs text-zinc-400">
-            <span className="font-semibold text-indigo-300">{countriesSpotted}</span>
-            <span className="text-zinc-600"> / {totalArchiveCountries}</span>
-            <span className="ml-1.5 text-zinc-500">countries</span>
-          </span>
-        </div>
-        <div className="h-2 w-full rounded-full bg-zinc-800 overflow-hidden">
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-indigo-400 transition-all"
-            style={{ width: `${completionPct}%` }}
-          />
-        </div>
-        <div className="mt-1.5 text-right text-xs text-zinc-500">{completionPct}%</div>
-      </section>
-
-      <section id="spots" className="mt-10">
-        {/* ─── Pinned spots ─── */}
-        {pinnedOrdered.length > 0 && (
-          <div className="mb-8">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="h-5 w-1 rounded-full bg-amber-500" />
-              <h2 className="text-base font-semibold text-zinc-100 flex items-center gap-2">
-                <svg className="h-4 w-4 text-amber-400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                Pinned
-              </h2>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-zinc-800">
+              <div className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-indigo-400" style={{ width: `${completionPct}%` }} />
             </div>
-            <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
-              {pinnedOrdered.map((u) => {
-                const meta = getCountryMeta(u.country);
-                const carLabel = [u.brand, u.model].filter(Boolean).join(" ");
+            {byCountry.length === 0 ? (
+              <p className="mt-3 text-sm text-zinc-500">No countries yet.</p>
+            ) : (
+              <ul className="mt-3 space-y-1">
+                {byCountry.map(([country, n]) => {
+                  const meta = getCountryMeta(country);
+                  return (
+                    <li key={country}>
+                      <a href={`/c/${country}`} className="relative flex items-center gap-2.5 overflow-hidden rounded-lg px-2 py-1.5 text-sm transition-colors hover:bg-zinc-800/50">
+                        <span className="absolute inset-y-0 left-0 rounded-lg bg-indigo-500/10" style={{ width: `${(n / topCountryCount) * 100}%` }} />
+                        <span className="relative leading-none"><Flag iso={meta.iso} size="sm" /></span>
+                        <span className="relative min-w-0 flex-1 truncate text-zinc-200">{meta.name}</span>
+                        <span className="relative text-xs tabular-nums text-zinc-400">{n.toLocaleString()}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <section className={panel}>
+            <div className="flex items-center justify-between">
+              <h2 className={panelTitle}>Achievements</h2>
+              <span className="text-xs tabular-nums text-zinc-500">{earnedCount}/{ACHIEVEMENTS.length}</span>
+            </div>
+            <ul className="mt-3 space-y-2.5">
+              {ACHIEVEMENTS.map((x) => {
+                const earned = x.have >= x.goal;
                 return (
-                  <a key={u.id} href={`/spot/${u.numericId}`}
-                    className="group rounded-2xl overflow-hidden border border-amber-900/40 hover:border-amber-600/60 hover:shadow-xl hover:shadow-amber-950/30 hover:-translate-y-0.5 transition-all block bg-zinc-900/50">
-                    <div className="relative overflow-hidden" style={{ aspectRatio: "16/9" }}>
-                      <img src={u.imageUrl} alt={u.plateText} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" loading="lazy" />
-                      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                      <div className="absolute top-2 right-2"><Flag iso={meta.iso} /></div>
-                      <div className="absolute top-2 left-2">
-                        <span className="text-[10px] font-bold text-amber-400 bg-amber-950/80 border border-amber-800/50 rounded-full px-2 py-0.5 backdrop-blur-sm">★ Pinned</span>
-                      </div>
+                  <li key={x.label} className="flex items-center gap-3">
+                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border text-lg ${earned ? "border-indigo-700/60 bg-indigo-950/40" : "border-zinc-800 bg-zinc-950/50 opacity-50 grayscale"}`}>{x.icon}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className={`truncate text-sm font-medium ${earned ? "text-zinc-100" : "text-zinc-400"}`}>{x.label}</p>
+                      <p className="truncate text-xs text-zinc-600">{x.desc}</p>
+                      {!earned && (
+                        <div className="mt-1 h-1 overflow-hidden rounded-full bg-zinc-800">
+                          <div className="h-full rounded-full bg-indigo-500/70" style={{ width: `${Math.min(100, (x.have / x.goal) * 100)}%` }} />
+                        </div>
+                      )}
                     </div>
-                    <div className="px-3 py-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-mono text-sm font-bold tracking-widest text-zinc-100 group-hover:text-amber-200 transition-colors truncate">{u.plateText}</span>
-                        {u._count.likes > 0 && <span className="text-xs text-rose-400 font-semibold shrink-0">♥ {u._count.likes}</span>}
-                      </div>
-                      {carLabel && <div className="text-xs text-zinc-500 mt-0.5 truncate">{carLabel}</div>}
-                    </div>
-                  </a>
+                    <span className={`shrink-0 text-xs tabular-nums ${earned ? "text-indigo-300" : "text-zinc-600"}`}>{earned ? "✓" : `${x.have}/${x.goal}`}</span>
+                  </li>
                 );
               })}
-            </div>
-          </div>
-        )}
+            </ul>
+          </section>
+        </aside>
 
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <h2 className="text-lg font-bold text-zinc-100">Spots</h2>
-          <span className="text-xs text-zinc-500">{user._count.uploads} total</span>
-        </div>
-        {user.uploads.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 px-6 py-10 text-center">
-            <div className="mt-4 text-sm font-medium text-zinc-200">No spots yet</div>
-            <p className="mt-1 text-xs text-zinc-500">When @{user.username} uploads their first plate, it will appear here.</p>
+        {/* ─── Spots ──────────────────────────────────────────────────────── */}
+        <div id="spots" className="order-1 min-w-0 scroll-mt-20 lg:order-2">
+          {pinnedOrdered.length > 0 && page === 1 && (
+            <section className="mb-8 rounded-2xl border border-amber-900/40 bg-amber-950/10 p-4 sm:p-5">
+              <h2 className="mb-4 text-xs font-bold uppercase tracking-widest text-amber-400">★ Pinned</h2>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3">
+                {pinnedOrdered.map((u) => <SpotCard key={u.id} spot={u} badge={<PhotoPill tone="rare">★</PhotoPill>} />)}
+              </div>
+            </section>
+          )}
+
+          <div className="mb-4 flex items-center justify-between gap-4 border-b border-zinc-800/60 pb-3">
+            <h2 className="text-lg font-bold text-zinc-50">Latest spots</h2>
+            <span className="text-xs text-zinc-500">{user._count.uploads.toLocaleString()} total</span>
           </div>
-        ) : (
-          <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {user.uploads.map((u) => {
-              const meta = getCountryMeta(u.country);
-              const carLabel = [u.brand, u.model].filter(Boolean).join(" ");
-              return (
-                <a key={u.id} href={`/spot/${u.numericId}`}
-                  className="group rounded-2xl overflow-hidden border border-zinc-800/60 hover:border-indigo-600/60 hover:shadow-xl hover:shadow-indigo-950/40 hover:-translate-y-0.5 transition-all block bg-zinc-900/50">
-                  <div className="relative overflow-hidden" style={{ aspectRatio: "16/9" }}>
-                    <img src={u.imageUrl} alt={u.plateText} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.05]" loading="lazy" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    <div className="absolute top-2 right-2"><Flag iso={meta.iso} /></div>
-                  </div>
-                  <div className="px-3 py-2.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-sm font-bold tracking-widest text-zinc-100 group-hover:text-indigo-200 transition-colors truncate">{u.plateText}</span>
-                      {u._count.likes > 0 && <span className="text-xs text-rose-400 font-semibold shrink-0">♥ {u._count.likes}</span>}
-                    </div>
-                    {carLabel && <div className="text-xs text-zinc-500 mt-0.5 truncate">{carLabel}</div>}
-                    <div className="mt-2 text-xs text-zinc-600">{relativeDays(u.createdAt)}</div>
-                  </div>
-                </a>
-              );
-            })}
+          {user.uploads.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-zinc-800 px-6 py-14 text-center">
+              <p className="text-sm font-medium text-zinc-200">No spots yet</p>
+              <p className="mt-1 text-xs text-zinc-500">When @{user.username} uploads their first plate, it will appear here.</p>
+              {isOwnProfile && <a href="/upload" className="mt-4 inline-block rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">Upload a plate</a>}
+            </div>
+          ) : (
+            <>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3">
+            {user.uploads.map((u) => <SpotCard key={u.id} spot={u} />)}
           </div>
 
           {totalPages > 1 && (
@@ -501,9 +432,10 @@ export default async function UserProfilePage({
               )}
             </div>
           )}
-          </>
-        )}
-      </section>
+            </>
+          )}
+        </div>
+      </div>
     </main>
   );
 }
