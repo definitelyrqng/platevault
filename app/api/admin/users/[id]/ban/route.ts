@@ -44,8 +44,8 @@ export async function POST(
   if (!target) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
   // Role hierarchy protection
-  if (target.role === "SUPERADMIN") return NextResponse.json({ error: "The Owner cannot be banned" }, { status: 403 });
-  if (target.role === "ADMIN" && actor.role !== "SUPERADMIN") return NextResponse.json({ error: "Only the Owner can ban Administrators" }, { status: 403 });
+  if (target.role === "SUPERADMIN") return NextResponse.json({ error: "The Founder cannot be banned" }, { status: 403 });
+  if (target.role === "ADMIN" && actor.role !== "SUPERADMIN") return NextResponse.json({ error: "Only the Founder can ban Administrators" }, { status: 403 });
 
   const now = new Date();
   const banExpiresAt = days ? new Date(now.getTime() + days * 86_400_000) : null;

@@ -234,7 +234,7 @@ export default function CatalogPage() {
       <main className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col items-center justify-center gap-3">
         <div className="text-4xl">🔒</div>
         <h1 className="text-xl font-bold">Access denied</h1>
-        <p className="text-sm text-zinc-400">Only the Owner can manage the vehicle catalog.</p>
+        <p className="text-sm text-zinc-400">Only the Founder can manage the vehicle catalog.</p>
         <a href="/" className="mt-2 text-xs text-indigo-400 hover:text-indigo-300">← Back home</a>
       </main>
     );

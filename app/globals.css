@@ -155,7 +155,7 @@ html {
   -webkit-backdrop-filter: blur(20px) saturate(180%);
 }
 
-/* ─── Owner badge: a rainbow that flows through the border and the text ─────── */
+/* ─── Founder badge: a rainbow that flows through the border and the text ─────── */
 
 /* one tile starts and ends on the same colour and moves by exactly one tile, so the loop has no seam */
 @keyframes rgb-flow-border { from { background-position: 0 0, 0 0; }   to { background-position: 0 0, 120px 0; } }

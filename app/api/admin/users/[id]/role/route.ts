@@ -44,13 +44,13 @@ export async function PATCH(
   // Role hierarchy:
   // - SUPERADMIN can set anyone to USER/MOD/ADMIN (but not SUPERADMIN — that's CLI only)
   // - ADMIN can set USER↔MOD only
-  if (target.role === "SUPERADMIN") return NextResponse.json({ error: "The Owner role cannot be changed" }, { status: 403 });
+  if (target.role === "SUPERADMIN") return NextResponse.json({ error: "The Founder role cannot be changed" }, { status: 403 });
 
   if (actor.role === "SUPERADMIN") {
     // can set any allowed role
   } else if (actor.role === "ADMIN") {
-    if (newRole === "ADMIN") return NextResponse.json({ error: "Only the Owner can promote to Administrator" }, { status: 403 });
-    if (target.role === "ADMIN") return NextResponse.json({ error: "Only the Owner can demote Administrators" }, { status: 403 });
+    if (newRole === "ADMIN") return NextResponse.json({ error: "Only the Founder can promote to Administrator" }, { status: 403 });
+    if (target.role === "ADMIN") return NextResponse.json({ error: "Only the Founder can demote Administrators" }, { status: 403 });
   } else {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }

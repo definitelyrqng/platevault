@@ -1,6 +1,6 @@
 /** The names members see for each role. The database values (SUPERADMIN, ADMIN, MOD, USER) stay as they are. */
 export const ROLE_LABELS: Record<string, string> = {
-  SUPERADMIN: "Owner",
+  SUPERADMIN: "Founder",
   ADMIN: "Administrator",
   MOD: "Moderator",
   USER: "Member",
