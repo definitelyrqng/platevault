@@ -1,5 +1,6 @@
 "use client";
 
+import { roleLabel } from "@/app/lib/roles";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import CompanyPicker from "@/app/components/CompanyPicker";
@@ -138,7 +139,7 @@ export default function SpotModPanel({ uploadId, role, initial, initialHidden }:
           <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" /></svg>
         </span>
         <h2 className="text-sm font-semibold text-zinc-100">Moderation</h2>
-        <span className="rounded-full border border-zinc-700 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-400">{role === "SUPERADMIN" ? "Super admin" : role.toLowerCase()}</span>
+        <span className="rounded-full border border-zinc-700 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-zinc-400">{roleLabel(role)}</span>
         <span className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
           hidden ? "bg-red-500/15 text-red-300" : "bg-emerald-500/15 text-emerald-300"}`}>
           {hidden ? "Hidden" : "Visible"}

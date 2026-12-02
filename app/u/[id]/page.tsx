@@ -7,6 +7,7 @@ import { getCountryMeta } from "@/app/lib/countries";
 import FollowButton from "@/app/components/FollowButton";
 import SpotCard, { PhotoPill } from "@/app/components/SpotCard";
 import { countVehicles, countVehiclesBy } from "@/app/lib/vehicles";
+import { roleLabel } from "@/app/lib/roles";
 
 
 export const dynamic = "force-dynamic";
@@ -28,13 +29,12 @@ function relativeDays(d: Date) {
 }
 
 function roleBadge(role: string) {
-  const map: Record<string, { label: string; cls: string }> = {
-    SUPERADMIN: { label: "Super Admin", cls: "badge-superadmin border" },
-    ADMIN:      { label: "admin",       cls: "text-amber-400 border-amber-800 bg-amber-950/40" },
-    MOD:        { label: "mod",         cls: "text-blue-400 border-blue-800 bg-blue-950/40" },
-    USER:       { label: "",            cls: "" },
+  const styles: Record<string, string> = {
+    SUPERADMIN: "badge-rgb",
+    ADMIN:      "text-amber-400 border-amber-800 bg-amber-950/40",
+    MOD:        "text-blue-400 border-blue-800 bg-blue-950/40",
   };
-  return map[role] ?? map.USER;
+  return { label: styles[role] ? roleLabel(role) : "", cls: styles[role] ?? "" };   // plain members get no badge
 }
 
 async function getCurrentUser(): Promise<{ id: string; role: string } | null> {
@@ -248,7 +248,7 @@ export default async function UserProfilePage({
             <div className="min-w-0 flex-1 md:pb-1">
               <div className="flex flex-wrap items-center justify-center gap-2.5 md:justify-start">
                 <h1 className="break-all text-3xl font-black tracking-tight text-zinc-50 sm:text-4xl">@{user.username}</h1>
-                {badge.label && <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badge.cls}`}>{badge.label}</span>}
+                {badge.label && <span className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badge.cls}`}><span>{badge.label}</span></span>}
               </div>
               <p className="mt-1.5 text-sm text-zinc-400">
                 Member #{user.numericId} · <span title={`Joined ${relativeDays(user.createdAt)}`}>Spotting since {memberSince}</span>

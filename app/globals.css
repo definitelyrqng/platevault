@@ -155,21 +155,28 @@ html {
   -webkit-backdrop-filter: blur(20px) saturate(180%);
 }
 
-/* ─── SuperAdmin badge ────────────────────────────────────────────────────── */
+/* ─── Owner badge: a rainbow that flows through the border and the text ─────── */
 
-@keyframes superadmin-rgb {
-  0%   { color: #ff6ec7; border-color: #ff6ec7; box-shadow: 0 0 8px #ff6ec740; }
-  16%  { color: #ff9a3c; border-color: #ff9a3c; box-shadow: 0 0 8px #ff9a3c40; }
-  33%  { color: #f9f871; border-color: #f9f871; box-shadow: 0 0 8px #f9f87140; }
-  50%  { color: #43e97b; border-color: #43e97b; box-shadow: 0 0 8px #43e97b40; }
-  66%  { color: #38f9d7; border-color: #38f9d7; box-shadow: 0 0 8px #38f9d740; }
-  83%  { color: #667eea; border-color: #667eea; box-shadow: 0 0 8px #667eea40; }
-  100% { color: #ff6ec7; border-color: #ff6ec7; box-shadow: 0 0 8px #ff6ec740; }
+/* one tile starts and ends on the same colour and moves by exactly one tile, so the loop has no seam */
+@keyframes rgb-flow-border { from { background-position: 0 0, 0 0; }   to { background-position: 0 0, 120px 0; } }
+@keyframes rgb-flow-text   { from { background-position: 0 0; }        to { background-position: 120px 0; } }
+
+.badge-rgb {
+  --rgb: linear-gradient(90deg, #ff6ec7, #ff9a3c, #f9f871, #43e97b, #38f9d7, #667eea, #c86dd7, #ff6ec7);
+  border-color: transparent;
+  background-image: linear-gradient(var(--color-zinc-950), var(--color-zinc-950)), var(--rgb);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-size: 100% 100%, 120px 100%;
+  animation: rgb-flow-border 2.4s linear infinite;
 }
-
-.badge-superadmin {
-  animation: superadmin-rgb 3s linear infinite;
-  background: transparent;
+.badge-rgb > span {
+  background-image: var(--rgb);
+  background-size: 120px 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: rgb-flow-text 2.4s linear infinite;
 }
 
 /* ─── Plate font ──────────────────────────────────────────────────────────── */

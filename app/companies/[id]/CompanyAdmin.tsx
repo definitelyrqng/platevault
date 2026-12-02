@@ -56,7 +56,7 @@ export default function CompanyAdmin({ company }: Props) {
     <div className="rounded-2xl border border-amber-900/30 bg-amber-950/10 p-4">
       <button onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-amber-500">
-        <span>Mod Panel</span>
+        <span>Moderation</span>
         <span className="text-amber-700">{open ? "▲" : "▼"}</span>
       </button>
 

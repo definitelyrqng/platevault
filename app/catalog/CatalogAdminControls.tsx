@@ -66,7 +66,7 @@ export function AddBrandButton() {
       });
       if (!res.ok) {
         const d = await res.json().catch(() => ({}));
-        setErr(res.status === 403 ? "Only the super admin can add makes." : (d.error ?? "Could not add it."));
+        setErr(res.status === 403 ? "Only the Owner can add makes." : (d.error ?? "Could not add it."));
         setBusy(false);
         return;
       }

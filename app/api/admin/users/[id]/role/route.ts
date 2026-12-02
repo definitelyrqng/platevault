@@ -44,25 +44,25 @@ export async function PATCH(
   // Role hierarchy:
   // - SUPERADMIN can set anyone to USER/MOD/ADMIN (but not SUPERADMIN — that's CLI only)
   // - ADMIN can set USER↔MOD only
-  if (target.role === "SUPERADMIN") return NextResponse.json({ error: "Cannot change Super Admin role" }, { status: 403 });
+  if (target.role === "SUPERADMIN") return NextResponse.json({ error: "The Owner role cannot be changed" }, { status: 403 });
 
   if (actor.role === "SUPERADMIN") {
     // can set any allowed role
   } else if (actor.role === "ADMIN") {
-    if (newRole === "ADMIN") return NextResponse.json({ error: "Only Super Admin can promote to Admin" }, { status: 403 });
-    if (target.role === "ADMIN") return NextResponse.json({ error: "Only Super Admin can demote Admins" }, { status: 403 });
+    if (newRole === "ADMIN") return NextResponse.json({ error: "Only the Owner can promote to Administrator" }, { status: 403 });
+    if (target.role === "ADMIN") return NextResponse.json({ error: "Only the Owner can demote Administrators" }, { status: 403 });
   } else {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   await prisma.user.update({ where: { id: targetId }, data: { role: newRole } });
 
-  const roleLabel: Record<AllowedRole, string> = { USER: "User", MOD: "Moderator", ADMIN: "Admin" };
+  const roleName: Record<AllowedRole, string> = { USER: "Member", MOD: "Moderator", ADMIN: "Administrator" };
   await prisma.notification.create({
     data: {
       userId: targetId,
       type: "SYSTEM",
-      title: `Your role has been updated to ${roleLabel[newRole]}`,
+      title: `Your role has been updated to ${roleName[newRole]}`,
       message: "Your PlateVault rank has been changed by an administrator.",
     },
   });

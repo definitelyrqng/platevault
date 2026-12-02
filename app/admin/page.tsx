@@ -1,3 +1,4 @@
+import { roleLabel } from "@/app/lib/roles";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/app/lib/prisma";
@@ -171,7 +172,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
                 <details className="group">
                   <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 marker:hidden">
                     <a href={`/u/${u.numericId}`} className="text-sm font-medium text-zinc-100 hover:text-indigo-300">@{u.username}</a>
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${ROLE_STYLE[u.role] ?? ROLE_STYLE.USER}`}>{u.role.toLowerCase()}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${ROLE_STYLE[u.role] ?? ROLE_STYLE.USER}`}>{roleLabel(u.role)}</span>
                     {banned && <span className="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Banned</span>}
                     {banned && u.banReason && <span className="hidden min-w-0 max-w-[40%] truncate text-xs text-red-300/80 md:block" title={u.banReason}>“{u.banReason}”</span>}
                     <span className="ml-auto hidden text-xs text-zinc-500 sm:block">{u._count.uploads} spot{u._count.uploads === 1 ? "" : "s"} · joined {ago(u.createdAt)}</span>
@@ -252,7 +253,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
     <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">{isSuper ? "Super admin" : "Admin"}</p>
+          <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">{roleLabel(user.role)}</p>
           <h1 className="text-3xl font-bold tracking-tight text-white">Admin panel</h1>
         </div>
         <p className="text-xs text-zinc-500">Signed in as @{user.username}</p>

@@ -1,5 +1,6 @@
 "use client";
 
+import { roleLabel } from "@/app/lib/roles";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
@@ -19,9 +20,9 @@ type Props = {
 };
 
 const ROLE_OPTIONS = [
-  { value: "USER",  label: "User" },
-  { value: "MOD",   label: "Moderator" },
-  { value: "ADMIN", label: "Admin" },
+  { value: "USER",  label: roleLabel("USER") },
+  { value: "MOD",   label: roleLabel("MOD") },
+  { value: "ADMIN", label: roleLabel("ADMIN") },
 ];
 
 export default function UserAdminPanel({
@@ -95,7 +96,7 @@ export default function UserAdminPanel({
       });
       const data = await res.json();
       if (!res.ok) { setError(data.error ?? "Failed."); setSelectedRole(targetRole); return; }
-      setSuccess(`Role updated to ${selectedRole}.`);
+      setSuccess(`Role updated to ${roleLabel(selectedRole)}.`);
       router.refresh();
     } finally { setSavingRole(false); }
   }
@@ -109,7 +110,7 @@ export default function UserAdminPanel({
         onClick={() => setOpen((v) => !v)}
         className="flex w-full items-center justify-between text-xs font-semibold uppercase tracking-wider text-amber-400"
       >
-        <span>⚙ User Admin Panel</span>
+        <span>Manage member</span>
         <span>{open ? "▲" : "▼"}</span>
       </button>
 
@@ -118,7 +119,7 @@ export default function UserAdminPanel({
 
           {/* Role */}
           <div>
-            <div className="text-xs text-zinc-500 mb-2 uppercase tracking-wider">Rank</div>
+            <div className="text-xs text-zinc-500 mb-2 uppercase tracking-wider">Role</div>
             <div className="flex gap-2">
               <select
                 value={selectedRole}
