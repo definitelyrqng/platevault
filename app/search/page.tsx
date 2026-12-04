@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Search",
-  description: "Search the PlateVault archive by plate number, hashtag, or spotter username.",
+  description: "Search PlateVault spots by plate number, hashtag, or spotter username.",
   openGraph: { title: "Search · PlateVault", description: "Search license plates, spotters, and hashtags in the vault." },
 };
 

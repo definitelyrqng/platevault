@@ -112,7 +112,7 @@ export default function RulesPage() {
 
           <Section id="about" title="1. About PlateVault">
             <Rule n="1.1">
-              PlateVault is a community-driven archive for spotting and cataloguing vehicle license plates from around the world.
+              PlateVault is a community for spotting and cataloguing vehicle license plates from around the world.
               It is a non-commercial public space where users can upload photos of spotted plates, browse by country, and engage with
               other enthusiasts.
             </Rule>
@@ -174,7 +174,7 @@ export default function RulesPage() {
               Plate text must be entered exactly as it appears on the plate, including spacing and separators where they are part of the official format.
             </Rule>
             <Rule n="3.6">
-              Standalone photos of a plate not fitted to a vehicle are permitted only when no photo of that plate fitted to a vehicle exists in the archive.
+              Standalone photos of a plate not fitted to a vehicle are permitted only when no photo of that plate fitted to a vehicle exists on PlateVault.
               The plate must occupy at least one-third of the frame, be photographed straight-on, and be clearly legible.
             </Rule>
             <Rule n="3.7">
@@ -218,7 +218,7 @@ export default function RulesPage() {
             </Rule>
             <Rule n="4.5">
               The moderation team may remove or hide low-quality photos at their discretion, particularly when a higher-quality photo of the same
-              plate already exists in the archive.
+              plate already exists on PlateVault.
             </Rule>
           </Section>
 

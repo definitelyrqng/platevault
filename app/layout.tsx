@@ -25,26 +25,27 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.platevault.app"),
   title: { default: "PlateVault", template: "%s · PlateVault" },
-  description: "PlateVault is the free license plate spotting archive for Europe. Car spotting & plate spotting: upload number plates, tag the car and model, browse by country and build your collection.",
-  alternates: { canonical: "/" },
+  description: "PlateVault is free license plate spotting for Europe. Plate spotting & car spotting: upload number plates, tag the car and model, browse by country and build your collection.",
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
-  keywords: ["license plate spotting", "plate spotting", "platespotting", "car spotting", "carspotting", "number plate spotting", "license plate database", "number plate archive", "european license plates", "car plates", "plate collection", "PlateVault"],
+  keywords: ["license plate spotting", "plate spotting", "platespotting", "car spotting", "carspotting", "number plate spotting", "license plate database", "number plate spotting community", "european license plates", "car plates", "plate collection", "PlateVault"],
   openGraph: {
     type: "website",
     url: "https://www.platevault.app",
     siteName: "PlateVault",
-    title: "PlateVault — Spot. Tag. Archive.",
-    description: "The internet\'s license plate archive. Spot plates from across Europe, tag them, and build your collection.",
+    title: "PlateVault — License Plate Spotting",
+    description: "License plate spotting for everyone. Spot plates from across Europe, tag them, and build your collection.",
   },
   twitter: {
     card: "summary_large_image",
     site: "@platevault",
-    title: "PlateVault — Spot. Tag. Archive.",
-    description: "The internet\'s license plate archive. Spot plates from across Europe, tag them, and build your collection.",
+    title: "PlateVault — License Plate Spotting",
+    description: "License plate spotting for everyone. Spot plates from across Europe, tag them, and build your collection.",
   },
 };
 
 const FOOTER_LINKS = [
+  { href: "/plate-spotting", label: "Plate spotting" },
+  { href: "/car-spotting",   label: "Car spotting" },
   { href: "/countries",   label: "Countries" },
   { href: "/leaderboard", label: "Leaderboard" },
   { href: "/quiz",        label: "Quiz" },
@@ -102,7 +103,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </ThemeProvider>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
           "@context": "https://schema.org", "@type": "WebSite", name: "PlateVault", alternateName: ["Plate Vault", "PlateVault.app"], url: "https://www.platevault.app/",
-          description: "The license plate archive for Europe.",
+          description: "License plate spotting for Europe.",
           potentialAction: { "@type": "SearchAction", target: "https://www.platevault.app/search?q={search_term_string}", "query-input": "required name=search_term_string" },
         }) }} />
         <Analytics />

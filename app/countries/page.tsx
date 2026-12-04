@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Browse Countries",
-  description: "Browse license plates from every country in the PlateVault archive.",
+  description: "Browse license plates spotted in every country on PlateVault.",
   openGraph: { title: "Browse Countries · PlateVault", description: "Pick a country and explore its plates." },
 };
 
@@ -97,7 +97,7 @@ export default async function CountriesPage() {
           {upcoming.length > 0 && (
             <section>
               <h2 className="text-sm font-semibold text-zinc-300">Waiting for their first spot</h2>
-              <p className="mt-0.5 text-xs text-zinc-500">Supported, but nobody has archived a plate from here yet.</p>
+              <p className="mt-0.5 text-xs text-zinc-500">Supported, but nobody has spotted a plate here yet.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {upcoming.map((c) => (
                   <a key={c.key} href={`/c/${c.key}`}

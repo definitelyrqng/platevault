@@ -19,11 +19,12 @@ const UPLOAD_COUNTRIES = new Set(["albania", "austria", "belgium", "bosnia", "bu
 export async function generateMetadata({ params }: { params: Promise<{ country: string }> }) {
   const { country } = await params;
   const meta = getCountryMeta(country);
-  const title = `${meta.name} Plates`;
-  const desc = `Browse all license plates spotted in ${meta.name} on PlateVault.`;
+  const title = `${meta.name} License Plates — Plate Spotting`;
+  const desc = `License plate spotting and car spotting in ${meta.name}: browse photos of ${meta.name} number plates by plate type, region and car, or upload your own.`;
   return {
     title,
     description: desc,
+    alternates: { canonical: `/c/${country}` },
     openGraph: { title: `${title} · PlateVault`, description: desc },
   };
 }
@@ -184,7 +185,7 @@ export default async function CountryPage({
             <span className="leading-none shadow-md ring-1 ring-black/30"><Flag iso={meta.iso} size="lg" /></span>
             <div>
               <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">{meta.name}</h1>
-              <p className="mt-1 text-sm text-zinc-400">License plates spotted in {meta.name}, by the community.</p>
+              <p className="mt-1 text-sm text-zinc-400">License plate spotting and car spotting in {meta.name}, by the community.</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">

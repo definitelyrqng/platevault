@@ -150,7 +150,7 @@ export default async function DecodePage({ searchParams }: { searchParams: Promi
 
           <div className="mt-8">
             <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-zinc-500">
-              {sightings.length > 0 ? `This plate in the archive · ${sightings.length}` : "This plate in the archive"}
+              {sightings.length > 0 ? `Spots of this plate · ${sightings.length}` : "Spots of this plate"}
             </h2>
             {sightings.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-zinc-800 px-6 py-8 text-center text-sm text-zinc-500">
@@ -170,7 +170,7 @@ export default async function DecodePage({ searchParams }: { searchParams: Promi
           {[
             { t: "German plates", d: "District (B, M, HH…), state, E for electric, H for historic, seasonal months, red and short-term plates, diplomatic country codes, federal ministries, police and military." },
             { t: "More countries", d: "Austrian districts and special services, Czech regions, Croatian towns, Bulgarian provinces, Albanian districts and Bosnian series." },
-            { t: "Built from the archive", d: "Every result links to the plates other members spotted there, and to the region on the map." },
+            { t: "Linked to real spots", d: "Every result links to the plates other members spotted there, and to the region on the map." },
           ].map((b) => (
             <div key={b.t} className="rounded-2xl border border-zinc-800/70 bg-zinc-900/30 p-5">
               <h2 className="text-sm font-semibold text-zinc-100">{b.t}</h2>

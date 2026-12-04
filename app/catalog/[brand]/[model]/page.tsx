@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ brand: st
   const brandName = brand.charAt(0).toUpperCase() + brand.slice(1);
   const modelName = model.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
   const title = `${brandName} ${modelName}`;
-  const desc = `Browse all ${brandName} ${modelName} license plates spotted and archived on PlateVault.`;
+  const desc = `Browse all ${brandName} ${modelName} license plates spotted on PlateVault.`;
   return {
     title,
     description: desc,

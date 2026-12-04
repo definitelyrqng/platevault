@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   alternates: { canonical: "/" },
   title: "Home",
-  description: "Discover freshly spotted license plates from across Europe. Browse by country, follow spotters, and build your archive.",
+  description: "Discover freshly spotted license plates from across Europe. Browse by country, follow spotters, and build your collection.",
   openGraph: { title: "PlateVault — Home", description: "Fresh plates from across Europe. Browse, follow, collect." },
 };
 
@@ -31,8 +31,8 @@ const spotSelect = {
 } as const;
 
 const FAQ = [
-  { q: "What is PlateVault?", a: "PlateVault is a free license plate spotting and car spotting archive for Europe. Members upload photos of number plates, tag the car, and browse the database by country, brand and model." },
-  { q: "What is plate spotting?", a: "Plate spotting (platespotting) is the hobby of photographing and collecting vehicle license plates, often alongside car spotting. PlateVault lets you archive and search the plates you find." },
+  { q: "What is PlateVault?", a: "PlateVault is a free license plate spotting and car spotting community for Europe. Members upload photos of number plates, tag the car, and browse the spots by country, brand and model." },
+  { q: "What is plate spotting?", a: "Plate spotting (platespotting) is the hobby of photographing and collecting vehicle license plates, often alongside car spotting. PlateVault lets you share, collect and search the plates you find." },
   { q: "Which countries does PlateVault cover?", a: "Germany, Austria, Czechia, Croatia, Bulgaria, Albania, Belgium and Bosnia, with plates drawn in each country's real format, including German seasonal, electric, oldtimer, diplomatic and military plates." },
 ];
 
@@ -115,10 +115,10 @@ export default async function HomePage() {
       <section className="border-b border-zinc-800/60">
         <div className="mx-auto grid max-w-6xl items-end gap-8 px-4 pb-8 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[1fr_auto]">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-400">License plate spotting &amp; car spotting archive</div>
-            <h1 className="mt-3 text-4xl font-bold tracking-tight text-white sm:text-5xl">Spot. Tag. Archive.</h1>
+            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-400">License plate spotting &amp; car spotting</div>
+            <h1 className="mt-3 text-4xl font-bold tracking-tight text-white sm:text-5xl">Spot. Tag. Collect.</h1>
             <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-zinc-400">
-              The community archive for license plate spotting and car spotting: photos of vehicles and their number plates
+              The community for license plate spotting and car spotting: photos of vehicles and their number plates
               from across Europe. Look up any plate, or add the one you just saw.
             </p>
 
@@ -138,6 +138,7 @@ export default async function HomePage() {
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
               <a href="/upload" className="font-medium text-zinc-200 transition-colors hover:text-white">↑ Upload a spot</a>
               <a href="/countries" className="text-zinc-400 transition-colors hover:text-white">Browse countries</a>
+              <a href="/plate-spotting" className="text-zinc-400 transition-colors hover:text-white">What is plate spotting?</a>
               <a href="/leaderboard" className="text-zinc-400 transition-colors hover:text-white">Top spotters</a>
             </div>
           </div>
@@ -228,7 +229,7 @@ export default async function HomePage() {
         {/* ─── Latest spots ─── */}
         {recent.length > 0 && (
           <section>
-            <SectionHeader title="Latest spots" sub="Fresh from the community" href="/search" linkLabel="Search the archive" />
+            <SectionHeader title="Latest spots" sub="Fresh from the community" href="/search" linkLabel="Search spots" />
             <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
               {recent.slice(0, 12).map((s) => (
                 <SpotCard key={s.id} spot={s} />
@@ -242,7 +243,7 @@ export default async function HomePage() {
           <section className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/50">
             <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
               <div>
-                <h2 className="text-2xl font-bold tracking-tight text-white">Join the archive</h2>
+                <h2 className="text-2xl font-bold tracking-tight text-white">Start plate spotting</h2>
                 <p className="mt-2 text-sm leading-relaxed text-zinc-400">
                   Browsing is free for everyone. Create an account to upload your own spots, like and comment, and climb the leaderboard.
                 </p>
@@ -255,7 +256,7 @@ export default async function HomePage() {
                 {[
                   { n: "1", t: "Spot a plate", d: "See something interesting on the road? Take a photo." },
                   { n: "2", t: "Upload it", d: "Add the plate, country and car details in under a minute." },
-                  { n: "3", t: "Build your archive", d: "Collect countries, keep streaks, earn your spot on the board." },
+                  { n: "3", t: "Build your collection", d: "Collect countries, keep streaks, earn your spot on the board." },
                 ].map((s) => (
                   <li key={s.n} className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
                     <div className="grid h-7 w-7 place-items-center rounded-full bg-indigo-600/15 text-xs font-bold text-indigo-300">{s.n}</div>
@@ -272,11 +273,11 @@ export default async function HomePage() {
       {/* ─── About (plain text for search engines and new visitors) ─── */}
       <section aria-labelledby="about-pv" className="mx-auto mt-12 max-w-6xl px-4 sm:px-6">
         <div className="rounded-2xl border border-zinc-800/70 bg-zinc-900/30 p-6 sm:p-8">
-          <h2 id="about-pv" className="text-lg font-semibold tracking-tight text-zinc-100">PlateVault: the license plate spotting archive</h2>
+          <h2 id="about-pv" className="text-lg font-semibold tracking-tight text-zinc-100">PlateVault: license plate spotting</h2>
           <div className="mt-3 grid gap-6 text-sm leading-relaxed text-zinc-400 md:grid-cols-2">
             <p>
               PlateVault is a free plate spotting community and number plate database. Plate spotters and car spotters upload photos of
-              license plates, tag the car, model and generation, and build a searchable archive of European number plates,
+              license plates, tag the car, model and generation, and build a searchable collection of European number plates,
               from German, Austrian, Czech and Croatian plates to Bulgarian, Albanian and more.
             </p>
             <p>

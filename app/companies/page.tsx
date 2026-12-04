@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Transport Companies",
-  description: "Every transport company in the archive, with the vehicles spotted in its fleet.",
+  description: "Every transport company on PlateVault, with the vehicles spotted in its fleet.",
 };
 
 async function getSessionUser() {

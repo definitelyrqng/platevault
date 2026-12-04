@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ brand: st
   return {
     title: name,
     description: `Browse all spotted license plates for ${name} vehicles on PlateVault.`,
-    openGraph: { title: `${name} · PlateVault`, description: `Every ${name} plate in the archive.` },
+    openGraph: { title: `${name} · PlateVault`, description: `Every ${name} plate spotted on PlateVault.` },
   };
 }
 

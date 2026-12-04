@@ -15,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     prisma.transportCompany.findMany({ select: { numericId: true }, take: 2000 }),
   ]);
   const now = new Date();
-  const fixed = ["/countries", "/decode", "/catalog", "/companies", "/leaderboard", "/quiz", "/rules", "/contact", "/legal"];
+  const fixed = ["/plate-spotting", "/car-spotting", "/countries", "/decode", "/catalog", "/companies", "/leaderboard", "/quiz", "/rules", "/contact", "/legal"];
   return [
     { url: `${BASE}/`, lastModified: now, changeFrequency: "daily", priority: 1 },
     ...fixed.map((p) => ({ url: BASE + p, lastModified: now, changeFrequency: "weekly" as const, priority: 0.7 })),

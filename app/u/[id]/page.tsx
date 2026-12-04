@@ -65,6 +65,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   return {
     title: `@${user.username}`,
     description: desc,
+    alternates: { canonical: `/u/${numericId}` },
     openGraph: { title, description: desc, images: user.avatarUrl ? [{ url: user.avatarUrl }] : [] },
     twitter: { card: "summary", title, description: desc, images: user.avatarUrl ? [user.avatarUrl] : [] },
   };
@@ -210,7 +211,7 @@ export default async function UserProfilePage({
   const stats = [
     { label: "Spots", value: user._count.uploads, hint: "photos uploaded", hot: false },
     { label: "Plates", value: plateCount, hint: "each counted once", hot: false },
-    { label: "Countries", value: countriesSpotted, hint: `of ${totalArchiveCountries} in the archive`, hot: false },
+    { label: "Countries", value: countriesSpotted, hint: `of ${totalArchiveCountries} spotted here`, hot: false },
     { label: "Likes", value: likes, hint: "from the community", hot: false },
     { label: "Streak", value: user.currentStreak, hint: `best ${user.longestStreak} day${user.longestStreak !== 1 ? "s" : ""}`, hot: user.currentStreak > 0 },
   ];
@@ -328,7 +329,7 @@ export default async function UserProfilePage({
           <section className={panel}>
             <div className="flex items-center justify-between">
               <h2 className={panelTitle}>Countries</h2>
-              <span className="text-xs tabular-nums text-zinc-500">{completionPct}% of the archive</span>
+              <span className="text-xs tabular-nums text-zinc-500">{completionPct}% of all</span>
             </div>
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-zinc-800">
               <div className="h-full rounded-full bg-gradient-to-r from-indigo-600 to-indigo-400" style={{ width: `${completionPct}%` }} />

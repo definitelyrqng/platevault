@@ -119,7 +119,7 @@ export default function SiteHeader() {
         </div>
         <div className="hidden sm:block">
           <div className="text-lg font-semibold leading-none text-zinc-100 group-hover:text-indigo-300 transition-colors">PlateVault</div>
-          <div className="text-xs text-zinc-500">Spot. Tag. Archive.</div>
+          <div className="text-xs text-zinc-500">License plate spotting</div>
         </div>
       </Link>
 

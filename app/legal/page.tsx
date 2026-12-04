@@ -110,7 +110,7 @@ export default function LegalPage() {
               which forms an integral part of this agreement.
             </p>
             <p>
-              PlateVault is a non-commercial community platform for archiving and sharing photographs of vehicle license plates.
+              PlateVault is a non-commercial community platform for spotting and sharing photographs of vehicle license plates.
               It is not intended for commercial use by third parties.
             </p>
           </Section>
@@ -288,7 +288,7 @@ export default function LegalPage() {
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 text-zinc-300">Security monitoring (visit alerts)</td>
-                    <td className="py-2 pr-4 text-zinc-400">Country and region derived from the connection, the page visited; the IP address is not stored or sent</td>
+                    <td className="py-2 pr-4 text-zinc-400">Country and region derived from the connection, the page visited, the referring site and signs of automated browsing; the IP address is not stored or sent</td>
                     <td className="py-2 text-zinc-400">Art. 6(1)(f) — legitimate interest</td>
                   </tr>
                   <tr>
@@ -312,11 +312,11 @@ export default function LegalPage() {
               Upon account deletion request, account credentials are deleted within 30 days, subject to any legal retention obligations.
             </p>
             <p>
-              <strong className="text-zinc-200">Uploaded images and spot metadata</strong>: retained indefinitely as part of the community archive.
+              <strong className="text-zinc-200">Uploaded images and spot metadata</strong>: retained indefinitely as part of the community's spots.
               We preserve the right to keep uploaded content even after account closure. If you wish to request removal of specific images,
               contact us through the <a href="/contact" className="text-indigo-400 hover:text-indigo-300">contact form</a>.
               We will evaluate each request and respond within 30 days. Removal is not guaranteed for content that forms part of the
-              public archive, but we will always consider requests made under GDPR Art. 17.
+              public collection, but we will always consider requests made under GDPR Art. 17.
             </p>
             <p>
               <strong className="text-zinc-200">Session tokens</strong>: expire after 30 days of inactivity and are deleted on logout.

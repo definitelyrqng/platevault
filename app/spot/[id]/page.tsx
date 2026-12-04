@@ -123,11 +123,12 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!spot) return {};
   const label = [spot.plateText, spot.brand, spot.model].filter(Boolean).join(" · ");
   const countryUpper = spot.country.toUpperCase();
-  const title = `${spot.plateText} (${countryUpper})`;
+  const title = `${spot.plateText} (${countryUpper}) license plate`;
   const desc = `${label} — spotted by @${spot.user.username} on PlateVault.`;
   return {
     title,
     description: desc,
+    alternates: { canonical: `/spot/${numericId}` },
     openGraph: { title, description: desc, images: spot.imageUrl ? [{ url: spot.imageUrl }] : [] },
     twitter: { card: "summary_large_image", title, description: desc, images: spot.imageUrl ? [spot.imageUrl] : [] },
   };
