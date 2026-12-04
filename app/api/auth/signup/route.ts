@@ -90,7 +90,7 @@ export async function POST(req: Request) {
       data: { token, userId: user.id, expiresAt },
     });
 
-    logNewUser({ username: user.username, email: user.email });
+    await logNewUser({ username: user.username, email: user.email });   // awaited: the host may stop work once the response is sent
 
     const res = NextResponse.json({ user }, { status: 201 });
 

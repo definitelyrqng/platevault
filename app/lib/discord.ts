@@ -7,6 +7,7 @@ import { reportCategory } from "@/app/lib/reports";
  *   DISCORD_WEBHOOK_MODERATION  — bans, role changes, visibility, deletions
  *   DISCORD_WEBHOOK_UPLOADS     — new spots, edits
  *   DISCORD_WEBHOOK_AUTH        — signups, logins
+ *   DISCORD_WEBHOOK_ALERTS      — pinging alerts: new accounts (and logged-out visitors, see api/geo-alert)
  */
 
 const W = {
@@ -14,6 +15,7 @@ const W = {
   moderation: process.env.DISCORD_WEBHOOK_MODERATION ?? process.env.DISCORD_WEBHOOK_URL,
   uploads:    process.env.DISCORD_WEBHOOK_UPLOADS    ?? process.env.DISCORD_WEBHOOK_URL,
   auth:       process.env.DISCORD_WEBHOOK_AUTH       ?? process.env.DISCORD_WEBHOOK_URL,
+  alerts:     process.env.DISCORD_WEBHOOK_ALERTS     ?? process.env.DISCORD_WEBHOOK_AUTH ?? process.env.DISCORD_WEBHOOK_URL,
 };
 
 // ── Colour palette ─────────────────────────────────────────────────────────────
@@ -49,13 +51,14 @@ interface Embed {
 async function send(
   channel: Channel,
   embed: Embed,
-  opts: { mention?: boolean } = {}
+  opts: { mention?: boolean; everyone?: string } = {}
 ): Promise<void> {
   const url = W[channel] ?? W.default;
   if (!url) return;
 
   const body = JSON.stringify({
     ...(opts.mention ? { content: "@here" } : {}),
+    ...(opts.everyone ? { content: `@everyone ${opts.everyone}`, allowed_mentions: { parse: ["everyone"] } } : {}),
     embeds: [{
       title:       embed.title,
       color:       embed.color,
@@ -84,7 +87,7 @@ function log(channel: Channel, embed: Embed, opts?: { mention?: boolean }): void
 }
 
 /** Awaitable — use in admin actions where delivery matters */
-async function logAsync(channel: Channel, embed: Embed, opts?: { mention?: boolean }): Promise<void> {
+async function logAsync(channel: Channel, embed: Embed, opts?: { mention?: boolean; everyone?: string }): Promise<void> {
   await send(channel, embed, opts);
 }
 
@@ -92,15 +95,15 @@ async function logAsync(channel: Channel, embed: Embed, opts?: { mention?: boole
 // AUTH EVENTS
 // ─────────────────────────────────────────────────────────────────────────────
 
-export function logNewUser(u: { username: string; email: string }) {
-  log("auth", {
+export async function logNewUser(u: { username: string; email: string }) {
+  await logAsync("alerts", {
     title:  "👤 New user registered",
     color:  C.green,
     fields: [
       { name: "Username", value: `@${u.username}`, inline: true },
       { name: "Email",    value: u.email,           inline: true },
     ],
-  });
+  }, { everyone: `🎉🎉 **NEW ACCOUNT: @${u.username}** 🎉🎉` });
 }
 
 export function logLogin(u: { username: string; ip?: string | null }) {
