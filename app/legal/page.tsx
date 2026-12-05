@@ -250,7 +250,8 @@ export default function LegalPage() {
             </Sub>
             <Sub title="9.2 Data collected automatically">
               <p><strong className="text-zinc-200">Session token</strong> — a secure, random token stored in an httpOnly cookie on your device, used to keep you logged in. It is associated with your account in our database.</p>
-              <p><strong className="text-zinc-200">Server logs</strong> — our hosting provider may automatically log IP addresses, request timestamps, and user-agent strings for security and operational purposes. We do not actively collect or store IP addresses beyond what our hosting infrastructure logs automatically.</p>
+              <p><strong className="text-zinc-200">Server logs</strong> — our hosting provider may automatically log IP addresses, request timestamps, and user-agent strings for security and operational purposes. We do not store IP addresses in our database.</p>
+              <p><strong className="text-zinc-200">Visit alerts</strong> — when you visit, your IP address, approximate country and region, the page, the referring site and signs of automated browsing (and your username if you are logged in) are sent to a private Discord channel used by the site operator for security monitoring.</p>
             </Sub>
           </Section>
 
@@ -288,7 +289,7 @@ export default function LegalPage() {
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 text-zinc-300">Security monitoring (visit alerts)</td>
-                    <td className="py-2 pr-4 text-zinc-400">Country and region derived from the connection, the page visited, the referring site and signs of automated browsing; the IP address is not stored or sent</td>
+                    <td className="py-2 pr-4 text-zinc-400">IP address, country and region derived from the connection, the page visited, the referring site, signs of automated browsing and, if logged in, the username</td>
                     <td className="py-2 text-zinc-400">Art. 6(1)(f) — legitimate interest</td>
                   </tr>
                   <tr>
@@ -349,6 +350,7 @@ export default function LegalPage() {
                 <div className="text-xs text-zinc-500">Infrastructure may be located outside the EU. <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300">Privacy Policy</a></div>
               </div>
             </div>
+            <p>Visit alerts (§9.2) are delivered through Discord (Discord Inc.), whose servers may be located outside the EU. Messages remain in that channel until the operator deletes them; you may ask for yours to be deleted.</p>
             <p>We do not sell, rent, or share your data with any third party for their own purposes.</p>
           </Section>
 
