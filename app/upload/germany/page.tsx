@@ -185,6 +185,9 @@ const CATEGORY_TILE: Record<string, { type: string; text: string }> = {
   military:          { type: "de-military-single",           text: "Y-123456" },
 };
 
+/** The plates most spotters upload: shown first, everything else sits behind "More plate types". */
+const COMMON_CATEGORIES: string[] = ["regular", "electric", "oldtimer", "seasonal", "transferable", "transit-5day"];
+
 function StepTitle({ n, title, done, children }: { n: number; title: string; done?: boolean; children?: React.ReactNode }) {
   return (
     <div className="mb-4 flex items-baseline justify-between gap-3">
@@ -204,6 +207,7 @@ export default function GermanyUploadPage() {
 
   // ── Category & format
   const [category, setCategory] = useState<GermanyCategoryId>("regular");
+  const [moreTypes, setMoreTypes] = useState(false);          // the less common plate types
   const [plateFormat, setPlateFormat] = useState("single");
   // inspection sticker (HU) on the plate: its year (= colour), or none on front plates
   const [huYear, setHuYear] = useState("25");
@@ -353,6 +357,14 @@ export default function GermanyUploadPage() {
   const exportMax = Math.max(1, Math.min(plateFormat === "us" ? 4 : 5, 7 - regionCode.length));
   // plates have 8 characters at most: a long district code leaves fewer digits (5-day plates: 6 digits, 5 on the US size)
   const transitMax = Math.max(1, Math.min(plateFormat === "us" ? 5 : 6, 8 - regionCode.length));               // the plate kinds we have artwork for
+
+  // one line that says what the closed "Plate options" box holds
+  const optionsSummary = [
+    GERMANY_PLATE_FORMATS.find((f) => f.id === plateFormat)?.label ?? "Single-row",
+    shortPlate && "shortened",
+    drawn ? (frontPlate ? "front plate" : `sticker 20${huYear}`) : "",
+    noSeals && "no seals",
+  ].filter(Boolean).join(" · ");
 
   const plateTypeLabel = PLATE_TYPE_LABELS[plateTypeStored] ?? PLATE_TYPE_LABELS[plateTypeStored.replace(/-(single|double|us|moto|din-single|din-double|din-us)(-ns)?$/, "")] ?? plateTypeStored;
 
@@ -588,36 +600,49 @@ export default function GermanyUploadPage() {
               {/* ── 1. Plate type — visual picker ── */}
               <section className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 sm:p-6">
                 <StepTitle n={1} title="Which plate is it?" done />
-                <div className="space-y-5">
-                  {CATEGORY_GROUPS.map((group) => {
-                    const cats = GERMANY_CATEGORIES.filter((c) => c.group === group.id);
-                    if (!cats.length) return null;
+                {(() => {
+                  const tileFor = (cat: (typeof GERMANY_CATEGORIES)[number]) => {
+                    const tile = CATEGORY_TILE[cat.id];
+                    const active = category === cat.id;
                     return (
-                      <div key={group.id}>
-                        <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-600">{group.label}</p>
-                        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
-                          {cats.map((cat) => {
-                            const tile = CATEGORY_TILE[cat.id];
-                            const active = category === cat.id;
+                      <button key={cat.id} type="button" onClick={() => setCategory(cat.id)} aria-pressed={active}
+                        className={`group flex flex-col items-center gap-2 rounded-xl border p-3 text-center transition-all ${
+                          active ? "border-indigo-500 bg-indigo-600/10 ring-1 ring-indigo-500/50" : "border-zinc-800 bg-zinc-950/50 hover:border-zinc-600"
+                        }`}>
+                        <span className="block h-[64px] w-full overflow-hidden text-center leading-[64px]">
+                          {tile ? <PlateBadge country="germany" text={tile.text} plateType={tile.type} size="sm" /> : <span className="text-2xl">{cat.emoji}</span>}
+                        </span>
+                        <span className={`block text-sm font-medium ${active ? "text-white" : "text-zinc-300"}`}>{cat.label}</span>
+                      </button>
+                    );
+                  };
+                  const common = COMMON_CATEGORIES.map((id) => GERMANY_CATEGORIES.find((c) => c.id === id)).filter(Boolean) as (typeof GERMANY_CATEGORIES)[number][];
+                  const restCount = GERMANY_CATEGORIES.length - common.length;
+                  return (
+                    <div className="space-y-4">
+                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{common.map(tileFor)}</div>
+                      <button type="button" onClick={() => setMoreTypes((o) => !o)} aria-expanded={moreTypes}
+                        className="rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-indigo-500 hover:text-white">
+                        {moreTypes ? "Fewer plate types ↑" : `More plate types (${restCount}) ↓`}
+                        {!moreTypes && !COMMON_CATEGORIES.includes(category) && <span className="ml-2 text-xs text-indigo-300">· {selectedCat.label} selected</span>}
+                      </button>
+                      {moreTypes && (
+                        <div className="space-y-5">
+                          {CATEGORY_GROUPS.map((group) => {
+                            const cats = GERMANY_CATEGORIES.filter((c) => c.group === group.id && !COMMON_CATEGORIES.includes(c.id));
+                            if (!cats.length) return null;
                             return (
-                              <button key={cat.id} type="button" onClick={() => setCategory(cat.id)} aria-pressed={active}
-                                className={`group flex flex-col items-center gap-2 rounded-xl border p-3 text-center transition-all ${
-                                  active ? "border-indigo-500 bg-indigo-600/10 ring-1 ring-indigo-500/50" : "border-zinc-800 bg-zinc-950/50 hover:border-zinc-600"
-                                }`}>
-                                <span className="block h-[64px] w-full overflow-hidden text-center leading-[64px]">
-                                  {tile ? <PlateBadge country="germany" text={tile.text} plateType={tile.type} size="sm" /> : <span className="text-2xl">{cat.emoji}</span>}
-                                </span>
-                                <span>
-                                  <span className={`block text-sm font-medium ${active ? "text-white" : "text-zinc-300"}`}>{cat.label}</span>
-                                </span>
-                              </button>
+                              <div key={group.id}>
+                                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-600">{group.label}</p>
+                                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">{cats.map(tileFor)}</div>
+                              </div>
                             );
                           })}
                         </div>
-                      </div>
-                    );
-                  })}
-                </div>
+                      )}
+                    </div>
+                  );
+                })()}
                 <p className="mt-4 text-xs leading-relaxed text-zinc-500">
                   <strong className="text-zinc-300">{selectedCat.label}:</strong> {selectedCat.desc}
                 </p>
@@ -632,6 +657,16 @@ export default function GermanyUploadPage() {
                   </div>
                 </div>
 
+                {/* ── Options: row format, inspection sticker, seals (closed by default) ── */}
+                <details className="group rounded-xl border border-zinc-800 bg-zinc-950/40">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
+                    <span className="font-medium text-zinc-200">Plate options</span>
+                    <span className="flex min-w-0 items-center gap-2 text-xs text-zinc-500">
+                      <span className="truncate">{optionsSummary}</span>
+                      <span className="transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
+                    </span>
+                  </summary>
+                  <div className="space-y-5 border-t border-zinc-800 px-4 py-4">
                 {/* ── Plate format (all categories) ── */}
                 {(
                   <div>
@@ -692,6 +727,8 @@ export default function GermanyUploadPage() {
                     No seals <span className="text-xs text-zinc-500">(remove the state seal and the stickers from the plate)</span>
                   </label>
                 )}
+                  </div>
+                </details>
 
                 {/* ── Region-based fields ── */}
                 {isRegionBased && (
