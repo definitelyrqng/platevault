@@ -348,7 +348,7 @@ export const PLATE_ART: Record<string, PlateArt> = {
 // Germany: red plates (dealer / test plates): red border and lettering, the state seal without an inspection sticker
 {
   const red = { textColor: "#b81f26", fill: 0.98, condense: 0.9, tracking: 0.015 };
-  PLATE_ART["germany:red"] = { src: "/plates/germany/red.png", w: 1920, h: 390, rows: [{ y0: 60, y1: 332, x0: 205, x1: 1890, slots: 2, seal: true, gap: 0.12 }], split: "at-seal", ...red, condense: 0.96, seal: "/plates/germany/seals/XX.png", sealAspect: 1, sealH: 0.36, huSeals: { noSticker: true, stickerY: 0, sealY: 252, stickerD: 0, sealD: 96, frontY: 252 } };
+  PLATE_ART["germany:red"] = { src: "/plates/germany/red.png", w: 1920, h: 390, rows: [{ y0: 60, y1: 332, x0: 205, x1: 1890, slots: 2, seal: true, gap: 0.3 }], split: "at-seal", ...red, condense: 0.96, seal: "/plates/germany/seals/XX.png", sealAspect: 1, sealH: 0.6, huSeals: { noSticker: true, stickerY: 0, sealY: 195, stickerD: 0, sealD: 160, frontY: 195 } };
   const din = PLATE_ART["germany:din"];
   PLATE_ART["germany:red-din"] = { ...din, src: "/plates/germany/red-din.png", textColor: "#b81f26", emboss: false, huSeals: { ...din.huSeals!, noSticker: true, dash: { ...din.huSeals!.dash!, src: "/plates/germany/red-dash.png" } } };
   PLATE_ART["germany:red-din-two"] = { ...PLATE_ART["germany:din-two"], src: "/plates/germany/red-din-two.png", textColor: "#b81f26", emboss: false, fixed: [{ kind: "state", x: 800, y: 165, d: 140 }] };
