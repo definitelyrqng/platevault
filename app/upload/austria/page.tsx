@@ -353,7 +353,7 @@ export default function AustriaUploadPage() {
 
             {/* ── 2. Plate number + live preview ── */}
             <section className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 sm:p-6">
-              <StepTitle n={2} title="Plate number" done={hasPlate} />
+              <StepTitle n={2} title="Plate details" done={hasPlate} />
               <div className="mb-5 flex min-h-[110px] items-center justify-center rounded-xl bg-zinc-950/70 px-3 py-5">
                 <div className={`max-w-full transition-opacity ${showingExample ? "opacity-40" : "opacity-100"}`}>
                   <PlateBadge

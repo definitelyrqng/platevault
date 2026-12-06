@@ -13,6 +13,7 @@ import MilestonePopup from "@/app/components/MilestonePopup";
 import PlateBadge from "@/app/components/PlateBadge";
 import { plateArtFor } from "@/app/lib/plateLayout";
 import OcrHint from "@/app/components/OcrHint";
+import Flag from "@/app/components/Flag";
 import DescriptionInput from "@/app/components/DescriptionInput";
 import {
   CZECH_REGIONS_2001,
@@ -128,6 +129,20 @@ const OPT_CHARS = ["", ...Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ"), ...Array.fro
 
 const AVAILABLE: CzechCategoryId[] = ["car2001", "moto2001", "dealer2001", "sport2001", "oldtimer2001", "electric", "vanity", "diplomatic", "military", "export", "car1992", "foreign"];
 
+function StepTitle({ n, title, done, children }: { n: number; title: string; done?: boolean; children?: React.ReactNode }) {
+  return (
+    <div className="mb-4 flex items-baseline justify-between gap-3">
+      <h2 className="flex items-center gap-2.5 text-base font-semibold text-zinc-100">
+        <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold ${
+          done ? "bg-emerald-500/20 text-emerald-300" : "bg-indigo-600/20 text-indigo-300"
+        }`}>{done ? "✓" : n}</span>
+        {title}
+      </h2>
+      {children}
+    </div>
+  );
+}
+
 export default function CzechUploadPage() {
   const router = useRouter();
   const [category, setCategory] = useState<CzechCategoryId>("car2001");
@@ -165,6 +180,8 @@ export default function CzechUploadPage() {
   const [isDragging, setIsDragging] = useState(false);
   const [fileError, setFileError]   = useState("");
   const [status, setStatus]         = useState<"idle" | "uploading" | "saving" | "done" | "error">("idle");
+  const [moreTypes, setMoreTypes]     = useState(false);
+  const [moreOpen, setMoreOpen]       = useState(false);
   useEffect(() => {
     if (status === "uploading") window.scrollTo({ top: 0, behavior: "smooth" });
   }, [status]);
@@ -265,31 +282,63 @@ export default function CzechUploadPage() {
     setBrand(d.brand); setModel(d.model); setGeneration(d.generation); setTrim(d.trim); setColor(d.color); setBadge(d.badge);
   }, []);
 
+  const hasPhoto = !!file && !fileError;
+  const hasPlate = plateText.trim().length >= 2 && (category !== "vanity" || /\d/.test(plateText));
+  const hasLocation = location.trim().length >= 2 && !locationWarning;
+  const missing = [!hasPhoto && "a photo", !hasPlate && "the plate number", !hasLocation && "a description"].filter(Boolean) as string[];
+  const availableCats = CZECH_CATEGORIES.filter((c) => AVAILABLE.includes(c.id));
+  const commonCats = availableCats.slice(0, 6);
+  const restCats = availableCats.slice(6);
+  const optionsSummary = [formats.find((f) => f.id === plateFormat)?.label ?? "", hasStickers && stickerTop && "red sticker", twoStickers && stickerBottom && "green sticker"].filter(Boolean).join(" · ");
+
+  const tileFor = (cat: (typeof availableCats)[number]) => {
+    const active = category === cat.id;
+    return (
+      <button key={cat.id} type="button" onClick={() => setCategory(cat.id)} aria-pressed={active}
+        className={`group flex flex-col items-center gap-2 rounded-xl border p-3 text-center transition-all ${
+          active ? "border-indigo-500 bg-indigo-600/10 ring-1 ring-indigo-500/50" : "border-zinc-800 bg-zinc-950/50 hover:border-zinc-600"
+        }`}>
+        <span className="flex h-[64px] w-full items-center justify-center overflow-hidden">
+          <PlateBadge country="czech" text={cat.example} plateType={`cz-${cat.id}-${CZECH_FORMATS[cat.id][0]?.id ?? "single"}`} size={cat.id === "moto2001" ? "md" : "sm"} />
+        </span>
+        <span className={`block text-sm font-medium leading-snug ${active ? "text-white" : "text-zinc-300"}`}>{cat.label}</span>
+      </button>
+    );
+  };
+
   return (
     <>
       <MilestonePopup data={milestoneData} onDone={() => { setMilestoneData(null); router.push(`/spot/${newSpotId}`); }} />
-      <main className="min-h-screen bg-zinc-950 text-zinc-100 px-4 py-10">
-        <div className="mx-auto max-w-5xl">
-          <div>
-            <div className="flex items-center gap-2 text-xs text-zinc-500">
-              <a href="/upload" className="hover:text-zinc-300 transition-colors">Upload</a>
-              <span>›</span>
-              <span className="text-zinc-300">Czech Republic 🇨🇿</span>
+      <main className="px-4 pb-16 pt-8 text-zinc-100 sm:px-6">
+        <div className="mx-auto max-w-6xl">
+
+          {/* Header */}
+          <div className="flex flex-wrap items-end justify-between gap-3 border-b border-zinc-800/60 pb-5">
+            <div>
+              <nav className="mb-2 text-xs text-zinc-500">
+                <a href="/upload" className="transition-colors hover:text-zinc-300">Upload</a>
+                <span className="mx-1.5">/</span>
+                <span className="text-zinc-300">Czech Republic</span>
+              </nav>
+              <h1 className="flex items-center gap-3 text-2xl font-bold tracking-tight sm:text-3xl">
+                <span className="leading-none shadow ring-1 ring-black/30"><Flag iso="cz" size="lg" /></span>
+                Upload a Czech plate
+              </h1>
             </div>
-            <h1 className="mt-2 text-2xl font-black">Upload — Czech Republic</h1>
-            <p className="mt-1 text-sm text-zinc-400">All Czech plate types — current (2001+) and historical (1960).</p>
+            <a href="/c/czech" className="text-sm text-zinc-400 transition-colors hover:text-white">Czech Republic gallery →</a>
           </div>
 
           {status === "done" && (
-            <div className="mt-6 rounded-2xl border border-emerald-800 bg-emerald-950/40 px-5 py-4 text-sm text-emerald-300">
-              Uploaded! Redirecting to the Czech Republic gallery…
+            <div className="mt-6 rounded-xl border border-emerald-800 bg-emerald-950/40 px-5 py-4 text-sm text-emerald-300">
+              Uploaded! Taking you to your spot…
             </div>
           )}
           {status === "error" && (
-            <div className="mt-6 rounded-2xl border border-red-800 bg-red-950/40 px-5 py-4 text-sm text-red-300">
-              {errorMsg} <button onClick={() => setStatus("idle")} className="ml-3 underline">Try again</button>
+            <div className="mt-6 rounded-xl border border-red-800 bg-red-950/40 px-5 py-4 text-sm text-red-300">
+              {errorMsg} <button type="button" onClick={() => setStatus("idle")} className="ml-3 underline">Try again</button>
             </div>
           )}
+
           {multiSpotWarning && (
             <div ref={warningRef} className="mt-6 rounded-2xl border border-amber-800 bg-amber-950/30 px-5 py-4 space-y-3">
               <div className="flex items-start gap-3">
@@ -309,214 +358,226 @@ export default function CzechUploadPage() {
             </div>
           )}
 
-          <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
-            <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
+            <div className="min-w-0 space-y-6">
 
-              {/* Category selector: only plates that have artwork */}
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 space-y-3">
-                <span className="text-sm font-medium text-zinc-200">Which plate is it?</span>
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {CZECH_CATEGORIES.filter((c) => AVAILABLE.includes(c.id)).map((cat) => (
-                    <button key={cat.id} type="button" onClick={() => setCategory(cat.id)} aria-pressed={category === cat.id}
-                      className={`flex flex-col items-center gap-2 rounded-xl border px-3 py-3 text-center text-sm transition-all ${
-                        category === cat.id ? "border-indigo-600 bg-indigo-950/50 text-indigo-200" : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-600 hover:text-zinc-200"
-                      }`}>
-                      <span className="flex h-[64px] w-full items-center justify-center overflow-hidden">
-                        <PlateBadge country="czech" text={cat.example} plateType={`cz-${cat.id}-${CZECH_FORMATS[cat.id][0]?.id ?? "single"}`} size={cat.id === "moto2001" ? "lg" : "md"} />
-                      </span>
-                      <span className="font-medium leading-snug">{cat.label}</span>
-                    </button>
-                  ))}
+              {/* ── 1. Plate type — visual picker, common types first ── */}
+              <section className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 sm:p-6">
+                <StepTitle n={1} title="Which plate is it?" done />
+                <div className="space-y-4">
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{commonCats.map(tileFor)}</div>
+                  {restCats.length > 0 && (
+                    <>
+                      <button type="button" onClick={() => setMoreTypes((o) => !o)} aria-expanded={moreTypes}
+                        className="rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-indigo-500 hover:text-white">
+                        {moreTypes ? "Fewer plate types ↑" : `More plate types (${restCats.length}) ↓`}
+                        {!moreTypes && restCats.some((r) => r.id === category) && <span className="ml-2 text-xs text-indigo-300">· {selectedCat.label} selected</span>}
+                      </button>
+                      {moreTypes && <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">{restCats.map(tileFor)}</div>}
+                    </>
+                  )}
                 </div>
-              </div>
-              {/* Category hint */}
-              <div className="rounded-xl border border-zinc-800/60 bg-zinc-900/20 px-4 py-3 text-sm text-zinc-400 leading-relaxed">
-                <span className="mr-2">{selectedCat.emoji}</span>
-                <strong className="text-zinc-200">{selectedCat.label}:</strong>{" "}{selectedCat.hint}
-                {" "}<span className="font-mono text-zinc-500">e.g. {selectedCat.example}</span>
-              </div>
+                <p className="mt-4 text-xs leading-relaxed text-zinc-500">
+                  <strong className="text-zinc-300">{selectedCat.label}:</strong> {selectedCat.hint}{" "}
+                  <span className="font-mono text-zinc-600">e.g. {selectedCat.example}</span>
+                </p>
+              </section>
 
-              {/* Main fields */}
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6 space-y-5">
-                {/* Plate fields */}
+              {/* ── 2. Plate details + live preview ── */}
+              <section className="space-y-5 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 sm:p-6">
+                <StepTitle n={2} title="Plate details" done={hasPlate} />
+                <div className={`flex min-h-[110px] items-center justify-center rounded-xl border px-3 py-5 ${previewBg}`}>
+                  <div className={`max-w-full transition-opacity ${plateText.trim() ? "opacity-100" : "opacity-40"}`}>
+                    <PlateBadge country="czech" text={plateText.trim() || selectedCat.example} plateType={plateTypeStored} size="xl" />
+                  </div>
+                </div>
+
                 <div>
-                  <span className="block text-sm text-zinc-300 mb-3">Plate number</span>
+                {/* 2001 car / foreign */}
+                {(category === "car2001" || category === "foreign") && (
+                  <div className="grid grid-cols-4 gap-2">
+                    <div>
+                      <label className="mb-1 block text-xs text-zinc-500">Digit</label>
+                      <select value={firstDigit} onChange={(e) => setFirstDigit(e.target.value)} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600">
+                        {DIGITS_1_9.map((v) => <option key={v} value={v}>{v}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs text-zinc-500">Region</label>
+                      <RegionPicker2001 value={regionLetter} onChange={setRegionLetter} />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs text-zinc-500">3rd char</label>
+                      <select value={optionalChar} onChange={(e) => setOptionalChar(e.target.value)} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600">
+                        {OPT_CHARS.map((v) => <option key={v} value={v}>{v === "" ? "—" : v}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs text-zinc-500">4 digits</label>
+                      <input value={fourDigits} onChange={(e) => setFourDigits(e.target.value.replace(/[^A-Z0-9]/gi,"").slice(0,4).toUpperCase())}
+                        placeholder="3165" maxLength={4} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
+                    </div>
+                  </div>
+                )}
 
-                  {/* 2001 car / foreign */}
-                  {(category === "car2001" || category === "foreign") && (
-                    <div className="grid grid-cols-4 gap-2">
-                      <div>
-                        <label className="mb-1 block text-xs text-zinc-500">Digit</label>
-                        <select value={firstDigit} onChange={(e) => setFirstDigit(e.target.value)} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600">
-                          {DIGITS_1_9.map((v) => <option key={v} value={v}>{v}</option>)}
+                {/* 2001 motorcycle */}
+                {category === "moto2001" && (
+                  <div className="grid grid-cols-3 gap-2">
+                    <div>
+                      <label className="mb-1 block text-xs text-zinc-500">Digit</label>
+                      <select value={firstDigit} onChange={(e) => setFirstDigit(e.target.value)} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600">
+                        {DIGITS_1_9.map((v) => <option key={v} value={v}>{v}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs text-zinc-500">Region</label>
+                      <RegionPicker2001 value={regionLetter} onChange={setRegionLetter} />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs text-zinc-500">4 digits</label>
+                      <input value={fourDigits} onChange={(e) => setFourDigits(e.target.value.replace(/[^A-Z0-9]/gi,"").slice(0,4).toUpperCase())}
+                        placeholder="0128" maxLength={4} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
+                    </div>
+                  </div>
+                )}
+
+                {/* Dealer */}
+                {category === "dealer2001" && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="mb-1 block text-xs text-zinc-500">Region letter <span className="text-zinc-600">(F = testing plate)</span></label>
+                      <select value={dealerLetter} onChange={(e) => setDealerLetter(e.target.value)} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono text-green-400 outline-none focus:border-zinc-600">
+                        {DEALER_LETTERS.map((v) => <option key={v} value={v}>{v}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs text-zinc-500">4 digits</label>
+                      <input value={fourDigits} onChange={(e) => setFourDigits(e.target.value.replace(/[^A-Z0-9]/gi,"").slice(0,4).toUpperCase())}
+                        placeholder="5912" maxLength={4} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono text-green-400 outline-none focus:border-zinc-600" />
+                    </div>
+                  </div>
+                )}
+
+                {/* Sport / Oldtimer */}
+                {(category === "sport2001" || category === "oldtimer2001") && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="mb-1 block text-xs text-zinc-500">Region (01–14)</label>
+                      <select value={regionNum} onChange={(e) => setRegionNum(e.target.value)} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600">
+                        {CZECH_REGION_NUMS.map((r) => <option key={r.code} value={r.code}>{r.code} — {r.name}</option>)}
+                      </select>
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs text-zinc-500">4 digits</label>
+                      <input value={fourDigits} onChange={(e) => setFourDigits(e.target.value.replace(/[^A-Z0-9]/gi,"").slice(0,4).toUpperCase())}
+                        placeholder={category === "sport2001" ? "0466" : "1621"} maxLength={4} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
+                    </div>
+                  </div>
+                )}
+
+                {/* Electric */}
+                {category === "electric" && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="mb-1 block text-xs text-zinc-500">EL + digit</label>
+                      <div className="flex items-center gap-2">
+                        <span className="rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm font-mono text-zinc-400 shrink-0">EL</span>
+                        <select value={elDigit} onChange={(e) => setElDigit(e.target.value)} className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600">
+                          {DIGITS_0_9.map((v) => <option key={v} value={v}>{v}</option>)}
                         </select>
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-xs text-zinc-500">Region</label>
-                        <RegionPicker2001 value={regionLetter} onChange={setRegionLetter} />
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-xs text-zinc-500">3rd char</label>
-                        <select value={optionalChar} onChange={(e) => setOptionalChar(e.target.value)} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600">
-                          {OPT_CHARS.map((v) => <option key={v} value={v}>{v === "" ? "—" : v}</option>)}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-xs text-zinc-500">4 digits</label>
-                        <input value={fourDigits} onChange={(e) => setFourDigits(e.target.value.replace(/[^A-Z0-9]/gi,"").slice(0,4).toUpperCase())}
-                          placeholder="3165" maxLength={4} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
                       </div>
                     </div>
-                  )}
+                    <div>
+                      <label className="mb-1 block text-xs text-zinc-500">Number (e.g. 06AC)</label>
+                      <input value={fourDigits} onChange={(e) => setFourDigits(e.target.value.replace(/[^A-Z0-9]/gi,"").slice(0,4).toUpperCase())}
+                        placeholder="06AC" maxLength={4} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
+                    </div>
+                  </div>
+                )}
 
-                  {/* 2001 motorcycle */}
-                  {category === "moto2001" && (
+                {/* Diplomatic */}
+                {isDiplomatic && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <div>
+                      <label className="mb-1 block text-xs text-zinc-500">{plateFormat === "single-euro" ? "Country code (3 digits)" : "Letters (3)"}</label>
+                      <input value={diplom1} onChange={(e) => setDiplom1(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,3))}
+                        placeholder={plateFormat === "single-euro" ? "017" : "DDO"} maxLength={3} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs text-zinc-500">{plateFormat === "single-euro" ? "CD + number" : "Digits (4)"}</label>
+                      <input value={diplom2} onChange={(e) => setDiplom2(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4))}
+                        placeholder={plateFormat === "single-euro" ? "CD75" : "0529"} maxLength={4} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
+                    </div>
+                  </div>
+                )}
+
+                {/* Vanity / Export */}
+                {isFreeText && (
+                  <input value={custom} onChange={(e) => setCustom(e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g, "").slice(0, category === "vanity" ? 9 : 9))}
+                    placeholder={category === "vanity" ? "AYA V4ULT" : category === "export" ? "6SN X4E" : category === "military" ? "022 61-25" : category === "foreign" ? "SUJ 22-45" : category === "car1992" ? "ALA 40-11" : "TEXT"} maxLength={9}
+                    className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
+                )}
+
+                {/* 1960 system */}
+                {is1960 && (
+                  <div className="space-y-3">
                     <div className="grid grid-cols-3 gap-2">
                       <div>
-                        <label className="mb-1 block text-xs text-zinc-500">Digit</label>
-                        <select value={firstDigit} onChange={(e) => setFirstDigit(e.target.value)} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600">
-                          {DIGITS_1_9.map((v) => <option key={v} value={v}>{v}</option>)}
+                        <label className="mb-1 block text-xs text-zinc-500">District code</label>
+                        <RegionPicker1960 value={regionCode1960} onChange={setRegionCode1960} />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs text-zinc-500">Letter (A–V)</label>
+                        <select value={serialLetter} onChange={(e) => setSerialLetter(e.target.value)} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600">
+                          {CZECH_SERIAL_LETTERS_1960.map((l) => <option key={l} value={l}>{l}</option>)}
                         </select>
                       </div>
                       <div>
-                        <label className="mb-1 block text-xs text-zinc-500">Region</label>
-                        <RegionPicker2001 value={regionLetter} onChange={setRegionLetter} />
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-xs text-zinc-500">4 digits</label>
-                        <input value={fourDigits} onChange={(e) => setFourDigits(e.target.value.replace(/[^A-Z0-9]/gi,"").slice(0,4).toUpperCase())}
-                          placeholder="0128" maxLength={4} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Dealer */}
-                  {category === "dealer2001" && (
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="mb-1 block text-xs text-zinc-500">Region letter <span className="text-zinc-600">(F = testing plate)</span></label>
-                        <select value={dealerLetter} onChange={(e) => setDealerLetter(e.target.value)} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono text-green-400 outline-none focus:border-zinc-600">
-                          {DEALER_LETTERS.map((v) => <option key={v} value={v}>{v}</option>)}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-xs text-zinc-500">4 digits</label>
-                        <input value={fourDigits} onChange={(e) => setFourDigits(e.target.value.replace(/[^A-Z0-9]/gi,"").slice(0,4).toUpperCase())}
-                          placeholder="5912" maxLength={4} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono text-green-400 outline-none focus:border-zinc-600" />
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Sport / Oldtimer */}
-                  {(category === "sport2001" || category === "oldtimer2001") && (
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="mb-1 block text-xs text-zinc-500">Region (01–14)</label>
-                        <select value={regionNum} onChange={(e) => setRegionNum(e.target.value)} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600">
-                          {CZECH_REGION_NUMS.map((r) => <option key={r.code} value={r.code}>{r.code} — {r.name}</option>)}
-                        </select>
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-xs text-zinc-500">4 digits</label>
-                        <input value={fourDigits} onChange={(e) => setFourDigits(e.target.value.replace(/[^A-Z0-9]/gi,"").slice(0,4).toUpperCase())}
-                          placeholder={category === "sport2001" ? "0466" : "1621"} maxLength={4} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Electric */}
-                  {category === "electric" && (
-                    <div className="grid grid-cols-2 gap-2">
-                      <div>
-                        <label className="mb-1 block text-xs text-zinc-500">EL + digit</label>
-                        <div className="flex items-center gap-2">
-                          <span className="rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm font-mono text-zinc-400 shrink-0">EL</span>
-                          <select value={elDigit} onChange={(e) => setElDigit(e.target.value)} className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600">
-                            {DIGITS_0_9.map((v) => <option key={v} value={v}>{v}</option>)}
-                          </select>
+                        <label className="mb-1 block text-xs text-zinc-500">Number (XX-YY)</label>
+                        <div className="flex items-center gap-1">
+                          <input value={num1} onChange={(e) => setNum1(e.target.value.replace(/\D/g,"").slice(0,2))} placeholder="47" maxLength={2} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-2 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
+                          <span className="text-zinc-500 shrink-0">-</span>
+                          <input value={num2} onChange={(e) => setNum2(e.target.value.replace(/\D/g,"").slice(0,2))} placeholder="69" maxLength={2} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-2 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
                         </div>
                       </div>
-                      <div>
-                        <label className="mb-1 block text-xs text-zinc-500">Number (e.g. 06AC)</label>
-                        <input value={fourDigits} onChange={(e) => setFourDigits(e.target.value.replace(/[^A-Z0-9]/gi,"").slice(0,4).toUpperCase())}
-                          placeholder="06AC" maxLength={4} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
-                      </div>
                     </div>
-                  )}
-
-                  {/* Diplomatic */}
-                  {isDiplomatic && (
-                    <div className="grid grid-cols-2 gap-2">
+                    {category === "moto1960" && (
                       <div>
-                        <label className="mb-1 block text-xs text-zinc-500">{plateFormat === "single-euro" ? "Country code (3 digits)" : "Letters (3)"}</label>
-                        <input value={diplom1} onChange={(e) => setDiplom1(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,3))}
-                          placeholder={plateFormat === "single-euro" ? "017" : "DDO"} maxLength={3} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
-                      </div>
-                      <div>
-                        <label className="mb-1 block text-xs text-zinc-500">{plateFormat === "single-euro" ? "CD + number" : "Digits (4)"}</label>
-                        <input value={diplom2} onChange={(e) => setDiplom2(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,4))}
-                          placeholder={plateFormat === "single-euro" ? "CD75" : "0529"} maxLength={4} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Vanity / Export */}
-                  {isFreeText && (
-                    <input value={custom} onChange={(e) => setCustom(e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g, "").slice(0, category === "vanity" ? 9 : 9))}
-                      placeholder={category === "vanity" ? "AYA V4ULT" : category === "export" ? "6SN X4E" : category === "military" ? "022 61-25" : category === "foreign" ? "SUJ 22-45" : category === "car1992" ? "ALA 40-11" : "TEXT"} maxLength={9}
-                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
-                  )}
-
-                  {/* 1960 system */}
-                  {is1960 && (
-                    <div className="space-y-3">
-                      <div className="grid grid-cols-3 gap-2">
-                        <div>
-                          <label className="mb-1 block text-xs text-zinc-500">District code</label>
-                          <RegionPicker1960 value={regionCode1960} onChange={setRegionCode1960} />
-                        </div>
-                        <div>
-                          <label className="mb-1 block text-xs text-zinc-500">Letter (A–V)</label>
-                          <select value={serialLetter} onChange={(e) => setSerialLetter(e.target.value)} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600">
-                            {CZECH_SERIAL_LETTERS_1960.map((l) => <option key={l} value={l}>{l}</option>)}
-                          </select>
-                        </div>
-                        <div>
-                          <label className="mb-1 block text-xs text-zinc-500">Number (XX-YY)</label>
-                          <div className="flex items-center gap-1">
-                            <input value={num1} onChange={(e) => setNum1(e.target.value.replace(/\D/g,"").slice(0,2))} placeholder="47" maxLength={2} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-2 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
-                            <span className="text-zinc-500 shrink-0">-</span>
-                            <input value={num2} onChange={(e) => setNum2(e.target.value.replace(/\D/g,"").slice(0,2))} placeholder="69" maxLength={2} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-2 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
-                          </div>
+                        <label className="mb-1 block text-xs text-zinc-500">Plate style</label>
+                        <div className="grid grid-cols-1 gap-1.5">
+                          {[
+                            { id: "trap60", label: "Two-row trapezoidal (1960)", rental: false },
+                            { id: "trap86", label: "Two-row trapezoidal (1986)", rental: false },
+                            { id: "rect94", label: "Two-row rectangular (1994)", rental: false },
+                            { id: "rect99", label: "Two-row rectangular (1999)", rental: false },
+                            { id: "rent99", label: "Two-row rectangular — Rental (1999)", rental: true },
+                          ].map((t) => (
+                            <button key={t.id} type="button" onClick={() => setMotoType1960(t.id)}
+                              className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-all ${motoType1960 === t.id ? "border-indigo-600 bg-indigo-950/50 text-indigo-200" : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-600"}`}>
+                              <span className={t.rental ? "text-red-400" : ""}>{t.label}</span>
+                            </button>
+                          ))}
                         </div>
                       </div>
-                      {category === "moto1960" && (
-                        <div>
-                          <label className="mb-1 block text-xs text-zinc-500">Plate style</label>
-                          <div className="grid grid-cols-1 gap-1.5">
-                            {[
-                              { id: "trap60", label: "Two-row trapezoidal (1960)", rental: false },
-                              { id: "trap86", label: "Two-row trapezoidal (1986)", rental: false },
-                              { id: "rect94", label: "Two-row rectangular (1994)", rental: false },
-                              { id: "rect99", label: "Two-row rectangular (1999)", rental: false },
-                              { id: "rent99", label: "Two-row rectangular — Rental (1999)", rental: true },
-                            ].map((t) => (
-                              <button key={t.id} type="button" onClick={() => setMotoType1960(t.id)}
-                                className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-all ${motoType1960 === t.id ? "border-indigo-600 bg-indigo-950/50 text-indigo-200" : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-600"}`}>
-                                <span className={t.rental ? "text-red-400" : ""}>{t.label}</span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  )}
+                    )}
+                  </div>
+                )}
                 </div>
 
+                {/* Options: format and inspection stickers (closed by default) */}
+                {(formats.length > 1 && category !== "moto1960" || hasStickers) && (
+                  <details className="group rounded-xl border border-zinc-800 bg-zinc-950/40">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
+                      <span className="font-medium text-zinc-200">Plate options</span>
+                      <span className="flex min-w-0 items-center gap-2 text-xs text-zinc-500">
+                        <span className="truncate">{optionsSummary}</span>
+                        <span className="transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
+                      </span>
+                    </summary>
+                    <div className="space-y-5 border-t border-zinc-800 px-4 py-4">
                 {/* Format picker */}
                 {formats.length > 1 && category !== "moto1960" && (
                   <>
-                    <div className="border-t border-zinc-800" />
                     <div>
                       <span className="block text-sm text-zinc-300 mb-2">Plate format</span>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -530,100 +591,128 @@ export default function CzechUploadPage() {
                     </div>
                   </>
                 )}
+                      {hasStickers && (
+                        <div>
+                          <span className="mb-2 block text-sm text-zinc-300">Inspection stickers</span>
+                          <div className="flex flex-wrap gap-2 text-xs">
+                            <button type="button" aria-pressed={stickerTop} onClick={() => setStickerTop((v) => !v)}
+                              className={`rounded-full border px-3 py-1.5 transition-colors ${stickerTop ? "border-red-500/60 bg-red-950/40 text-red-200" : "border-zinc-700 text-zinc-500 hover:border-zinc-500"}`}>
+                              {stickerTop ? "✓" : "+"} Red sticker
+                            </button>
+                            {twoStickers && (
+                              <button type="button" aria-pressed={stickerBottom} onClick={() => setStickerBottom((v) => !v)}
+                                className={`rounded-full border px-3 py-1.5 transition-colors ${stickerBottom ? "border-emerald-500/60 bg-emerald-950/40 text-emerald-200" : "border-zinc-700 text-zinc-500 hover:border-zinc-500"}`}>
+                                {stickerBottom ? "✓" : "+"} Green sticker
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </details>
+                )}
+              </section>
 
-                {/* Location */}
+              {/* ── 4. Where & what ── */}
+              <section className="space-y-5 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 sm:p-6">
+                <StepTitle n={4} title="Where &amp; what" done={hasLocation} />
                 <DescriptionField value={location} onChange={setLocation} warning={locationWarning} />
-              </div>
 
-              {/* Car details */}
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5">
-                <span className="block text-sm font-medium text-zinc-200 mb-4">Car details <span className="text-zinc-600 text-xs font-normal">(optional)</span></span>
-                <CarDetailsFields onChange={onCarChange} />
-              </div>
+                <div className="border-t border-zinc-800 pt-4">
+                  <CarDetailsFields onChange={onCarChange} />
+                </div>
 
-              {/* Company */}
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5">
-                <span className="block text-sm font-medium text-zinc-200 mb-3">Company / Fleet <span className="text-zinc-600 text-xs font-normal">(optional)</span></span>
-                <CompanyPicker value={companyId} onChange={(id: string | null) => setCompanyId(id)} />
-              </div>
+                <div className="border-t border-zinc-800 pt-4">
+                  <button type="button" onClick={() => setMoreOpen((v) => !v)}
+                    className="flex w-full items-center justify-between text-sm font-medium text-zinc-300 hover:text-white" aria-expanded={moreOpen}>
+                    <span>More details <span className="text-xs font-normal text-zinc-600">— tags, company (optional)</span></span>
+                    <span className={`transition-transform ${moreOpen ? "rotate-180" : ""}`}>▾</span>
+                  </button>
+                  <div className={moreOpen ? "mt-4 space-y-4" : "hidden"}>
+                    <div>
+                      <p className="mb-1.5 text-xs font-medium uppercase tracking-wider text-zinc-500">Transport company</p>
+                      <CompanyPicker value={companyId} onChange={(id: string | null) => setCompanyId(id)} />
+                    </div>
+                    <TagPicker selected={tags} onChange={setTags} />
+                  </div>
+                </div>
+              </section>
+            </div>
 
-              {/* Tags */}
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5">
-                <span className="block text-sm font-medium text-zinc-200 mb-3">Tags <span className="text-zinc-600 text-xs font-normal">(optional)</span></span>
-                
-                  <TagPicker selected={tags} onChange={setTags} />
-              </div>
-
-              <button type="submit" disabled={!canSubmit}
-                className="group relative w-full overflow-hidden rounded-2xl bg-indigo-600 py-3.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-                <span className="relative z-10">{status === "uploading" ? "Uploading image…" : status === "saving" ? "Saving…" : "Upload spot"}</span>
-                {status === "idle" && canSubmit && <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/10 to-transparent group-hover:translate-x-full transition-transform duration-700" />}
-              </button>
-            </form>
-
-            {/* Right sidebar: photo + live plate, stays in view while scrolling */}
-            <div className="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto">
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5">
-                <div>
-                  <span className="block text-sm text-zinc-300 mb-2">Photo <span className="text-zinc-600 text-xs">(JPG or PNG, max 8 MB)</span></span>
-                  <label
-                    onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
-                    onDragLeave={() => setIsDragging(false)}
-                    onDrop={onDrop}
-                    className={`relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed transition-colors cursor-pointer overflow-hidden ${
-                      isDragging ? "border-zinc-400 bg-zinc-800/60" : fileError ? "border-red-800 bg-red-950/20" : "border-zinc-700 bg-zinc-950/40 hover:border-zinc-500"
-                    }`}
-                    style={{ minHeight: preview ? "auto" : "150px" }}>
-                    {preview ? (
-                      <div className="relative w-full group">
-                        <ZoomImage src={preview} alt="Preview" className="rounded-xl" />
-                        <button type="button" onClick={(e) => { e.preventDefault(); handleFileSelect(null); }}
-                          className="absolute top-2 right-2 rounded-lg bg-zinc-900/80 px-2 py-1 text-xs text-zinc-400 opacity-0 group-hover:opacity-100 transition-opacity hover:text-red-400">Remove</button>
+            {/* ── Photo + summary (sticky on desktop) ── */}
+            <aside className="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:self-start lg:overflow-y-auto">
+              <section className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 sm:p-6">
+                <StepTitle n={3} title="Photo" done={hasPhoto}>
+                  <span className="text-xs text-zinc-500">JPG or PNG, max {MAX_SIZE_MB} MB</span>
+                </StepTitle>
+                <label
+                  onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={onDrop}
+                  className={`relative flex cursor-pointer flex-col items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition-colors ${
+                    isDragging ? "border-indigo-400 bg-indigo-950/30" : fileError ? "border-red-800 bg-red-950/20" : "border-zinc-700 bg-zinc-950/40 hover:border-zinc-500"
+                  }`}
+                  style={{ minHeight: preview ? "auto" : "170px" }}
+                >
+                  {preview ? (
+                    <div className="group relative w-full">
+                      <ZoomImage src={preview} alt="Preview" className="rounded-lg" />
+                      <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-lg bg-zinc-950/0 transition-colors group-hover:bg-zinc-950/50">
+                        <span className="text-xs text-zinc-200 opacity-0 transition-opacity group-hover:opacity-100">Click to change</span>
                       </div>
-                    ) : (
-                      <div className="flex flex-col items-center gap-2 p-8 text-center">
-                        <span className="text-2xl">📷</span>
-                        <p className="text-sm text-zinc-400">Drop image here or click to browse</p>
-                      </div>
-                    )}
-                    <input type="file" accept="image/jpeg,image/png" className="sr-only" onChange={(e) => handleFileSelect(e.target.files?.[0] ?? null)} />
-                  </label>
-                  {fileError && <p className="mt-1 text-xs text-red-400">{fileError}</p>}
-                  {file && !fileError && (
-                    <div className="mt-2">
-                      <OcrHint file={file} onSuggest={(text: string) => { if (isFreeText) setCustom(text.replace(/\s+/g,"").toUpperCase().slice(0,9)); }} />
+                    </div>
+                  ) : (
+                    <div className="px-4 py-8 text-center">
+                      <div className="mb-2 text-3xl">📷</div>
+                      <div className="text-sm text-zinc-300">Drop your photo here, or <span className="text-indigo-300 underline">browse</span></div>
+                      <div className="mt-1 text-xs text-zinc-500">Make sure the plate is readable</div>
                     </div>
                   )}
-                </div>
-              </div>
-              <div className={`rounded-2xl border p-6 text-center ${previewBg}`}>
-                <div className="flex justify-center">
-                  <PlateBadge country="czech" text={plateText.trim() || selectedCat.example} plateType={plateTypeStored} size="xl" />
-                </div>
-                {hasStickers && (
-                  <div className="mt-4 flex flex-wrap justify-center gap-2 text-xs">
-                    <button type="button" aria-pressed={stickerTop} onClick={() => setStickerTop((v) => !v)}
-                      className={`rounded-full border px-3 py-1.5 transition-colors ${stickerTop ? "border-red-500/60 bg-red-950/40 text-red-200" : "border-zinc-700 text-zinc-500 hover:border-zinc-500"}`}>
-                      {stickerTop ? "✓" : "+"} Red sticker
-                    </button>
-                    {twoStickers && (
-                      <button type="button" aria-pressed={stickerBottom} onClick={() => setStickerBottom((v) => !v)}
-                        className={`rounded-full border px-3 py-1.5 transition-colors ${stickerBottom ? "border-emerald-500/60 bg-emerald-950/40 text-emerald-200" : "border-zinc-700 text-zinc-500 hover:border-zinc-500"}`}>
-                        {stickerBottom ? "✓" : "+"} Green sticker
-                      </button>
-                    )}
-                  </div>
+                  <input type="file" accept="image/jpeg,image/png" className="sr-only" onChange={(e) => handleFileSelect(e.target.files?.[0] ?? null)} />
+                </label>
+                {fileError && <p className="mt-1.5 text-xs text-red-400">{fileError}</p>}
+                {file && !fileError && (
+                  <OcrHint file={file} onSuggest={(text: string) => { if (isFreeText) setCustom(text.replace(/\s+/g, "").toUpperCase().slice(0, 9)); }} />
                 )}
-                <div className="mt-2 text-xs text-zinc-600">
-                  {selectedCat.label} · {formats.find((f) => f.id === plateFormat)?.label ?? ""}
+              </section>
+
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
+                <div className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-500">Your spot</div>
+                <div className={`mt-3 flex justify-center ${plateText.trim() ? "" : "opacity-40"}`}>
+                  <PlateBadge country="czech" text={plateText.trim() || selectedCat.example} plateType={plateTypeStored} size="sm" />
                 </div>
+                <div className="mt-2 text-center text-sm text-zinc-300">
+                  {[brand, model].filter(Boolean).join(" ") || <span className="text-zinc-600">Vehicle (optional)</span>}
+                </div>
+                <div className="mt-0.5 text-center text-xs text-zinc-500">{selectedCat.label}{location.trim() && ` · ${locationOf(location)}`}</div>
+
+                <ul className="mt-4 space-y-1.5 border-t border-zinc-800 pt-4 text-sm">
+                  {[
+                    { ok: hasPhoto, label: "Photo" },
+                    { ok: hasPlate, label: "Plate number" },
+                    { ok: hasLocation, label: "Description" },
+                  ].map((c) => (
+                    <li key={c.label} className={`flex items-center gap-2 ${c.ok ? "text-zinc-300" : "text-zinc-500"}`}>
+                      <span className={`grid h-4 w-4 place-items-center rounded-full text-[10px] ${c.ok ? "bg-emerald-500/20 text-emerald-300" : "bg-zinc-800 text-zinc-600"}`}>
+                        {c.ok ? "✓" : ""}
+                      </span>
+                      {c.label}
+                    </li>
+                  ))}
+                </ul>
+
+                <button type="submit" disabled={!canSubmit}
+                  className="mt-4 w-full rounded-xl bg-indigo-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40">
+                  {status === "uploading" ? "Uploading image…" : status === "saving" ? "Saving…" : "Upload spot"}
+                </button>
+                {status === "idle" && missing.length > 0 && (
+                  <p className="mt-2 text-center text-xs text-zinc-500">
+                    Add {missing.length > 1 ? `${missing.slice(0, -1).join(", ")} and ${missing[missing.length - 1]}` : missing[0]} to upload.
+                  </p>
+                )}
               </div>
-              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4 text-xs text-zinc-500 space-y-1.5">
-                <p className="font-medium text-zinc-400">Czech Republic 🇨🇿</p>
-                <p>Current plates use a single-letter region code (2001+). Historical plates use 2-letter district codes (1960 system).</p>
-              </div>
-            </div>
-          </div>
+            </aside>
+          </form>
         </div>
       </main>
     </>
