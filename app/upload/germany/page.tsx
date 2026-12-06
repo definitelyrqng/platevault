@@ -55,10 +55,13 @@ function locationTooExact(loc: string) {
 function RegionPicker({
   value,
   onChange,
+  onPlate,
   placeholder = "Search by code or city…",
 }: {
   value: string;
   onChange: (code: string) => void;
+  /** a whole plate was typed or pasted ("M-AB 1234E"): the parts are handed on */
+  onPlate?: (district: string, letters: string, digits: string, tag: string) => void;
   placeholder?: string;
 }) {
   const [search, setSearch] = useState("");
@@ -118,6 +121,14 @@ function RegionPicker({
       <input
         value={search || value}
         onChange={(e) => { setSearch(e.target.value); onChange(""); setOpen(true); }}
+        onPaste={(e) => {
+          // a whole plate pasted into the box ("M-AB 1234E"): split it into the fields
+          const m = onPlate && e.clipboardData.getData("text").trim().toUpperCase().match(/^([A-ZÄÖÜ]{1,3})[\s-]+([A-Z]{1,2})\s*(\d{1,4})([EH])?$/);
+          if (m && GERMANY_REGIONS.some((r) => r.code === m[1])) { e.preventDefault(); onPlate!(m[1], m[2], m[3], m[4] ?? ""); setSearch(""); setOpen(false); }
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") { e.preventDefault(); if (filtered[0]) { onChange(filtered[0].code); setSearch(""); setOpen(false); } }
+        }}
         onFocus={() => setOpen(true)}
         placeholder={placeholder}
         className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono placeholder:font-sans placeholder:text-zinc-500 outline-none focus:border-zinc-600"
@@ -165,29 +176,6 @@ const HU_YEARS = ["19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "2
 const HU_COLORS = ["#1ab0ee", "#f5ef12", "#d85c4c", "#f7a0b8", "#18b082", "#e89000"];
 
 
-/** One real single-line plate per category, shown on the picker tiles. */
-const CATEGORY_TILE: Record<string, { type: string; text: string }> = {
-  regular:           { type: "de-regular-single-hu25",       text: "B-AB1234" },
-  din:               { type: "de-din-din-single-hu25",       text: "B-AB123" },
-  "transit-5day":    { type: "de-transit-5day-single",       text: "B-123456 23.06.26" },
-  export:            { type: "de-export-single",             text: "DGF-73B 01.01.27" },
-  transferable:      { type: "de-transferable-single-hu25",  text: "HER-H22-2" },
-  oldtimer:          { type: "de-oldtimer-single-hu25",      text: "B-AB123H" },
-  seasonal:          { type: "de-seasonal-single-hu25",      text: "B-AB123 04/10" },
-  "seasonal-h":      { type: "de-seasonal-h-single-hu25",    text: "B-AB12H 04/10" },
-  "seasonal-electric": { type: "de-seasonal-electric-single-hu25", text: "B-AB12E 04/10" },
-  electric:          { type: "de-electric-single-hu25",      text: "B-AB123E" },
-  red:               { type: "de-red-06-single",             text: "B-06123" },
-  official:          { type: "de-official-single-hu25",      text: "B-1234" },
-  "state-authority": { type: "de-state-authority-single-hu25", text: "THL-12345" },
-  federal:           { type: "de-federal-bd-single-hu25",    text: "BD 5-12345" },
-  diplomatic:        { type: "de-diplomatic-single-hu25",    text: "0-73-14" },
-  military:          { type: "de-military-single",           text: "Y-123456" },
-};
-
-/** The plates most spotters upload: shown first, everything else sits behind "More plate types". */
-const COMMON_CATEGORIES: string[] = ["regular", "electric", "oldtimer", "seasonal", "transferable", "transit-5day"];
-
 function StepTitle({ n, title, done, children }: { n: number; title: string; done?: boolean; children?: React.ReactNode }) {
   return (
     <div className="mb-4 flex items-baseline justify-between gap-3">
@@ -207,7 +195,6 @@ export default function GermanyUploadPage() {
 
   // ── Category & format
   const [category, setCategory] = useState<GermanyCategoryId>("regular");
-  const [moreTypes, setMoreTypes] = useState(false);          // the less common plate types
   const [plateFormat, setPlateFormat] = useState("single");
   // inspection sticker (HU) on the plate: its year (= colour), or none on front plates
   const [huYear, setHuYear] = useState("25");
@@ -358,14 +345,6 @@ export default function GermanyUploadPage() {
   // plates have 8 characters at most: a long district code leaves fewer digits (5-day plates: 6 digits, 5 on the US size)
   const transitMax = Math.max(1, Math.min(plateFormat === "us" ? 5 : 6, 8 - regionCode.length));               // the plate kinds we have artwork for
 
-  // one line that says what the closed "Plate options" box holds
-  const optionsSummary = [
-    GERMANY_PLATE_FORMATS.find((f) => f.id === plateFormat)?.label ?? "Single-row",
-    shortPlate && "shortened",
-    drawn ? (frontPlate ? "front plate" : `sticker 20${huYear}`) : "",
-    noSeals && "no seals",
-  ].filter(Boolean).join(" · ");
-
   const plateTypeLabel = PLATE_TYPE_LABELS[plateTypeStored] ?? PLATE_TYPE_LABELS[plateTypeStored.replace(/-(single|double|us|moto|din-single|din-double|din-us)(-ns)?$/, "")] ?? plateTypeStored;
 
   const locationWarning = useMemo(() => {
@@ -482,6 +461,26 @@ export default function GermanyUploadPage() {
   // motorcycle plates are short: the lower row holds 3 characters on the old plate and 4 on the new one, so the letters stay big
   const maxSfx = plateFormat === "moto-old" ? Math.min(3, maxSuffixChars(regionCode)) : plateFormat === "moto" ? Math.min(4, maxSuffixChars(regionCode)) : maxSuffixChars(regionCode);
 
+  // plate kinds that are typed as district + letters + digits (+ E / H / a Wechsel number)
+  const isFamily = ["regular", "din", "oldtimer", "seasonal", "seasonal-h", "seasonal-electric", "electric", "transferable"].includes(category);
+  const fixedSuffix = category === "electric" || category === "seasonal-electric" ? "E" : category === "oldtimer" || category === "seasonal-h" ? "H" : "";
+  const sfxLetters = plateSuffix.match(/^[A-Z]*/)?.[0] ?? "";
+  const sfxDigits = plateSuffix.slice(sfxLetters.length).replace(/\D/g, "");
+  const formatList = isDIN ? dinFormats
+    : category === "military" ? regularFormats.filter((f) => ["single", "double", "us", "moto"].includes(f.id))
+    : (category === "red" || category === "official" || category === "state-authority" || category === "federal" || category === "diplomatic") ? [...regularFormats.filter((f) => ["single", "double", "us", "moto"].includes(f.id)), ...dinFormats]
+    : (category === "transit-5day" || category === "export") ? regularFormats.filter((f) => ["single", "double", "us"].includes(f.id))
+    : regularFormats.filter((f) => f.id !== "moto-old" || OLD_MOTO.includes(category));
+  const fieldCls = "h-11 rounded-xl border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none transition-colors focus:border-indigo-500";
+  /** a whole plate was typed into the district box: fill everything and pick the matching kind */
+  function fillFromPlate(district: string, letters: string, digits: string, tag: string) {
+    setRegionCode(district);
+    setPlateSuffix((letters + digits).slice(0, maxSuffixChars(district)));
+    if (tag === "E" && category === "regular") setCategory("electric");
+    if (tag === "H" && category === "regular") setCategory("oldtimer");
+  }
+
+
   // ── Preview styling
   const previewBg =
     category === "transit-5day"  ? "bg-yellow-900/40 border-yellow-700/50" :
@@ -597,147 +596,78 @@ export default function GermanyUploadPage() {
           <form onSubmit={handleSubmit} className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
             <div className="min-w-0 space-y-6">
 
-              {/* ── 1. Plate type — visual picker ── */}
-              <section className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 sm:p-6">
-                <StepTitle n={1} title="Which plate is it?" done />
-                {(() => {
-                  const tileFor = (cat: (typeof GERMANY_CATEGORIES)[number]) => {
-                    const tile = CATEGORY_TILE[cat.id];
-                    const active = category === cat.id;
-                    return (
-                      <button key={cat.id} type="button" onClick={() => setCategory(cat.id)} aria-pressed={active}
-                        className={`group flex flex-col items-center gap-2 rounded-xl border p-3 text-center transition-all ${
-                          active ? "border-indigo-500 bg-indigo-600/10 ring-1 ring-indigo-500/50" : "border-zinc-800 bg-zinc-950/50 hover:border-zinc-600"
-                        }`}>
-                        <span className="block h-[64px] w-full overflow-hidden text-center leading-[64px]">
-                          {tile ? <PlateBadge country="germany" text={tile.text} plateType={tile.type} size="sm" /> : <span className="text-2xl">{cat.emoji}</span>}
-                        </span>
-                        <span className={`block text-sm font-medium ${active ? "text-white" : "text-zinc-300"}`}>{cat.label}</span>
-                      </button>
-                    );
-                  };
-                  const common = COMMON_CATEGORIES.map((id) => GERMANY_CATEGORIES.find((c) => c.id === id)).filter(Boolean) as (typeof GERMANY_CATEGORIES)[number][];
-                  const restCount = GERMANY_CATEGORIES.length - common.length;
-                  return (
-                    <div className="space-y-4">
-                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{common.map(tileFor)}</div>
-                      <button type="button" onClick={() => setMoreTypes((o) => !o)} aria-expanded={moreTypes}
-                        className="rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-indigo-500 hover:text-white">
-                        {moreTypes ? "Fewer plate types ↑" : `More plate types (${restCount}) ↓`}
-                        {!moreTypes && !COMMON_CATEGORIES.includes(category) && <span className="ml-2 text-xs text-indigo-300">· {selectedCat.label} selected</span>}
-                      </button>
-                      {moreTypes && (
-                        <div className="space-y-5">
-                          {CATEGORY_GROUPS.map((group) => {
-                            const cats = GERMANY_CATEGORIES.filter((c) => c.group === group.id && !COMMON_CATEGORIES.includes(c.id));
-                            if (!cats.length) return null;
-                            return (
-                              <div key={group.id}>
-                                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-600">{group.label}</p>
-                                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">{cats.map(tileFor)}</div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })()}
-                <p className="mt-4 text-xs leading-relaxed text-zinc-500">
-                  <strong className="text-zinc-300">{selectedCat.label}:</strong> {selectedCat.desc}
-                </p>
-              </section>
-
-              {/* ── 2. Plate number + live preview ── */}
+              {/* ── 1. Plate: a few dropdowns, then the plate fields ── */}
               <section className="space-y-5 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 sm:p-6">
-                <StepTitle n={2} title="Plate details" done={plateText.trim().length >= 2} />
-                <div className="flex min-h-[110px] items-center justify-center rounded-xl bg-zinc-950/70 px-3 py-5">
-                  <div className={`max-w-full transition-opacity ${plateText.trim() ? "opacity-100" : "opacity-40"}`}>
-                    <PlateBadge country="germany" text={previewText} plateType={plateTypeStored} size="xl" />
-                  </div>
+                <StepTitle n={1} title="Plate" done={plateText.trim().length >= 2} />
+
+                <div className="flex flex-col items-start gap-3">
+                  <select aria-label="Plate category" value={category} onChange={(e) => setCategory(e.target.value as GermanyCategoryId)} className={`${fieldCls} pr-8`}>
+                    {CATEGORY_GROUPS.map((group) => (
+                      <optgroup key={group.id} label={group.label}>
+                        {GERMANY_CATEGORIES.filter((c) => c.group === group.id).map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+                      </optgroup>
+                    ))}
+                  </select>
+                  <select aria-label="Plate format" value={formatList.some((f) => f.id === plateFormat) ? plateFormat : formatList[0]?.id} onChange={(e) => setPlateFormat(e.target.value)} className={`${fieldCls} pr-8`}>
+                    {formatList.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}
+                  </select>
+                  {drawn && (
+                    <select aria-label="Inspection sticker" value={frontPlate ? "front" : huYear}
+                      onChange={(e) => { if (e.target.value === "front") setFrontPlate(true); else { setFrontPlate(false); setHuYear(e.target.value); } }} className={`${fieldCls} pr-8`}>
+                      <option value="front">Front plate (no inspection sticker)</option>
+                      {HU_YEARS.map((y) => <option key={y} value={y}>Inspection sticker 20{y}</option>)}
+                    </select>
+                  )}
                 </div>
+                <p className="text-xs leading-relaxed text-zinc-500">{selectedCat.desc}</p>
 
-                {/* ── Options: row format, inspection sticker, seals (closed by default) ── */}
-                <details className="group rounded-xl border border-zinc-800 bg-zinc-950/40">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
-                    <span className="font-medium text-zinc-200">Plate options</span>
-                    <span className="flex min-w-0 items-center gap-2 text-xs text-zinc-500">
-                      <span className="truncate">{optionsSummary}</span>
-                      <span className="transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
-                    </span>
-                  </summary>
-                  <div className="space-y-5 border-t border-zinc-800 px-4 py-4">
-                {/* ── Plate format (all categories) ── */}
-                {(
-                  <div>
-                    <span className="block text-sm text-zinc-300 mb-2">Format</span>
-                    <div className="grid grid-cols-2 gap-2">
-                      {(isDIN ? dinFormats : category === "military" ? regularFormats.filter((f) => ["single", "double", "us", "moto"].includes(f.id)) : (category === "red" || category === "official" || category === "state-authority" || category === "federal" || category === "diplomatic") ? [...regularFormats.filter((f) => ["single", "double", "us", "moto"].includes(f.id)), ...dinFormats] : (category === "transit-5day" || category === "export") ? regularFormats.filter((f) => ["single", "double", "us"].includes(f.id)) : regularFormats.filter((f) => f.id !== "moto-old" || OLD_MOTO.includes(category))).map((fmt) => (
-                        <button
-                          key={fmt.id}
-                          type="button"
-                          onClick={() => setPlateFormat(fmt.id)}
-                          className={`rounded-xl border px-3 py-2 text-left text-sm transition-all ${
-                            plateFormat === fmt.id
-                              ? "border-indigo-600 bg-indigo-950/50 text-indigo-200"
-                              : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-600"
-                          }`}
-                        >
-                          <div className="font-medium">{fmt.label}</div>
-                          <div className="text-xs text-zinc-500 mt-0.5">{fmt.desc}</div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                {/* ── Inspection sticker (HU) ── */}
-                {drawn && (
-                  <div>
-                    {["regular", "electric", "oldtimer", "seasonal", "seasonal-h", "seasonal-electric"].includes(category) && plateFormat === "single" && (
-                      <label className="mb-3 flex items-center gap-2 text-sm text-zinc-300">
+                {(drawn || transitDrawn || redDrawn) && (
+                  <div className="flex flex-col gap-2 text-sm text-zinc-300">
+                    {drawn && ["regular", "electric", "oldtimer", "seasonal", "seasonal-h", "seasonal-electric"].includes(category) && plateFormat === "single" && (
+                      <label className="flex items-center gap-2">
                         <input type="checkbox" checked={shortPlate} onChange={(e) => setShortPlate(e.target.checked)} className="accent-indigo-500" />
-                        Shortened plate <span className="text-xs text-zinc-500">(as short as the registration allows, 340–520 mm)</span>
+                        Shortened plate
                       </label>
                     )}
-                    <span className="block text-sm text-zinc-300 mb-1">Inspection sticker (TÜV / HU) <span className="text-zinc-600 text-xs">(optional)</span></span>
-                    <p className="mb-2 text-xs text-zinc-500">Picking the right colour and year for the TÜV sticker is optional — you don't have to, it only changes how the plate preview looks.</p>
-                    <label className="mb-2 flex items-center gap-2 text-xs text-zinc-400">
-                      <input type="checkbox" checked={frontPlate} onChange={(e) => setFrontPlate(e.target.checked)} className="accent-indigo-500" />
-                      Front plate — no inspection sticker, only the state seal
+                    <label className="flex items-center gap-2">
+                      <input type="checkbox" checked={noSeals} onChange={(e) => setNoSeals(e.target.checked)} className="accent-indigo-500" />
+                      No seals
                     </label>
-                    {!frontPlate && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {HU_YEARS.map((y) => (
-                          <button key={y} type="button" onClick={() => setHuYear(y)} aria-pressed={huYear === y}
-                            className={`flex items-center gap-1.5 rounded-lg border px-2 py-1 text-xs transition-colors ${huYear === y ? "border-indigo-500 bg-indigo-950/50 text-indigo-200" : "border-zinc-800 text-zinc-400 hover:border-zinc-600"}`}>
-                            <span className="inline-block h-3 w-3 rounded-full" style={{ background: HU_COLORS[((Number(y) - 20) % 6 + 6) % 6] }} />
-                            20{y}
-                          </button>
-                        ))}
-                      </div>
-                    )}
                   </div>
                 )}
 
-                {/* ── Remove the seals ── */}
-                {(drawn || transitDrawn || redDrawn) && (
-                  <label className="flex items-center gap-2 text-sm text-zinc-300">
-                    <input type="checkbox" checked={noSeals} onChange={(e) => setNoSeals(e.target.checked)} className="accent-indigo-500" />
-                    No seals <span className="text-xs text-zinc-500">(remove the state seal and the stickers from the plate)</span>
-                  </label>
-                )}
+                {/* district (searchable, or just type the whole plate), letters, digits, E / H / Wechsel number */}
+                {isFamily && (
+                  <div>
+                    <div className="flex flex-wrap items-start gap-2">
+                      <div className="w-48"><RegionPicker value={regionCode} onChange={setRegionCode} onPlate={fillFromPlate} placeholder="District, e.g. M" /></div>
+                      <input aria-label="Letters" value={sfxLetters} placeholder="AB" autoCapitalize="characters" autoComplete="off"
+                        onChange={(e) => { const l = e.target.value.replace(/[^a-zA-Z]/g, "").toUpperCase().slice(0, 2); setPlateSuffix((l + sfxDigits).slice(0, maxSfx)); }}
+                        className={`${fieldCls} w-20 font-mono uppercase placeholder:font-sans placeholder:normal-case placeholder:text-zinc-600`} />
+                      <input aria-label="Numbers" value={sfxDigits} placeholder="1234" inputMode="numeric" autoComplete="off"
+                        onChange={(e) => { const d = e.target.value.replace(/\D/g, "").slice(0, 4); setPlateSuffix((sfxLetters + d).slice(0, maxSfx)); }}
+                        className={`${fieldCls} w-28 font-mono placeholder:font-sans placeholder:text-zinc-600`} />
+                      {fixedSuffix && <span className="grid h-11 w-12 place-items-center rounded-xl border border-zinc-800 bg-zinc-900 font-mono text-zinc-400" aria-label="Fixed ending">{fixedSuffix}</span>}
+                      {category === "transferable" && (
+                        <select aria-label="Wechsel number" value={transferSuffix} onChange={(e) => setTransferSuffix(e.target.value)} className={`${fieldCls} font-mono`}>
+                          {TRANSFERABLE_SUFFIXES.map((x) => <option key={x} value={x}>{x}</option>)}
+                        </select>
+                      )}
+                    </div>
+                    <p className="mt-2 text-xs text-zinc-600">Type the district or search by city. You can also paste the whole plate, e.g. M-AB 1234. Eight characters at most.</p>
                   </div>
-                </details>
+                )}
 
                 {/* ── Region-based fields ── */}
                 {isRegionBased && (
                   <div className="space-y-4">
-                    {/* District code */}
-                    <div className="grid gap-1.5">
-                      <span className="text-sm text-zinc-300">District code</span>
-                      <RegionPicker value={regionCode} onChange={setRegionCode} />
-                    </div>
+                    {/* District code (the family kinds have it in the row above) */}
+                    {!isFamily && (
+                      <div className="grid gap-1.5">
+                        <span className="text-sm text-zinc-300">District code</span>
+                        <RegionPicker value={regionCode} onChange={setRegionCode} />
+                      </div>
+                    )}
 
                     {/* 5-day transit date */}
                     {category === "transit-5day" && (
@@ -817,22 +747,6 @@ export default function GermanyUploadPage() {
                       </div>
                     )}
 
-                    {/* Suffix for regular/DIN/oldtimer/seasonal/electric */}
-                    {!["transit-5day","export","red","official"].includes(category) && (
-                      <label className="grid gap-1.5">
-                        <span className="text-sm text-zinc-300">
-                          Plate suffix <span className="text-zinc-600 text-xs">(letters + numbers, max {maxSfx} chars)</span>
-                        </span>
-                        <input
-                          value={plateSuffix}
-                          onChange={(e) => setPlateSuffix(e.target.value.replace(/[^a-zA-Z0-9]/g,"").slice(0, maxSfx).toUpperCase())}
-                          placeholder="AB1234"
-                          className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono uppercase outline-none focus:border-zinc-600"
-                        />
-                        {regionCode && <p className="text-xs text-zinc-600">e.g. {regionCode}-AB1234 · total incl. region: max 8 chars</p>}
-                      </label>
-                    )}
-
                     {/* Transit serial numbers */}
                     {category === "transit-5day" && (
                       <label className="grid gap-1.5">
@@ -893,19 +807,6 @@ export default function GermanyUploadPage() {
                       </div>
                     )}
 
-                    {/* Transferable suffix */}
-                    {category === "transferable" && (
-                      <label className="grid gap-1.5">
-                        <span className="text-sm text-zinc-300">Wechsel suffix</span>
-                        <select value={transferSuffix} onChange={(e) => setTransferSuffix(e.target.value)}
-                          className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600">
-                          {TRANSFERABLE_SUFFIXES.map((s) => (
-                            <option key={s} value={s}>{s}</option>
-                          ))}
-                        </select>
-                        <p className="text-xs text-zinc-600">Suffix identifies which vehicle is currently using the plate</p>
-                      </label>
-                    )}
                   </div>
                 )}
 
@@ -1131,6 +1032,12 @@ export default function GermanyUploadPage() {
                   </div>
                 )}
 
+
+                <div className="flex min-h-[110px] items-center justify-center rounded-xl bg-zinc-950/70 px-3 py-5">
+                  <div className={`max-w-full transition-opacity ${plateText.trim() ? "opacity-100" : "opacity-40"}`}>
+                    <PlateBadge country="germany" text={previewText} plateType={plateTypeStored} size="xl" />
+                  </div>
+                </div>
               </section>
 
               {/* ── 4. Where & what ── */}
