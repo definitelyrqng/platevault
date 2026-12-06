@@ -932,30 +932,42 @@ export default function GermanyUploadPage() {
 
                 {/* ── State authority ── */}
                 {category === "state-authority" && (
-                  <div className="space-y-3">
-                    <label className="grid gap-1.5">
-                      <span className="text-sm text-zinc-300">State authority</span>
-                      <select
-                        value={stateCode}
-                        onChange={(e) => setStateCode(e.target.value)}
-                        className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-zinc-600"
-                      >
-                        <option value="">Select authority…</option>
-                        {GERMANY_STATE_AUTHORITIES.map((a) => (
-                          <option key={a.code} value={a.code}>{a.code} — {a.name}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="grid gap-1.5">
-                      <span className="text-sm text-zinc-300">Number <span className="text-zinc-600 text-xs">(up to 6 digits)</span></span>
-                      <input
-                        value={officialNumbers}
-                        onChange={(e) => setOfficialNumbers(e.target.value.replace(/\D/g,"").slice(0,6))}
-                        placeholder="123456"
-                        className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600"
-                      />
-                    </label>
-                    <p className="text-xs text-zinc-500">Format: STATECODE-123456 · e.g. THL-123456</p>
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-end gap-2">
+                      <label className="grid min-w-0 flex-1 gap-1.5 sm:max-w-sm">
+                        <span className="text-sm text-zinc-300">State authority</span>
+                        <select
+                          aria-label="State authority"
+                          value={stateCode}
+                          onChange={(e) => setStateCode(e.target.value)}
+                          className="h-11 min-w-0 rounded-xl border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none transition-colors focus:border-indigo-500"
+                        >
+                          <option value="">Select authority…</option>
+                          {GERMANY_STATE_AUTHORITIES.map((a) => (
+                            <option key={a.code} value={a.code}>{a.code} — {a.name}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <span className="grid h-11 w-5 place-items-center font-mono text-zinc-500" aria-hidden="true">-</span>
+                      <label className="grid gap-1.5">
+                        <span className="text-sm text-zinc-300">Number</span>
+                        <input
+                          aria-label="Number"
+                          value={officialNumbers}
+                          onChange={(e) => {
+                            // digits, and dashes between them (e.g. 15-11); six digits at most
+                            let v = e.target.value.replace(/[^0-9-]/g, "").replace(/^-+/, "").replace(/-{2,}/g, "-");
+                            let digits = 0, out = "";
+                            for (const ch of v) { if (ch !== "-") { if (digits >= 6) continue; digits++; } out += ch; }
+                            setOfficialNumbers(out);
+                          }}
+                          placeholder="123456"
+                          autoComplete="off"
+                          className="h-11 w-40 rounded-xl border border-zinc-700 bg-zinc-950 px-3 font-mono text-sm text-zinc-100 outline-none transition-colors placeholder:text-zinc-600 focus:border-indigo-500"
+                        />
+                      </label>
+                    </div>
+                    <p className="text-xs text-zinc-500">Up to 6 digits; you can put a dash inside the number, e.g. THL-12-34. e.g. THL-123456</p>
                   </div>
                 )}
 
