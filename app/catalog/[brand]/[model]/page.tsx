@@ -129,7 +129,7 @@ export default async function ModelPage({ params, searchParams }: {
               </h1>
               <p className="mt-2 text-sm tabular-nums text-zinc-400">
                 {genNames.length} generation{genNames.length === 1 ? "" : "s"}
-                {span && <> · {span}</>}
+                {span && !genOnly && <> · {span}</>}
               </p>
             </div>
             <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:shrink-0">
@@ -144,9 +144,9 @@ export default async function ModelPage({ params, searchParams }: {
             <p className="mb-3 text-xs font-medium uppercase tracking-wide text-zinc-500">You have searched</p>
             <p className="mb-3 inline-flex items-center gap-2 rounded-lg bg-indigo-500/15 px-3 py-1.5 text-sm font-medium text-indigo-100">
               <span className="text-indigo-400" aria-hidden="true">✓</span>
-              {fullName} ({activeCode}{span ? `, ${span}` : ""})
+              {genOnly ? `${fullName} · ${genOnly}` : `${fullName} (${activeCode}${span ? `, ${span}` : ""})`}
             </p>
-            {genNames.length > 0 && (
+            {!genOnly && genNames.length > 0 && (
               <ul className="divide-y divide-zinc-800/70 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950/40">
                 {genNames.map((n) => {
                   const c = countByGen.get(n) ?? 0;
@@ -217,7 +217,7 @@ export default async function ModelPage({ params, searchParams }: {
             <p className="mt-2 text-sm tabular-nums text-zinc-400">
               {spots.length === 0 ? "No spots yet" : `${spots.length} spot${spots.length === 1 ? "" : "s"}`}
               {gens.length > 0 && <>{" · "}{gens.length} generation{gens.length === 1 ? "" : "s"}</>}
-              {span && <> · {span}</>}
+              {span && !genOnly && <> · {span}</>}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
