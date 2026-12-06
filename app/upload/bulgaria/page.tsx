@@ -12,7 +12,6 @@ import PlateBadge from "@/app/components/PlateBadge";
 import TagPicker from "@/app/components/TagPicker";
 import BulgariaPlateInput from "@/app/upload/BulgariaPlateInput";
 import MilestonePopup from "@/app/components/MilestonePopup";
-import OcrHint from "@/app/components/OcrHint";
 import Flag from "@/app/components/Flag";
 import {
   BULGARIA_CATEGORIES, BULGARIA_FORMATS_FOR, BG_FORMAT_LABELS, BULGARIA_PATTERNS,
@@ -369,7 +368,6 @@ export default function BulgariaUploadPage() {
                 <input type="file" accept="image/jpeg,image/png" className="sr-only" onChange={(e) => handleFileSelect(e.target.files?.[0] ?? null)} />
               </label>
               {fileError && <p className="mt-1.5 text-xs text-red-400">{fileError}</p>}
-              <OcrHint file={file} onSuggest={setPlateText} />
             </section>
 
             <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">

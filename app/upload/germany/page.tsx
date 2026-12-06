@@ -10,7 +10,6 @@ import CompanyPicker from "@/app/components/CompanyPicker";
 import ZoomImage from "@/app/components/ZoomImage";
 import TagPicker from "@/app/components/TagPicker";
 import MilestonePopup from "@/app/components/MilestonePopup";
-import OcrHint from "@/app/components/OcrHint";
 import { diplomaticCountry } from "@/app/lib/germanyDiplomatic";
 import PlateBadge from "@/app/components/PlateBadge";
 import Flag from "@/app/components/Flag";
@@ -1228,7 +1227,6 @@ export default function GermanyUploadPage() {
                   <input type="file" accept="image/jpeg,image/png" className="sr-only" onChange={(e) => handleFileSelect(e.target.files?.[0] ?? null)} />
                 </label>
                 {fileError && <p className="mt-1.5 text-xs text-red-400">{fileError}</p>}
-                <OcrHint file={file} />
               </section>
 
               {/* ── Summary ── */}

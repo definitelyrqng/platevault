@@ -12,7 +12,6 @@ import TagPicker from "@/app/components/TagPicker";
 import DescriptionInput from "@/app/components/DescriptionInput";
 import AlbaniaPlateInput, { albaniaExample } from "@/app/upload/AlbaniaPlateInput";
 import MilestonePopup from "@/app/components/MilestonePopup";
-import OcrHint from "@/app/components/OcrHint";
 import PlateBadge from "@/app/components/PlateBadge";
 import { plateArtFor } from "@/app/lib/plateLayout";
 import Flag from "@/app/components/Flag";
@@ -401,7 +400,6 @@ export default function AlbaniaUploadPage() {
                 <input type="file" accept="image/jpeg,image/png" className="sr-only" onChange={(e) => handleFileSelect(e.target.files?.[0] ?? null)} />
               </label>
               {fileError && <p className="mt-1.5 text-xs text-red-400">{fileError}</p>}
-              <OcrHint file={file} onSuggest={setPlateText} />
             </section>
 
             <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">

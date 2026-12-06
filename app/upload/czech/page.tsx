@@ -12,7 +12,6 @@ import TagPicker from "@/app/components/TagPicker";
 import MilestonePopup from "@/app/components/MilestonePopup";
 import PlateBadge from "@/app/components/PlateBadge";
 import { plateArtFor } from "@/app/lib/plateLayout";
-import OcrHint from "@/app/components/OcrHint";
 import Flag from "@/app/components/Flag";
 import DescriptionInput from "@/app/components/DescriptionInput";
 import {
@@ -671,9 +670,6 @@ export default function CzechUploadPage() {
                   <input type="file" accept="image/jpeg,image/png" className="sr-only" onChange={(e) => handleFileSelect(e.target.files?.[0] ?? null)} />
                 </label>
                 {fileError && <p className="mt-1.5 text-xs text-red-400">{fileError}</p>}
-                {file && !fileError && (
-                  <OcrHint file={file} onSuggest={(text: string) => { if (isFreeText) setCustom(text.replace(/\s+/g, "").toUpperCase().slice(0, 9)); }} />
-                )}
               </section>
 
               <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
