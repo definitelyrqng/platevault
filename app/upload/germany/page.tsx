@@ -955,9 +955,9 @@ export default function GermanyUploadPage() {
                           value={officialNumbers}
                           onChange={(e) => {
                             // digits, and dashes between them (e.g. 15-11); six digits at most
-                            let v = e.target.value.replace(/[^0-9-]/g, "").replace(/^-+/, "").replace(/-{2,}/g, "-");
+                            let v = e.target.value.replace(/[^0-9 -]/g, "").replace(/^[ -]+/, "").replace(/([ -])[ -]+/g, "$1");
                             let digits = 0, out = "";
-                            for (const ch of v) { if (ch !== "-") { if (digits >= 6) continue; digits++; } out += ch; }
+                            for (const ch of v) { if (ch !== "-" && ch !== " ") { if (digits >= 6) continue; digits++; } out += ch; }
                             setOfficialNumbers(out);
                           }}
                           placeholder="123456"
@@ -966,7 +966,7 @@ export default function GermanyUploadPage() {
                         />
                       </label>
                     </div>
-                    <p className="text-xs text-zinc-500">Up to 6 digits; you can put a dash inside the number, e.g. THL-12-34. e.g. THL-123456</p>
+                    <p className="text-xs text-zinc-500">Up to 6 digits; a dash or a space inside the number is allowed. A space is the gap where the inspection sticker sits, e.g. THL-10 50.</p>
                   </div>
                 )}
 
