@@ -1,0 +1,8 @@
+node_modules
+.next
+.git
+roblox-orb-simulator
+tsconfig.tsbuildinfo
+*.log
+.env
+.env.*

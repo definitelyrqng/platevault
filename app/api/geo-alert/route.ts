@@ -31,7 +31,7 @@ const clientIp = (h: Headers) =>
 
 export async function POST(req: Request) {
   const done = () => new NextResponse(null, { status: 204 });
-  const country = (req.headers.get("x-vercel-ip-country") ?? "").toUpperCase();   // only set on the live host, so local runs stay quiet
+  const country = (req.headers.get("cf-ipcountry") ?? req.headers.get("x-vercel-ip-country") ?? "").toUpperCase();   // only set on the live host, so local runs stay quiet
   if (!country) return done();
   if (/bot|crawl|spider|slurp|lighthouse|preview/i.test(req.headers.get("user-agent") ?? "")) return done();
 
