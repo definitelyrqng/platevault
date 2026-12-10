@@ -63,7 +63,7 @@ export const ourFileRouter = {
   plateImageUploader: f({
     "image/jpeg": { maxFileSize: "8MB", maxFileCount: 1 },
     "image/png":  { maxFileSize: "8MB", maxFileCount: 1 },
-  })
+  }, { awaitServerData: false })
     .middleware(async ({ req }) => {
       const user = await getSessionUser(req);
       if (!user) throw new UploadThingError(NOT_LOGGED_IN);

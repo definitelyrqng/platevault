@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { normalisePlateText, plateTextVariants } from "@/app/lib/plateText";
 import { prisma } from "@/app/lib/prisma";
 import { getSessionUserWithBanCheck } from "@/app/lib/banCheck";
@@ -11,6 +11,28 @@ import { getMaintenanceSettings } from "@/app/lib/maintenance";
 function optStr(val: unknown, max: number): string | null {
   const s = String(val ?? "").trim();
   return s.length > 0 ? s.slice(0, max) : null;
+}
+
+/** Swap a spot's photo for a watermarked copy. Returns the URL the spot ends up with. */
+async function watermarkSpot(id: string, imageUrl: string, plateText: string): Promise<string> {
+  try {
+    const watermarked = await applyWatermark(imageUrl);
+    const utapi = new UTApi({ token: process.env.UPLOADTHING_TOKEN });
+    const filename = "wm_" + Date.now() + "_" + plateText.replace(/\s/g, "_") + ".jpg";
+    const [uploaded] = await utapi.uploadFiles([new UTFile([new Uint8Array(watermarked)], filename, { type: "image/jpeg" })]);
+    const url = uploaded?.data?.ufsUrl;
+    if (!url) return imageUrl;
+    // only if the photo is still the one we started from
+    const { count } = await prisma.upload.updateMany({ where: { id, imageUrl }, data: { imageUrl: url } });
+    if (!count) { await utapi.deleteFiles([url.split("/f/")[1]]); return imageUrl; }
+    // keep the original a little longer: a page opened right after uploading may still be loading it
+    const key = imageUrl.split("/f/")[1];
+    if (key) setTimeout(() => { utapi.deleteFiles([key]).catch(() => {}); }, 10 * 60 * 1000);
+    return url;
+  } catch (err) {
+    console.error("[watermark] failed, using original:", err);
+    return imageUrl;
+  }
 }
 
 export async function POST(req: Request) {
@@ -52,21 +74,6 @@ export async function POST(req: Request) {
     }
     if (!imageUrl.startsWith("https://")) {
       return NextResponse.json({ error: "Invalid image URL" }, { status: 400 });
-    }
-
-    let finalImageUrl = imageUrl;
-    try {
-      const watermarked = await applyWatermark(imageUrl);
-      const utapi = new UTApi({ token: process.env.UPLOADTHING_TOKEN });
-      const filename = "wm_" + Date.now() + "_" + plateText.replace(/\s/g, "_") + ".jpg";
-      const [uploaded] = await utapi.uploadFiles([new UTFile([new Uint8Array(watermarked)], filename, { type: "image/jpeg" })]);
-      if (uploaded?.data?.ufsUrl) {
-        finalImageUrl = uploaded.data.ufsUrl;
-        const key = imageUrl.split("/f/")[1];
-        if (key) utapi.deleteFiles([key]).catch(() => {});
-      }
-    } catch (wmErr) {
-      console.error("[watermark] failed, using original:", wmErr);
     }
 
     const existingSpot = await prisma.upload.findFirst({
@@ -118,7 +125,7 @@ export async function POST(req: Request) {
     }
 
     const upload = await prisma.upload.create({
-      data: { userId: user.id, country, plateText, plateType, imageUrl: finalImageUrl, location, plateRegion, badge, description, brand, model, generation, trim, color, tags, companyId },
+      data: { userId: user.id, country, plateText, plateType, imageUrl, location, plateRegion, badge, description, brand, model, generation, trim, color, tags, companyId },
       select: { id: true, numericId: true, country: true, plateText: true, plateType: true, imageUrl: true, createdAt: true },
     });
 
@@ -134,13 +141,18 @@ export async function POST(req: Request) {
       });
     }
 
-    logNewUpload({
-      username:  user.username,
-      plateText: upload.plateText,
-      country:   upload.country,
-      location,
-      imageUrl:  finalImageUrl,
-      numericId: upload.numericId,
+    // Watermarking means downloading and re-uploading the photo, so it runs after the reply: the spot
+    // is saved with the original and switched to the watermarked copy a few seconds later.
+    after(async () => {
+      const finalImageUrl = await watermarkSpot(upload.id, imageUrl, plateText);
+      logNewUpload({
+        username:  user.username,
+        plateText: upload.plateText,
+        country:   upload.country,
+        location,
+        imageUrl:  finalImageUrl,
+        numericId: upload.numericId,
+      });
     });
 
     // Upload count for milestone check (client shows popup)
