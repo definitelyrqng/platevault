@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import { Analytics } from "@vercel/analytics/next";
 import SidebarGate from "./components/SidebarGate";
 import ThemeProvider from "./components/ThemeProvider";
 import AnnouncementBanner from "./components/AnnouncementBanner";
@@ -106,7 +105,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           description: "License plate spotting for Europe.",
           potentialAction: { "@type": "SearchAction", target: "https://www.platevault.app/search?q={search_term_string}", "query-input": "required name=search_term_string" },
         }) }} />
-        <Analytics />
       </body>
     </html>
   );

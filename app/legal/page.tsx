@@ -52,7 +52,7 @@ export default function LegalPage() {
           <p className="text-xs font-semibold uppercase tracking-widest text-indigo-400 mb-1">PlateVault</p>
           <h1 className="text-3xl font-black text-zinc-50">Terms of Service &amp; Privacy Policy</h1>
           <p className="mt-2 text-sm text-zinc-500">
-            Last updated: November 2026 · These terms govern your use of PlateVault.
+            Last updated: December 2026 · These terms govern your use of PlateVault.
           </p>
           <p className="mt-3 text-sm text-zinc-400">
             By registering an account or using PlateVault, you confirm that you have read and agreed to both the Terms of Service
@@ -221,10 +221,6 @@ export default function LegalPage() {
               Bosnia and Herzegovina, unless mandatory consumer protection laws in your country of residence require otherwise.
             </p>
             <p>
-              If you are a consumer resident in the EU, you may also make use of the EU's Online Dispute Resolution platform at{" "}
-              <a href="https://ec.europa.eu/consumers/odr" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300">
-                ec.europa.eu/consumers/odr
-              </a>.
               We are not obligated to participate in any alternative dispute resolution procedure.
             </p>
           </Section>
@@ -250,8 +246,10 @@ export default function LegalPage() {
             </Sub>
             <Sub title="9.2 Data collected automatically">
               <p><strong className="text-zinc-200">Session token</strong> — a secure, random token stored in an httpOnly cookie on your device, used to keep you logged in. It is associated with your account in our database.</p>
-              <p><strong className="text-zinc-200">Server logs</strong> — our hosting provider may automatically log IP addresses, request timestamps, and user-agent strings for security and operational purposes. We do not store IP addresses in our database.</p>
+              <p><strong className="text-zinc-200">Server logs</strong> — our server and the network in front of it (Cloudflare) process IP addresses, request timestamps and user-agent strings to deliver the site and keep it secure. We do not store IP addresses in our database.</p>
               <p><strong className="text-zinc-200">Visit alerts</strong> — when you visit, your IP address, approximate country and region, the page, the referring site and signs of automated browsing (and your username if you are logged in) are sent to a private Discord channel used by the site operator for security monitoring.</p>
+              <p><strong className="text-zinc-200">Activity notices</strong> — the operator is also notified in private Discord channels about events on the site: new accounts (username and email), sign-ins and failed sign-ins (username or identifier and IP address), password reset requests (username and email), uploads, edits, comments, reports and moderation actions.</p>
+              <p><strong className="text-zinc-200">Contact messages</strong> — the email address and message you send through the contact form are delivered to a private Discord channel; email sent to our addresses is forwarded to the operator&apos;s mailbox.</p>
             </Sub>
           </Section>
 
@@ -323,17 +321,27 @@ export default function LegalPage() {
               <strong className="text-zinc-200">Session tokens</strong>: expire after 30 days of inactivity and are deleted on logout.
             </p>
             <p>
-              <strong className="text-zinc-200">Server logs</strong>: retained by our infrastructure providers according to their own retention policies,
-              typically 30–90 days.
+              <strong className="text-zinc-200">Server logs</strong>: application logs on our server are kept only for a limited time and are discarded when the site is redeployed.
+              Our providers keep their own logs according to their retention policies.
             </p>
           </Section>
 
           <Section id="privacy-third" title="§12 Third-Party Processors">
             <p>
-              We use the following third-party service providers to operate the platform. Each acts as a data processor on our behalf and is bound
-              by a data processing agreement:
+              We use the following third-party service providers to operate the platform. Each processes data on our behalf under its
+              terms of service and data protection terms:
             </p>
             <div className="space-y-3">
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 space-y-1">
+                <div className="text-sm font-semibold text-zinc-200">Hetzner (Hetzner Online GmbH)</div>
+                <div className="text-xs text-zinc-400">Server hosting. The PlateVault web application runs on a virtual server that we manage ourselves.</div>
+                <div className="text-xs text-zinc-500">Server located in the EU (Helsinki, Finland). <a href="https://www.hetzner.com/legal/privacy-policy/" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300">Privacy Policy</a></div>
+              </div>
+              <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 space-y-1">
+                <div className="text-sm font-semibold text-zinc-200">Cloudflare (Cloudflare, Inc.)</div>
+                <div className="text-xs text-zinc-400">DNS, content delivery and protection in front of the website, and forwarding of email sent to our addresses. All visits pass through Cloudflare, which processes IP addresses and request data.</div>
+                <div className="text-xs text-zinc-500">Global network, including locations outside the EU — see §14. <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300">Privacy Policy</a></div>
+              </div>
               <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 space-y-1">
                 <div className="text-sm font-semibold text-zinc-200">Neon (Neon Inc.)</div>
                 <div className="text-xs text-zinc-400">Serverless PostgreSQL database hosting. Stores all account data, spot metadata, comments, likes, and sessions.</div>
@@ -342,15 +350,16 @@ export default function LegalPage() {
               <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 space-y-1">
                 <div className="text-sm font-semibold text-zinc-200">UploadThing (Ping Labs Inc.)</div>
                 <div className="text-xs text-zinc-400">File storage and delivery for uploaded spot images. Images are stored on UploadThing's infrastructure and served via their CDN.</div>
-                <div className="text-xs text-zinc-500">Servers may be located outside the EU — see §14. <a href="https://uploadthing.com/privacy" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300">Privacy Policy</a></div>
+                <div className="text-xs text-zinc-500">Servers located outside the EU, including in the United States — see §14. <a href="https://uploadthing.com/privacy" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300">Privacy Policy</a></div>
               </div>
               <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 space-y-1">
-                <div className="text-sm font-semibold text-zinc-200">Vercel (Vercel Inc.)</div>
-                <div className="text-xs text-zinc-400">Platform hosting and edge network. Serves the PlateVault web application and may process request data including IP addresses.</div>
-                <div className="text-xs text-zinc-500">Infrastructure may be located outside the EU. <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300">Privacy Policy</a></div>
+                <div className="text-sm font-semibold text-zinc-200">Resend (Plus Five Five, Inc.)</div>
+                <div className="text-xs text-zinc-400">Delivery of the emails we send you, such as password resets. Receives your email address and the content of the message.</div>
+                <div className="text-xs text-zinc-500">Servers located outside the EU — see §14. <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300">Privacy Policy</a></div>
               </div>
             </div>
-            <p>Visit alerts (§9.2) are delivered through Discord (Discord Inc.), whose servers may be located outside the EU. Messages remain in that channel until the operator deletes them; you may ask for yours to be deleted.</p>
+            <p>Visit alerts, activity notices and contact messages (§9.2) are delivered through Discord (Discord Inc.), whose servers may be located outside the EU. Messages remain in those channels until the operator deletes them; you may ask for yours to be deleted.</p>
+            <p>Country flag images are loaded from flagcdn.com, which receives your IP address when your browser requests them.</p>
             <p>We do not sell, rent, or share your data with any third party for their own purposes.</p>
           </Section>
 
@@ -384,7 +393,7 @@ export default function LegalPage() {
           <Section id="privacy-transfers" title="§14 International Transfers">
             <p>
               PlateVault is operated from Bosnia and Herzegovina, which is outside the European Economic Area. Some of our third-party
-              processors (Vercel, UploadThing) also operate infrastructure outside the EEA, including in the United States. When we transfer personal data outside the EEA, we rely on appropriate safeguards as
+              processors (Cloudflare, UploadThing, Resend, Discord) also operate infrastructure outside the EEA, including in the United States. Our web server (Finland) and database (Germany) are inside the EU. When we transfer personal data outside the EEA, we rely on appropriate safeguards as
               required by GDPR Chapter V, including Standard Contractual Clauses (SCCs) where applicable.
             </p>
             <p>
@@ -394,7 +403,7 @@ export default function LegalPage() {
 
           <Section id="privacy-cookies" title="§15 Cookies & Sessions">
             <p>
-              PlateVault uses a single essential cookie: <span className="font-mono text-xs text-zinc-200">pv_session</span>, which stores your
+              PlateVault itself sets a single essential cookie: <span className="font-mono text-xs text-zinc-200">pv_session</span>, which stores your
               session token to keep you logged in. This cookie is:
             </p>
             <ul className="list-disc list-inside space-y-1 text-zinc-400 text-sm ml-2">
@@ -405,7 +414,11 @@ export default function LegalPage() {
             </ul>
             <p>
               We do not use advertising cookies, analytics cookies, or any tracking that persists beyond your session.
-              No third-party cookies are set by the platform itself.
+              No third-party cookies are set by the platform itself. Cloudflare may set a strictly necessary security cookie to protect the site.
+            </p>
+            <p>
+              Your browser&apos;s local and session storage also keeps a few settings that stay on your device: your light or dark theme,
+              whether you have seen or closed an announcement, and whether a visit alert was already sent in the current session.
             </p>
             <p>
               This cookie is strictly necessary for the platform to function. Strictly necessary cookies do not need separate consent under
