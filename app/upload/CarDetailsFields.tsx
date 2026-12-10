@@ -1,9 +1,10 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { orderGenerations } from "@/app/lib/generationOrder";
 
 type Brand = { id: number; name: string };
-type Model = { id: number; name: string };
+type Model = { id: number; name: string; generations?: Gen[] };
 type Gen   = { id: number; name: string; gapBefore?: boolean };
 
 type Props = {
@@ -29,7 +30,7 @@ function Label({ children }: { children: React.ReactNode }) {
 export default function CarDetailsFields({ onChange }: Props) {
   const [brands,      setBrands]      = useState<Brand[]>([]);
   const [models,      setModels]      = useState<Model[]>([]);
-  const [generations, setGenerations] = useState<Gen[]>([]);
+  const [modelsLoading, setModelsLoading] = useState(false);
 
   const [brandId,      setBrandId]      = useState<number | "">("");
   const [modelId,      setModelId]      = useState<number | "">("");
@@ -50,26 +51,21 @@ export default function CarDetailsFields({ onChange }: Props) {
 
   useEffect(() => {
     setModelId(""); setModelName(""); setGenerationId(""); setGenName("");
-    setModels([]); setGenerations([]);
+    setModels([]); setModelsLoading(!!brandId);
     if (!brandId) return;
     const ac = new AbortController();
     fetch("/api/catalog/brands/" + brandId + "/models", { signal: ac.signal })
       .then((r) => r.json())
-      .then((data: Model[]) => setModels(data))
-      .catch(() => {});
+      .then((data: Model[]) => { setModels(data); setModelsLoading(false); })
+      .catch(() => { if (!ac.signal.aborted) setModelsLoading(false); });
     return () => ac.abort();
   }, [brandId]);
 
-  useEffect(() => {
-    setGenerationId(""); setGenName(""); setGenerations([]);
-    if (!modelId) return;
-    const ac = new AbortController();
-    fetch("/api/catalog/models/" + modelId + "/generations", { signal: ac.signal })
-      .then((r) => r.json())
-      .then((data: Gen[]) => setGenerations(data))
-      .catch(() => {});
-    return () => ac.abort();
-  }, [modelId]);
+  // the models response already carries each model's generations, so no second request
+  const generations = useMemo(
+    () => orderGenerations(models.find((m) => m.id === modelId)?.generations ?? []),
+    [models, modelId],
+  );
 
   const handleBrandChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
     const id = e.target.value ? Number(e.target.value) : "";
@@ -80,6 +76,7 @@ export default function CarDetailsFields({ onChange }: Props) {
   const handleModelChange = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
     const id = e.target.value ? Number(e.target.value) : "";
     setModelId(id);
+    setGenerationId(""); setGenName("");
     setModelName(models.find((m) => m.id === id)?.name ?? "");
   }, [models]);
 
@@ -109,7 +106,7 @@ export default function CarDetailsFields({ onChange }: Props) {
         <div className="col-span-2">
           <Label>Model</Label>
           <select value={modelId} onChange={handleModelChange} disabled={!brandId} className={FIELD}>
-            <option value="">Select model...</option>
+            <option value="">{modelsLoading ? "Loading models..." : "Select model..."}</option>
             {models.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
           </select>
         </div>

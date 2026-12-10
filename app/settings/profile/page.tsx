@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { generateReactHelpers } from "@uploadthing/react";
 import type { OurFileRouter } from "@/app/lib/uploadthing";
 import ImageCropModal from "@/app/components/ImageCropModal";
+import AccountSettings from "./AccountSettings";
 
 const { useUploadThing } = generateReactHelpers<OurFileRouter>();
 
@@ -191,6 +192,14 @@ export default function EditProfilePage() {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState("");
+  const [tab, setTab] = useState<"profile" | "account">("profile");
+
+  // #account links straight to the security tab
+  useEffect(() => { if (window.location.hash === "#account") setTab("account"); }, []);
+  function openTab(t: "profile" | "account") {
+    setTab(t);
+    window.history.replaceState(null, "", t === "account" ? "#account" : window.location.pathname);
+  }
 
   useEffect(() => {
     fetch("/api/users/me/profile", { cache: "no-store" })
@@ -241,7 +250,7 @@ export default function EditProfilePage() {
     return (
       <main className="flex min-h-[60vh] items-center justify-center text-zinc-100">
         <div className="text-center">
-          <p className="text-zinc-400">You need to be logged in to edit your profile.</p>
+          <p className="text-zinc-400">You need to be logged in to change your settings.</p>
           <a href="/login?next=/settings/profile" className="mt-4 inline-block text-sm text-zinc-200 underline">Log in</a>
         </div>
       </main>
@@ -255,13 +264,27 @@ export default function EditProfilePage() {
           <div className="mb-2 flex items-center gap-2 text-xs text-zinc-500">
             <a href={`/u/${me.numericId}`} className="transition-colors hover:text-indigo-400">@{me.username}</a>
             <span>›</span>
-            <span className="text-zinc-300">Edit profile</span>
+            <span className="text-zinc-300">Settings</span>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">Edit profile</h1>
-          <p className="mt-1 text-sm text-zinc-500">Pictures save as soon as you confirm the crop.</p>
+          <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
+          <p className="mt-1 text-sm text-zinc-500">
+            {tab === "profile" ? "Pictures save as soon as you confirm the crop." : "Your password, email and logins."}
+          </p>
+          <div className="mt-4 inline-flex gap-1 rounded-xl border border-zinc-800 bg-zinc-900/60 p-1">
+            {([["profile", "Profile"], ["account", "Account & security"]] as const).map(([id, label]) => (
+              <button key={id} type="button" onClick={() => openTab(id)} aria-pressed={tab === id}
+                className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-colors ${
+                  tab === id ? "bg-indigo-600 text-white" : "text-zinc-400 hover:text-zinc-200"
+                }`}>
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="space-y-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
+        {tab === "account" && <AccountSettings username={me.username} />}
+
+        <div hidden={tab !== "profile"} className="space-y-6 rounded-2xl border border-zinc-800 bg-zinc-900/40 p-6">
           <ImagePicker
             kind="bannerUploader"
             label="Banner"
