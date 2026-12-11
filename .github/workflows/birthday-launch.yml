@@ -1,0 +1,67 @@
+name: Birthday launch
+
+# Merges the `redesign` branch into `main` at 22:30 UTC on 11 December 2026 (23:30 CET), so the new design is
+# live shortly before midnight CET. Coolify deploys every push to main. The merge is only pushed if it merges
+# cleanly AND the type check and a production build pass; otherwise nothing changes.
+#
+# To cancel: disable this workflow (Actions tab > Birthday launch > ... > Disable workflow) or delete this file.
+# To test without pushing: Actions tab > Birthday launch > Run workflow (leave dry run = true).
+
+on:
+  schedule:
+    - cron: "30 22 11 12 *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "true = only merge and build here, do not push"
+        default: "true"
+
+permissions:
+  contents: write
+
+jobs:
+  launch:
+    runs-on: ubuntu-latest
+    env:
+      # the build does not talk to the database; this is only a placeholder so it can run
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Check this should run
+        id: guard
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(date -u +%Y)" != "2026" ]; then
+            echo "Not 2026, skipping."; echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if git merge-base --is-ancestor origin/redesign HEAD; then
+            echo "redesign is already in main, nothing to do."; echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Merge redesign into main (local only)
+        if: steps.guard.outputs.skip != 'true'
+        run: |
+          git config user.name "PlateVault launch"
+          git config user.email "launch@users.noreply.github.com"
+          git merge --no-ff -m "Launch the redesign" origin/redesign
+
+      - uses: actions/setup-node@v4
+        if: steps.guard.outputs.skip != 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install, type check, build
+        if: steps.guard.outputs.skip != 'true'
+        run: |
+          npm ci --no-audit --no-fund
+          npx prisma generate
+          npx tsc --noEmit
+          npx next build
+
+      - name: Push to main (this triggers the Coolify deploy)
+        if: steps.guard.outputs.skip != 'true' && (github.event_name == 'schedule' || github.event.inputs.dry_run == 'false')
+        run: git push origin HEAD:main
