@@ -4,18 +4,18 @@ import { useId } from "react";
 
 /** Extracts hashtags from a description string */
 export function parseHashtags(text: string): string[] {
-  const matches = text.match(/#([a-zA-Z0-9_]+)/g) ?? [];
+  const matches = text.match(/#([\p{L}\p{N}_]+)/gu) ?? [];
   return [...new Set(matches.map((t) => t.toLowerCase()))];
 }
 
 /** Renders description text with #hashtags as clickable links */
 export function DescriptionText({ text, className = "" }: { text: string; className?: string }) {
   if (!text) return null;
-  const parts = text.split(/(#[a-zA-Z0-9_]+)/g);
+  const parts = text.split(/(#[\p{L}\p{N}_]+)/gu);
   return (
     <p className={`text-sm text-zinc-300 leading-relaxed whitespace-pre-wrap break-words ${className}`}>
       {parts.map((part, i) =>
-        /^#[a-zA-Z0-9_]+$/.test(part) ? (
+        /^#[\p{L}\p{N}_]+$/u.test(part) ? (
           <a
             key={i}
             href={`/search?q=${encodeURIComponent(part)}`}
