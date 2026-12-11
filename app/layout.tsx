@@ -7,6 +7,7 @@ import AnnouncementBanner from "./components/AnnouncementBanner";
 import MaintenanceBanner from "./components/MaintenanceBanner";
 import BirthdayCountdown from "./components/BirthdayCountdown";
 import NavProgress from "./components/NavProgress";
+import ChunkReload from "./components/ChunkReload";
 import { statusInfo } from "./status-config";
 import { getMaintenanceSettings } from "@/app/lib/maintenance";
 import { getAnnouncement } from "@/app/lib/announcement";
@@ -73,6 +74,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <MaintenanceBanner />
           <AnnouncementBanner {...announcement} />
           <NavProgress />
+          <ChunkReload />
           <DirectVisitNotice {...directNotice} />
           <GeoAlertBeacon />
           <BirthdayCountdown />
