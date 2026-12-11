@@ -19,6 +19,7 @@ const EXACT: Record<string, Record<string, string>> = {
     "car-2011-standard":   "2011 Series",
     "car-2011-double":     "2011 Series · Two-line",
     "car-2011-us":         "2011 Series · US-size",
+    "car-2011-us-line":    "2011 Series · US-size, one line",
     "moto-2011":           "2011 Motorcycle",
     "trailer-2011-single": "2011 Trailer",
     "trailer-2011-double": "2011 Trailer · Two-line",

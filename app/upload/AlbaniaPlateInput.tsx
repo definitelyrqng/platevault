@@ -16,6 +16,7 @@ export const ALBANIA_SEGMENTS: Record<string, Seg[]> = {
   "car-2011-standard":   [{ kind: "letters", len: 2, placeholder: "AA" }, { kind: "digits", len: 3, placeholder: "123" }, { kind: "letters", len: 2, placeholder: "AB" }],
   "car-2011-double":     [{ kind: "letters", len: 2, placeholder: "AA" }, { kind: "digits", len: 3, placeholder: "123" }, { kind: "letters", len: 2, placeholder: "AB" }],
   "car-2011-us":         [{ kind: "letters", len: 2, placeholder: "AA" }, { kind: "digits", len: 3, placeholder: "123" }, { kind: "letters", len: 2, placeholder: "AB" }],
+  "car-2011-us-line":    [{ kind: "letters", len: 2, placeholder: "AA" }, { kind: "digits", len: 3, placeholder: "123" }, { kind: "letters", len: 2, placeholder: "AB" }],
   "moto-2011":           [{ kind: "letters", len: 2, placeholder: "AA" }, { kind: "digits", len: 4, placeholder: "1234" }],
   "trailer-2011-single": [{ kind: "letters", len: 2, placeholder: "AA" }, { kind: "fixed", len: 1, placeholder: "R", fixed: "R" }, { kind: "digits", len: 4, placeholder: "1234" }],
   "trailer-2011-double": [{ kind: "letters", len: 2, placeholder: "AA" }, { kind: "fixed", len: 1, placeholder: "R", fixed: "R" }, { kind: "digits", len: 4, placeholder: "1234" }],

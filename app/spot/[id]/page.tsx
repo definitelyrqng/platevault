@@ -604,7 +604,7 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
                 </div>
               )}
               {upload.generation && <Detail label="Generation" value={upload.generation} />}
-              {isOwner && (
+              {(isOwner || isAdmin) && (
                 <div className="border-t border-zinc-800 pt-3">
                   <EditSpotDetails
                     uploadId={upload.id}
