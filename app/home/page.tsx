@@ -102,6 +102,9 @@ export default async function HomePage() {
   const isGuest = !cookieStore.get("pv_session")?.value;
   const examplePlate = recent[0] ? formatPlateText(recent[0].country, recent[0].plateText) : null;
 
+  const featured = hotSpots[0] ?? recent[0] ?? null;
+  const featuredIsHot = Boolean(hotSpots[0]);
+
   const stats = [
     { value: totalUploads, label: "photos" },
     { value: countryGroups.length, label: "countries" },
@@ -112,8 +115,9 @@ export default async function HomePage() {
     <div className="pb-16">
 
       {/* ─── Hero ─── */}
-      <section className="border-b border-zinc-800/60">
-        <div className="mx-auto max-w-6xl px-4 pb-8 pt-10 sm:px-6 sm:pt-16">
+      <section className="hero-glow border-b border-zinc-800/60">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-10 pt-10 sm:px-6 sm:pt-16 lg:grid-cols-[1.15fr_0.85fr]">
+          <div>
           <h1 className="max-w-2xl text-3xl font-semibold leading-[1.1] tracking-tight text-zinc-50 sm:text-5xl">
             European license plates, photographed by the people who spotted them.
           </h1>
@@ -145,6 +149,27 @@ export default async function HomePage() {
               {stats.map((x) => `${x.value.toLocaleString()} ${x.label}`).join("  /  ")}
             </span>
           </div>
+          </div>
+
+          {featured && (
+            <a href={`/spot/${featured.numericId}`} className="group hidden overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)] transition duration-300 hover:-translate-y-1 hover:border-indigo-500/60 lg:block">
+              <div className="relative aspect-[4/3] overflow-hidden">
+                <img src={featured.imageUrl} alt={`${featured.plateText} - ${getCountryMeta(featured.country).name}`}
+                  className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                <span className="absolute left-3 top-3 rounded-md bg-black/60 px-2 py-1 font-mono text-[11px] text-white">
+                  {featuredIsHot ? "most liked this week" : "latest spot"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between gap-3 p-4">
+                <PlateBadge country={featured.country} text={featured.plateText} plateType={featured.plateType} size="sm" />
+                <div className="min-w-0 text-right text-xs text-zinc-400">
+                  <div className="truncate text-zinc-200">{[featured.brand, featured.model].filter(Boolean).join(" ") || getCountryMeta(featured.country).name}</div>
+                  <div className="truncate">@{featured.user.username}</div>
+                </div>
+              </div>
+            </a>
+          )}
         </div>
       </section>
 

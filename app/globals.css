@@ -5,19 +5,34 @@
   Accent: the `indigo` scale is remapped to a crisp plate-blue so every existing
   indigo-* class across the site picks up the new accent without per-page edits.
 */
+/* Accent hue: the whole indigo-* scale below is built from this one number. Picked in Settings > Appearance. */
+:root { --ah: 158; }
+[data-accent="blue"]    { --ah: 255; }
+[data-accent="violet"]  { --ah: 292; }
+[data-accent="rose"]    { --ah: 12; }
+[data-accent="orange"]  { --ah: 52; }
+[data-accent="amber"]   { --ah: 85; }
+[data-accent="teal"]    { --ah: 195; }
+
+.hero-glow {
+  background:
+    radial-gradient(55% 90% at 92% 0%, color-mix(in oklab, var(--color-indigo-500) 16%, transparent), transparent 70%),
+    radial-gradient(40% 70% at 0% 100%, color-mix(in oklab, var(--color-indigo-500) 7%, transparent), transparent 70%);
+}
+
 @theme {
   /* Accent: motorway-sign green. The `indigo` scale name is kept so every existing indigo-* class follows. */
-  --color-indigo-50:  oklch(0.975 0.020 158);
-  --color-indigo-100: oklch(0.950 0.045 158);
-  --color-indigo-200: oklch(0.905 0.085 158);
-  --color-indigo-300: oklch(0.845 0.125 158);
-  --color-indigo-400: oklch(0.775 0.150 158);
-  --color-indigo-500: oklch(0.680 0.150 158);
-  --color-indigo-600: oklch(0.540 0.135 158);
-  --color-indigo-700: oklch(0.470 0.120 158);
-  --color-indigo-800: oklch(0.400 0.100 158);
-  --color-indigo-900: oklch(0.340 0.080 158);
-  --color-indigo-950: oklch(0.250 0.060 158);
+  --color-indigo-50:  oklch(0.975 0.020 var(--ah));
+  --color-indigo-100: oklch(0.950 0.045 var(--ah));
+  --color-indigo-200: oklch(0.905 0.085 var(--ah));
+  --color-indigo-300: oklch(0.845 0.125 var(--ah));
+  --color-indigo-400: oklch(0.775 0.150 var(--ah));
+  --color-indigo-500: oklch(0.680 0.150 var(--ah));
+  --color-indigo-600: oklch(0.540 0.135 var(--ah));
+  --color-indigo-700: oklch(0.470 0.120 var(--ah));
+  --color-indigo-800: oklch(0.400 0.100 var(--ah));
+  --color-indigo-900: oklch(0.340 0.080 var(--ah));
+  --color-indigo-950: oklch(0.250 0.060 var(--ah));
 
   /* Neutrals: warm tarmac grey instead of the default blue-black */
   --color-zinc-50:  oklch(0.985 0.002 85);
@@ -33,12 +48,12 @@
   --color-zinc-950: oklch(0.170 0.006 80);
 
   /* Square-ish corners (the defaults are very round) */
-  --radius-sm:  0.125rem;
-  --radius-md:  0.25rem;
-  --radius-lg:  0.375rem;
-  --radius-xl:  0.5rem;
-  --radius-2xl: 0.625rem;
-  --radius-3xl: 0.875rem;
+  --radius-sm:  0.25rem;
+  --radius-md:  0.375rem;
+  --radius-lg:  0.5rem;
+  --radius-xl:  0.75rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1.25rem;
 }
 
 @theme inline {
@@ -114,8 +129,8 @@ h1, h2, h3 { text-wrap: balance; }
   --color-zinc-950: oklch(0.984 0.004 95);   /* page bg — warm cream */
 
   /* Accent text on light backgrounds needs to be darker */
-  --color-indigo-400: oklch(0.480 0.130 158);
-  --color-indigo-300: oklch(0.420 0.120 158);
+  --color-indigo-400: oklch(0.480 0.130 var(--ah));
+  --color-indigo-300: oklch(0.420 0.120 var(--ah));
 
   /* Card elevation */
   --card-shadow: 0 1px 4px rgba(0,0,0,0.07), 0 4px 14px rgba(0,0,0,0.05);
