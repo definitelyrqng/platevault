@@ -145,9 +145,10 @@ function runSvgTraced(run: TextRun, color: string, which: "al" | "at" | "at47" |
     paths.push(`<path transform="translate(${x + bearing + g.dx * (sx ?? 1)} ${g.dy})${sx ? ` scale(${sx} 1)` : ""}" d="${g.d}"/>`);
     x += g.w + 2 * bearing + track;
   }
-  const startX = runStartX(run, x * scale);
+  const hx = which === "at" ? (run.condense ?? CONDENSE) / CONDENSE : 1;   // Austrian plates can be condensed sideways
+  const startX = runStartX(run, x * scale * hx);
   const baseline = centerY + capPx / 2;
-  return `<g transform="translate(${startX.toFixed(2)} ${baseline.toFixed(2)}) scale(${scale.toFixed(5)})" fill="${color}" fill-rule="evenodd">${paths.join("")}</g>`;
+  return `<g transform="translate(${startX.toFixed(2)} ${baseline.toFixed(2)}) scale(${(scale * hx).toFixed(5)} ${scale.toFixed(5)})" fill="${color}" fill-rule="evenodd">${paths.join("")}</g>`;
 }
 
 export async function GET(req: Request) {

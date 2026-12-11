@@ -336,7 +336,7 @@ export const PLATE_ART: Record<string, PlateArt> = {
   "bosnia:single-no-euroband": { src: "/plates/bosnia/y1998-single.png", w: 1024, h: 196, rows: [{ y0: 10, y1: 186, x0: 72, x1: 952, slots: 1 }], split: "whole", font: "ba", fill: 0.88, fillWidth: true },
   "bosnia:two-line-no-euroband": { src: "/plates/bosnia/y1998-two.png", w: 1024, h: 620, rows: [{ y0: 40, y1: 318, x0: 80, x1: 944, slots: 1, align: "left" }, { y0: 302, y1: 580, x0: 80, x1: 944, slots: 1, align: "left" }], split: "ba-two", font: "ba", fill: 0.8, fillWidth: true, maxTrack: 0.08 },
   // ── Belgium: red plates. Euroband at the left; single row has the emblem / dash / DIV stamp as one seal between the first character and the rest ──
-  "belgium:single-dash": { src: "/plates/belgium/regular-single.png", w: 1266, h: 261, rows: [{ y0: 31, y1: 229, x0: 143, x1: 1245, slots: 2, seal: true, gap: 0.12 }], split: "be-seal", seal: "/plates/belgium/seal.png", sealAspect: 60 / 184, sealH: 0.93, textColor: "#a3252b", tracking: 0.13, fill: 0.72 },
+  "belgium:single-dash": { src: "/plates/belgium/regular-single.png", w: 1266, h: 261, rows: [{ y0: 31, y1: 229, x0: 143, x1: 1245, slots: 2, seal: true, gap: 0.08 }], split: "be-seal", seal: "/plates/belgium/seal.png", sealAspect: 60 / 184, sealH: 0.93, textColor: "#a3252b", tracking: 0.13, fill: 0.72 },
   "belgium:single-no-dash": { src: "/plates/belgium/regular-single.png", w: 1266, h: 261, rows: [{ y0: 31, y1: 229, x0: 143, x1: 1245, slots: 1 }], split: "whole", textColor: "#a3252b", tracking: 0.13, fill: 0.72 },
   "belgium:two-line": { src: "/plates/belgium/regular-two.png", w: 1000, h: 600, rows: [{ y0: 36, y1: 300, x0: 190, x1: 830, slots: 1 }, { y0: 304, y1: 568, x0: 190, x1: 830, slots: 1, align: "right" }], split: "be-two", textColor: "#a3252b", tracking: 0.07, fill: 0.64 },
   "belgium:two-line-us": { src: "/plates/belgium/regular-two.png", w: 1000, h: 600, rows: [{ y0: 36, y1: 300, x0: 190, x1: 830, slots: 1 }, { y0: 304, y1: 568, x0: 190, x1: 830, slots: 1, align: "right" }], split: "be-two", textColor: "#a3252b", tracking: 0.07, fill: 0.64 },
@@ -344,12 +344,12 @@ export const PLATE_ART: Record<string, PlateArt> = {
   // ── Belgium: military plates (digits only) — flag strip at x218–278, lettering to its right ──
   "belgium:military-single": { src: "/plates/belgium/military-single.png", w: 1040, h: 241, rows: [{ y0: 30, y1: 210, x0: 300, x1: 950, slots: 1 }], split: "whole" },
   // ── Austria: backgrounds in public/plates/austria; one row per line of lettering ──
-  "austria:regular-single": { src: "/plates/austria/regular-single.png", w: 1040, h: 220, rows: [{ y0: 26, y1: 194, x0: 128, x1: 1015, slots: 2, seal: true, gap: 0.22 }], split: "at-seal", stateSeals: true, sealH: 0.78 },
-  "austria:regular-single-noeuro": { src: "/plates/austria/regular-single-noeuro.png", w: 1040, h: 220, rows: [{ y0: 26, y1: 194, x0: 40, x1: 1000, slots: 2, seal: true, gap: 0.22 }], split: "at-seal", stateSeals: true, sealH: 0.78 },
-  "austria:repeater-single": { src: "/plates/austria/repeater-single.png", w: 1040, h: 220, rows: [{ y0: 26, y1: 194, x0: 128, x1: 1005, slots: 2, seal: true, gap: 0.22 }], split: "at-seal", stateSeals: true, sealH: 0.78, textColor: "#fff" },
-  "austria:provisional-single": { src: "/plates/austria/provisional-single.png", w: 1040, h: 220, rows: [{ y0: 26, y1: 194, x0: 60, x1: 880, slots: 2, seal: true, gap: 0.22 }, { y0: 26, y1: 194, x0: 922, x1: 1018, slots: 1, own: true }], split: "at-prov", stateSeals: true, sealH: 0.78, textColor: "#fff" },
-  "austria:provisional-single-small": { src: "/plates/austria/provisional-single-small.png", w: 1040, h: 220, rows: [{ y0: 26, y1: 194, x0: 60, x1: 880, slots: 2, seal: true, gap: 0.22 }, { y0: 26, y1: 194, x0: 922, x1: 1018, slots: 1, own: true }], split: "at-prov", stateSeals: true, sealH: 0.78, textColor: "#fff" },
-  "austria:dealer-single": { src: "/plates/austria/dealer-single.png", w: 1040, h: 240, rows: [{ y0: 30, y1: 208, x0: 60, x1: 985, slots: 2, seal: true, gap: 0.22 }], split: "at-seal", stateSeals: true, sealH: 0.78, textColor: "#fff" },
+  "austria:regular-single": { src: "/plates/austria/regular-single.png", w: 1040, h: 220, rows: [{ y0: 26, y1: 194, x0: 128, x1: 1015, slots: 2, seal: true, gap: 0.08 }], split: "at-seal", stateSeals: true, sealH: 0.56, fill: 0.9, condense: 0.7, tracking: 0.012 },
+  "austria:regular-single-noeuro": { src: "/plates/austria/regular-single-noeuro.png", w: 1040, h: 220, rows: [{ y0: 26, y1: 194, x0: 40, x1: 1000, slots: 2, seal: true, gap: 0.08 }], split: "at-seal", stateSeals: true, sealH: 0.56, fill: 0.9, condense: 0.7, tracking: 0.012 },
+  "austria:repeater-single": { src: "/plates/austria/repeater-single.png", w: 1040, h: 220, rows: [{ y0: 26, y1: 194, x0: 128, x1: 1005, slots: 2, seal: true, gap: 0.08 }], split: "at-seal", stateSeals: true, sealH: 0.56, fill: 0.9, condense: 0.7, tracking: 0.012, textColor: "#fff" },
+  "austria:provisional-single": { src: "/plates/austria/provisional-single.png", w: 1040, h: 220, rows: [{ y0: 26, y1: 194, x0: 60, x1: 880, slots: 2, seal: true, gap: 0.08 }, { y0: 26, y1: 194, x0: 922, x1: 1018, slots: 1, own: true }], split: "at-prov", stateSeals: true, sealH: 0.56, fill: 0.9, condense: 0.7, tracking: 0.012, textColor: "#fff" },
+  "austria:provisional-single-small": { src: "/plates/austria/provisional-single-small.png", w: 1040, h: 220, rows: [{ y0: 26, y1: 194, x0: 60, x1: 880, slots: 2, seal: true, gap: 0.08 }, { y0: 26, y1: 194, x0: 922, x1: 1018, slots: 1, own: true }], split: "at-prov", stateSeals: true, sealH: 0.56, fill: 0.9, condense: 0.7, tracking: 0.012, textColor: "#fff" },
+  "austria:dealer-single": { src: "/plates/austria/dealer-single.png", w: 1040, h: 240, rows: [{ y0: 30, y1: 208, x0: 60, x1: 985, slots: 2, seal: true, gap: 0.08 }], split: "at-seal", stateSeals: true, sealH: 0.56, fill: 0.9, condense: 0.7, tracking: 0.012, textColor: "#fff" },
   "austria:export-single": { src: "/plates/austria/export-single.png", w: 1040, h: 240, rows: [{ y0: 30, y1: 208, x0: 50, x1: 880, slots: 1 }], split: "whole", textColor: "#fff" },
   // diplomatic: the euroband plate, single text run ("WD-56"), no coat of arms
   "austria:diplomatic": { src: "/plates/austria/regular-single.png", w: 1040, h: 220, rows: [{ y0: 26, y1: 194, x0: 128, x1: 1015, slots: 1 }], split: "whole" },
@@ -647,7 +647,7 @@ export function textWidthEm(s: string, font: PlateFont, condense: number = CONDE
   if (font === "at") {
     let px = 0;
     for (const ch of s) px += ch in AT_WIDTHS ? AT_WIDTHS[ch] + 2 * AT_SIDE_BEARING : AT_SPACE;
-    return px * AT_PX_TO_EM;
+    return px * AT_PX_TO_EM * (condense / CONDENSE);       // a plate's condense narrows the letters (default: unchanged)
   }
   if (font === "al") {
     let px = 0;
