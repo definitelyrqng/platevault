@@ -41,6 +41,7 @@ export default function NavProgress() {
       if (url.pathname.startsWith("/api/")) return null;
       return url;
     }
+    let watchdog: ReturnType<typeof setTimeout> | undefined;
     const anchorOf = (e: Event) => (e.target as Element | null)?.closest?.("a") as HTMLAnchorElement | null;
 
     function onClick(e: MouseEvent) {
@@ -50,7 +51,14 @@ export default function NavProgress() {
       // Same page, only a #hash → let the browser scroll
       if (url.pathname === location.pathname && url.search === location.search && url.hash) return;
       e.preventDefault();
-      startTransition(() => router.push(url.pathname + url.search + url.hash));
+      const target = url.pathname + url.search + url.hash;
+      startTransition(() => router.push(target));
+      // Safety net: if the client-side navigation never finishes (a stalled or blocked request, a stale
+      // build after a deploy), load the page the normal way instead of leaving the click hanging.
+      if (watchdog) clearTimeout(watchdog);
+      watchdog = setTimeout(() => {
+        if (location.pathname + location.search !== url.pathname + url.search) location.assign(target);
+      }, 6000);
     }
 
     function warm(e: Event) {
@@ -66,6 +74,7 @@ export default function NavProgress() {
     document.addEventListener("mouseover", warm, { passive: true });
     document.addEventListener("touchstart", warm, { passive: true });
     return () => {
+      if (watchdog) clearTimeout(watchdog);
       document.removeEventListener("click", onClick);
       document.removeEventListener("mouseover", warm);
       document.removeEventListener("touchstart", warm);
