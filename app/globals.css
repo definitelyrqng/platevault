@@ -81,6 +81,9 @@ html {
 
 h1, h2, h3 { text-wrap: balance; }
 
+/* the home plate search types into a transparent input over the plate image: no selection block */
+.plate-input::selection { background: transparent; color: transparent; }
+
 /* Small uppercase labels read as archive labels: monospace, lighter tracking */
 .uppercase.tracking-widest, .uppercase.tracking-wider, .uppercase.tracking-\[0\.2em\] {
   font-family: var(--font-mono);

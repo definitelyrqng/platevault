@@ -130,7 +130,7 @@ export default async function HomePage() {
             A free plate spotting and car spotting archive. Look up a plate, browse a country, or add the one you just saw.
           </p>
 
-          {sample && <PlateSearch country={sample.country} text={sample.plateText} plateType={sample.plateType} />}
+          {sample && <PlateSearch country={sample.country} plateType={sample.plateType} />}
 
           <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
             <a href="/upload" className="font-medium text-zinc-100 underline decoration-indigo-500 decoration-2 underline-offset-4 hover:text-white">Upload a spot</a>

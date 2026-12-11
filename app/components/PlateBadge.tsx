@@ -23,6 +23,7 @@ export function plateImageUrl(country: string, text: string, height: number, pla
     h: String(Math.round(height * DENSITY)),
     v: String(PLATE_IMAGE_VERSION),
   });
+  if (!text.trim()) qs.set("blank", "1");
   // Only plate types with their own artwork change the image - keep other URLs (and caches) stable
   // (a Czech sticker choice, "-st0".."-st3", also changes the image even when the artwork is the default one)
   if (plateType && (plateArtFor(country, plateType) !== plateArtFor(country) || /-(st[0-3]|hu(\d\d|0)|ns)$/.test(plateType))) qs.set("p", plateType);

@@ -3,16 +3,16 @@ import { useEffect, useRef, useState } from "react";
 import { plateLayout } from "@/app/lib/plateLayout";
 import { plateImageUrl } from "@/app/components/PlateBadge";
 
-const HEIGHT = 72;
+const HEIGHT = 84;
 
 /**
- * The home search: a real plate (picked at random from the archive) that you type straight into.
+ * The home search: a blank plate (artwork picked at random from the archive) that you type straight into.
  * The plate image is re-rendered by /api/plate as you type; Enter or the button searches.
  */
-export default function PlateSearch({ country, text, plateType }: { country: string; text: string; plateType?: string | null }) {
+export default function PlateSearch({ country, plateType }: { country: string; plateType?: string | null }) {
   const [value, setValue] = useState("");
-  const shown = value.trim() || text;
-  const [src, setSrc] = useState(() => plateImageUrl(country, text, HEIGHT, plateType));
+  const shown = value.trim();
+  const [src, setSrc] = useState(() => plateImageUrl(country, "", HEIGHT, plateType));
   const inputRef = useRef<HTMLInputElement>(null);
 
   // swap the image only once the new one has loaded, so the plate does not flash while typing
@@ -48,14 +48,14 @@ export default function PlateSearch({ country, text, plateType }: { country: str
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
+            placeholder="Type a plate"
             aria-label="Type a license plate to search"
             onChange={(e) => setValue(e.target.value.toUpperCase().replace(/[^A-Z0-9ÄÖÜ\- ]/g, ""))}
-            className="absolute inset-0 h-full w-full bg-transparent px-[22%] text-transparent caret-black outline-none selection:bg-transparent"
+            className="plate-input absolute inset-0 h-full w-full bg-transparent px-[20%] text-center font-mono text-3xl text-transparent caret-black outline-none placeholder:text-black/30"
           />
         </label>
-        <button type="submit" className="h-11 shrink-0 rounded-md bg-indigo-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500">Search</button>
+        <button type="submit" className="h-12 shrink-0 rounded-md bg-indigo-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500">Search</button>
       </div>
-      <p className="mt-2 font-mono text-xs text-zinc-500">Click the plate and type a registration</p>
-    </form>
+          </form>
   );
 }

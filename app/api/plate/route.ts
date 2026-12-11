@@ -156,7 +156,8 @@ export async function GET(req: Request) {
   const text = (searchParams.get("t") ?? "").slice(0, 24);
   const height = Math.round(Math.min(400, Math.max(16, Number(searchParams.get("h")) || 172)));
 
-  if (!/^[a-z-]{2,30}$/.test(country) || !text.trim()) {
+  const blank = searchParams.get("blank") === "1";                 // an empty plate (the home search starts blank)
+  if (!/^[a-z-]{2,30}$/.test(country) || (!text.trim() && !blank)) {
     return new Response("Bad plate request", { status: 400 });
   }
 
