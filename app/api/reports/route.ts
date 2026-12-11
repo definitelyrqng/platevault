@@ -35,13 +35,9 @@ export async function POST(req: Request) {
   });
   if (!upload || upload.deletedAt) return NextResponse.json({ error: "Spot not found." }, { status: 404 });
 
-  // Not the same report twice, and not a flood
-  const [same, today] = await Promise.all([
-    prisma.report.findFirst({ where: { uploadId: upload.id, reporterId: user.id, category, status: "OPEN" }, select: { id: true } }),
-    prisma.report.count({ where: { reporterId: user.id, createdAt: { gte: new Date(Date.now() - 86_400_000) } } }),
-  ]);
+  // Not the same report twice (no daily limit)
+  const same = await prisma.report.findFirst({ where: { uploadId: upload.id, reporterId: user.id, category, status: "OPEN" }, select: { id: true } });
   if (same) return NextResponse.json({ ok: true, duplicate: true });
-  if (today >= 15) return NextResponse.json({ error: "Too many reports today - please try again tomorrow." }, { status: 429 });
 
   await prisma.report.create({ data: { uploadId: upload.id, reporterId: user.id, category, details } });
 
