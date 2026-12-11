@@ -53,7 +53,8 @@ export function getAlbaniaRegion(code: string): AlbaniaRegion | undefined {
 export const ALBANIA_PLATE_TYPE_LABELS: Record<string, string> = {
   "car-2011-standard":   "Standard single line (2011+)",
   "car-2011-double":     "Double line (2011+)",
-  "car-2011-us":         "US-size single line (2011+)",
+  "car-2011-us":         "US-size, two rows (2011+)",
+  "car-2011-us-line":    "US-size, one line (2011+)",
   "moto-2011":           "Motorcycle plate (2011+)",
   "trailer-2011-single": "Trailer single line (2011+)",
   "trailer-2011-double": "Trailer double line (2011+)",

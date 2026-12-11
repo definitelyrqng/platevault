@@ -5,6 +5,7 @@ import SidebarGate from "./components/SidebarGate";
 import ThemeProvider from "./components/ThemeProvider";
 import AnnouncementBanner from "./components/AnnouncementBanner";
 import MaintenanceBanner from "./components/MaintenanceBanner";
+import BirthdayCountdown from "./components/BirthdayCountdown";
 import NavProgress from "./components/NavProgress";
 import SurveyBar from "./components/SurveyBar";
 import { statusInfo } from "./status-config";
@@ -83,6 +84,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <NavProgress />
           <DirectVisitNotice {...directNotice} />
           <GeoAlertBeacon />
+          <BirthdayCountdown />
           <SidebarGate />
           <div className="min-h-[70vh]">{children}</div>
           <footer className="mb-20 border-t border-zinc-800/60 md:mb-0">

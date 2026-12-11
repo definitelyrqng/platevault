@@ -66,6 +66,10 @@ export type ArtRow = {
   gap?: number;
   /** Place the text against the right edge of the row instead of centring it. */
   align?: "right" | "left";
+  /** Start this row at the left edge of another row's lettering (index into rows) but never further right than this row's x0, e.g. Albanian US plates: AB over the first digit, at the far left. */
+  alignWith?: number;
+  /** With alignWith: the furthest right (art px) the row may start; it never starts left of x0. */
+  alignMax?: number;
   /** Sized on its own (never shrinks the rest of the plate), e.g. the month in the red box. */
   own?: boolean;
   /** Lettering for this row only (e.g. the DIN date lines on the yellow / red strip). */
@@ -77,11 +81,13 @@ export type ArtRow = {
  *  - "whole":     everything as one piece
  *  - "seal":      first letter group | rest            ("AB 195 IF" → AB | 195 IF)
  *  - "al-double":  letters | digits | final letters     ("AB 123 CD" → AB | 123 | CD)
+ *  - "al-us":      letters | digits + final letters      ("AB 450 GI" → AB ● / 450 GI: US-size plate)
+ *  - "al-us-line": (empty) | one line                    ("AB 876 LT" → seal alone on top / AB 876LT on the bottom line: US-size, one line)
  *  - "al-twoline": letters | digits+final letters      ("AB 123 FG" → AB | 123FG)
  *  - "al-moto":    letters | digits                    ("AB 123" → AB | 123)
  *  - "al-trailer-two": letters | "R" + digits          ("AB R 456" → AB | R 456)
  */
-export type SplitRule = "hr-three" | "bg-moto" | "bg-two" | "bg-year" | "ba-two-eu" | "ba-two" | "be-seal" | "be-two" | "at47-two" | "at-prov" | "at-prov-two" | "at-two" | "at-seal" | "de-two" | "de-two-s" | "de-season" | "de-season-two" | "de-federal" | "de-military" | "de-military-two" | "de-transit" | "de-wechsel" | "whole" | "seal" | "al-double" | "al-twoline" | "al-moto" | "al-trailer-two";
+export type SplitRule = "hr-three" | "bg-moto" | "bg-two" | "bg-year" | "ba-two-eu" | "ba-two" | "be-seal" | "be-two" | "at47-two" | "at-prov" | "at-prov-two" | "at-two" | "at-seal" | "de-two" | "de-two-s" | "de-season" | "de-season-two" | "de-federal" | "de-military" | "de-military-two" | "de-transit" | "de-wechsel" | "whole" | "seal" | "al-double" | "al-us" | "al-us-line" | "al-twoline" | "al-moto" | "al-trailer-two";
 
 export type PlateArt = {
   src: string;          // path under /public
@@ -151,6 +157,19 @@ export const PLATE_ART: Record<string, PlateArt> = {
     split: "seal",
     seal: "/plates/albania/seal.png",
   },
+  // cars_us.png again: US-size plate with ONE line of text on the lower half and the seal alone, centred on top.
+  // "AB 876 LT" → ● / AB 876LT
+  "albania:car-2011-us-line": {
+    src: "/plates/albania/cars_us.png",
+    w: 940,
+    h: 474,
+    rows: [
+      { y0: 23, y1: 241, x0: 192, x1: 747, slots: 1, seal: "right" },
+      { y0: 242, y1: 450, x0: 60, x1: 880, slots: 1 },
+    ],
+    split: "al-us-line",
+    seal: "/plates/albania/seal.png",
+  },
   // trailer_single.png (1602×358, border 14 / radius 27): teal area x179–1422, y23–334. White lettering.
   "albania:trailer-2011-single": {
     src: "/plates/albania/trailer_single.png",
@@ -162,16 +181,16 @@ export const PLATE_ART: Record<string, PlateArt> = {
     textColor: "#fff",
   },
   // cars_us.png (940×474): US-size plate. Top row between the bands x178–761, y23–241;
-  // bottom row full width y242–450.  "AB 123 CD" → AB ● 123 / CD
+  // bottom row full width y242–450.  "AB 450 GI" → AB ● / 450 GI (as on real plates)
   "albania:car-2011-us": {
     src: "/plates/albania/cars_us.png",
     w: 940,
     h: 474,
     rows: [
-      { y0: 23, y1: 241, x0: 192, x1: 747, slots: 2, seal: true },
+      { y0: 23, y1: 241, x0: 192, x1: 747, slots: 1, seal: "right", alignWith: 1, alignMax: 211 },
       { y0: 242, y1: 450, x0: 60, x1: 880, slots: 1 },
     ],
-    split: "al-double",
+    split: "al-us",
     seal: "/plates/albania/seal.png",
   },
   // cars_double.png (488×394): the two-line plate. Top row between the bands x108–387, y14–197,
@@ -757,6 +776,14 @@ function splitText(rule: SplitRule, text: string): string[] | null {
     const m = text.replace(/\s+/g, "").match(/^([A-Z]{1,3})(\d{1,4}[A-Z]{1,3})$/);   // AB123FG → AB | 123FG
     return m ? [m[1], m[2]] : null;
   }
+  if (rule === "al-us") {
+    const m = text.replace(/\s+/g, "").match(/^([A-Z]{1,3})(\d{1,4})([A-Z]{1,3})$/);   // AB450GI → AB | 450 GI
+    return m ? [m[1], `${m[2]} ${m[3]}`] : null;
+  }
+  if (rule === "al-us-line") {
+    const m = text.replace(/\s+/g, "").match(/^([A-Z]{1,3})(\d{1,4})([A-Z]{1,3})$/);   // AB876LT → "" | AB 876LT
+    return m ? ["", `${m[1]} ${m[2]}${m[3]}`] : null;
+  }
   if (rule === "al-double") {
     const m = text.replace(/\s+/g, "").match(/^([A-Z]{1,3})(\d{1,4})([A-Z]{1,3})$/); // AB123CD
     return m ? [m[1], m[2], m[3]] : null;
@@ -877,7 +904,11 @@ export function plateLayout(country: string, rawText: string, height: number, pl
       const fs = l.row.own ? Math.min(fontSize, fit(l)) : fontSize;
       const widths = l.ems.map((em, i) => em * fs + (fillTrack ? fillTrack * fs * ([...l.texts[i]].length - 1) : 0));
       const total = widths.reduce((x, y) => x + y, 0) + l.sealD + l.gaps * l.gap;
-      let x = l.row.align === "right" ? l.row.x1 * s - total : l.row.align === "left" ? l.row.x0 * s : l.row.x0 * s + (l.avail - total) / 2;               // centred → equal margins
+      const startOf = (o: (typeof lines)[number]) => {
+        const w = o.ems.reduce((a, b) => a + b, 0) * fs + o.sealD + o.gaps * o.gap;
+        return o.row.align === "right" ? o.row.x1 * s - w : o.row.align === "left" ? o.row.x0 * s : o.row.x0 * s + (o.avail - w) / 2;
+      };
+      let x = l.row.alignWith !== undefined && lines[l.row.alignWith] ? Math.max(l.row.x0 * s, Math.min(startOf(lines[l.row.alignWith]), (l.row.alignMax ?? l.row.x1) * s)) : l.row.align === "right" ? l.row.x1 * s - total : l.row.align === "left" ? l.row.x0 * s : l.row.x0 * s + (l.avail - total) / 2;               // centred → equal margins
       const centerY = ((l.row.y0 + l.row.y1) / 2) * s;
       if (l.mode === "left") {                                    // ● then the text
         seals.push({ cx: x + l.sealD / 2, cy: centerY, d: l.sealD, h: l.sealH || undefined, src: stateSrc ?? undefined });

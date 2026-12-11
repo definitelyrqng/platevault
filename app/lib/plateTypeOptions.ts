@@ -3,6 +3,7 @@ import { plateTypeLabel } from "./plateTypes";
 import { CZECH_CATEGORIES, CZECH_FORMATS, type CzechCategoryId } from "./czechData";
 import { AUSTRIA_PLATE_TYPE_LABELS } from "./austriaData";
 import { PLATE_TYPE_LABELS as GERMANY_PLATE_TYPE_LABELS } from "./germanyData";
+import { ALBANIA_PLATE_TYPE_LABELS } from "./albaniaRegions";
 
 export type PlateTypeOption = { id: string; label: string; sample: string };
 
@@ -20,6 +21,9 @@ export function plateTypeOptions(country: string): PlateTypeOption[] | null {
   }
   if (c === "germany") {
     return Object.entries(GERMANY_PLATE_TYPE_LABELS).map(([id, label]) => ({ id, label, sample: "M-AB123" }));
+  }
+  if (c === "albania") {
+    return Object.entries(ALBANIA_PLATE_TYPE_LABELS).map(([id, label]) => ({ id, label, sample: /^moto/.test(id) ? "AB 1234" : /^trailer/.test(id) ? "AB R 1234" : "AB 123 CD" }));
   }
   if (c === "austria") {
     return Object.entries(AUSTRIA_PLATE_TYPE_LABELS)
