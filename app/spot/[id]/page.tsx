@@ -666,7 +666,7 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
             <div className="flex items-center gap-3 mb-4">
               <h2 className="text-lg font-semibold text-zinc-100">Multi Spots</h2>
               <span className="rounded-full bg-indigo-500/20 border border-indigo-500/30 px-2.5 py-0.5 text-xs text-indigo-400 font-medium">
-                📍 {otherSightings.length} other sighting{otherSightings.length !== 1 ? "s" : ""}
+                {otherSightings.length} other sighting{otherSightings.length !== 1 ? "s" : ""}
               </span>
             </div>
             <p className="text-sm text-zinc-400 mb-5">
