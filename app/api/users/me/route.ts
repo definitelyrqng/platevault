@@ -18,7 +18,19 @@ async function getSessionUser() {
   return session.user;
 }
 
-// PATCH /api/users/me — update bio (bio field only; avatar/banner are set by uploadthing)
+/** Only pictures that live on UploadThing's file hosts are accepted as avatar or banner. */
+function isUploadedImage(v: unknown): v is string {
+  if (typeof v !== "string" || v.length > 500) return false;
+  try {
+    const u = new URL(v);
+    return u.protocol === "https:" && (u.hostname === "utfs.io" || u.hostname.endsWith(".ufs.sh") || u.hostname.endsWith(".utfs.io"));
+  } catch { return false; }
+}
+
+// PATCH /api/users/me - update bio, avatarUrl or bannerUrl.
+// The picture is also saved by the UploadThing callback, but that callback comes from the internet and can be
+// blocked (for example by Cloudflare's challenge), so the browser saves the returned URL here as well.
+
 export async function PATCH(req: Request) {
   try {
     const sessionUser = await getSessionUser();
@@ -27,10 +39,18 @@ export async function PATCH(req: Request) {
     const user = await prisma.user.findUnique({ where: { id: sessionUser.id }, select: { username: true } });
 
     const body = await req.json();
-    const { bio } = body as { bio?: string };
+    const { bio, avatarUrl, bannerUrl } = body as { bio?: string; avatarUrl?: string; bannerUrl?: string };
 
     // Only allow known fields
-    const data: { bio?: string | null } = {};
+    const data: { bio?: string | null; avatarUrl?: string; bannerUrl?: string } = {};
+    if (avatarUrl !== undefined) {
+      if (!isUploadedImage(avatarUrl)) return NextResponse.json({ error: "Invalid image" }, { status: 400 });
+      data.avatarUrl = avatarUrl;
+    }
+    if (bannerUrl !== undefined) {
+      if (!isUploadedImage(bannerUrl)) return NextResponse.json({ error: "Invalid image" }, { status: 400 });
+      data.bannerUrl = bannerUrl;
+    }
     if (bio !== undefined) {
       const trimmed = typeof bio === "string" ? bio.trim().slice(0, 280) : null;
       data.bio = trimmed || null;

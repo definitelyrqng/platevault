@@ -57,6 +57,13 @@ export default function ImagePicker({ kind, label, currentUrl, aspectRatio, clas
       // startUpload resolves to undefined on failure (onUploadError has the reason)
       const url = res?.[0]?.serverData?.url ?? res?.[0]?.ufsUrl;
       if (!url) throw new Error("");
+      // save it ourselves too: the server callback from UploadThing can be blocked before it reaches us
+      const saved = await fetch("/api/users/me", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(kind === "avatarUploader" ? { avatarUrl: url } : { bannerUrl: url }),
+      });
+      if (!saved.ok) throw new Error("");
       onSaved(url);
       onResult({ ok: true, text: `${label} saved.` });
     } catch {
