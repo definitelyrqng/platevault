@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import bcrypt from "bcrypt";
 import { prisma } from "@/app/lib/prisma";
 import { logPasswordResetUsed } from "@/app/lib/discord";
+import { consume, blocked, forget, clientIp, tooMany } from "@/app/lib/rateLimit";
 
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 72;
@@ -19,6 +20,8 @@ function isStrongPassword(p: string) {
 
 export async function POST(req: Request) {
   try {
+    const wait = consume("reset:" + clientIp(req), 20, 60 * 60_000);
+    if (wait) return tooMany(wait);
     const body     = await req.json().catch(() => ({}));
     const token    = typeof body.token    === "string" ? body.token.trim()    : "";
     const password = typeof body.password === "string" ? body.password        : "";

@@ -3,16 +3,21 @@ import { randomBytes } from "crypto";
 import { prisma } from "@/app/lib/prisma";
 import { sendPasswordResetEmail } from "@/app/lib/email";
 import { logPasswordResetRequest } from "@/app/lib/discord";
+import { consume, blocked, forget, clientIp, tooMany } from "@/app/lib/rateLimit";
 
 // Always return 200 — never reveal whether an email exists (prevents enumeration)
 const OK = NextResponse.json({ ok: true });
 
 export async function POST(req: Request) {
   try {
+    // quietly ignore floods (same answer as always) so nobody can mail-bomb an address or use this to probe accounts
+    if (consume("forgot-ip:" + clientIp(req), 5, 60 * 60_000)) return OK;
+
     const body = await req.json().catch(() => ({}));
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
 
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return OK;
+    if (consume("forgot-mail:" + email, 3, 60 * 60_000)) return OK;
 
     const user = await prisma.user.findUnique({
       where: { email },

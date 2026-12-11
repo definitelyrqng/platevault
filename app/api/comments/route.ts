@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { prisma } from "@/app/lib/prisma";
 import { getSessionUserWithBanCheck } from "@/app/lib/banCheck";
+import { consume, blocked, forget, clientIp, tooMany } from "@/app/lib/rateLimit";
 import { logComment, logCommentDelete } from "@/app/lib/discord";
 
 async function getSessionUser() {
@@ -26,6 +27,9 @@ export async function POST(req: Request) {
   if (banError) return NextResponse.json({ error: banError }, { status: 403 });
   const user = await getSessionUser(); // need full fields for comment response
   if (!user) return NextResponse.json({ error: "Sign in to comment." }, { status: 401 });
+
+  const wait = consume("comment:" + user.id, 12, 60_000);
+  if (wait) return tooMany(wait, "comments");
 
   const { uploadId, content } = await req.json();
   if (!uploadId || !content?.trim()) {

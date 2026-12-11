@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { prisma } from "@/app/lib/prisma";
+import { getSessionUserWithBanCheck } from "@/app/lib/banCheck";
+import { consume, blocked, forget, clientIp, tooMany } from "@/app/lib/rateLimit";
 
 async function getUser() {
   const cookieStore = await cookies();
@@ -120,6 +122,11 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const user = await getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { banError } = await getSessionUserWithBanCheck();
+  if (banError) return NextResponse.json({ error: banError }, { status: 403 });
+  const wait = consume("dm:" + user.id, 30, 10 * 60_000);
+  if (wait) return tooMany(wait, "messages");
 
   const { toNumericId, content } = await req.json();
   if (!toNumericId || !content?.trim()) {

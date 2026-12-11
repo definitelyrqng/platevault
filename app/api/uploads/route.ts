@@ -7,6 +7,7 @@ import { applyWatermark } from "@/app/lib/watermark";
 import { UTApi, UTFile } from "uploadthing/server";
 import { sanitizeTags, withAutoTags } from "@/app/lib/tags";
 import { getMaintenanceSettings } from "@/app/lib/maintenance";
+import { consume, blocked, forget, clientIp, tooMany } from "@/app/lib/rateLimit";
 
 function optStr(val: unknown, max: number): string | null {
   const s = String(val ?? "").trim();
@@ -45,6 +46,11 @@ export async function POST(req: Request) {
     if (user.role !== "SUPERADMIN") {
       const { maintenanceMode } = await getMaintenanceSettings();
       if (maintenanceMode) return NextResponse.json({ error: "Uploads are paused for maintenance. Check back soon!" }, { status: 503 });
+    }
+
+    if (user.role !== "SUPERADMIN") {
+      const wait = consume("upload:" + user.id, 60, 60 * 60_000);
+      if (wait) return tooMany(wait, "uploads");
     }
 
     const body = await req.json();

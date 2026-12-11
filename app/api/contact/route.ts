@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { consume, blocked, forget, clientIp, tooMany } from "@/app/lib/rateLimit";
 
 const WEBHOOK = process.env.DISCORD_WEBHOOK_URL;
 
@@ -6,6 +7,9 @@ export async function POST(req: Request) {
   if (!WEBHOOK) {
     return NextResponse.json({ error: "Contact unavailable." }, { status: 503 });
   }
+
+  const wait = consume("contact:" + clientIp(req), 3, 10 * 60_000);
+  if (wait) return tooMany(wait, "messages");
 
   const body = await req.json();
   const email = (body.email ?? "").trim().slice(0, 254);

@@ -3,6 +3,7 @@ import bcrypt from "bcrypt";
 import { randomBytes } from "crypto";
 import { prisma } from "@/app/lib/prisma";
 import { logNewUser } from "@/app/lib/discord";
+import { consume, blocked, forget, clientIp, tooMany } from "@/app/lib/rateLimit";
 
 const USERNAME_MIN = 3;
 const USERNAME_MAX = 20;
@@ -32,6 +33,8 @@ function isStrongPassword(password: string) {
 
 export async function POST(req: Request) {
   try {
+    const wait = consume("signup:" + clientIp(req), 10, 60 * 60_000);
+    if (wait) return tooMany(wait, "sign-up attempts");
     const body = await req.json();
 
     const username = String(body.username ?? "").trim();

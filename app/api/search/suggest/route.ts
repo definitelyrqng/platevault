@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/app/lib/prisma";
+import { consume, clientIp, tooMany } from "@/app/lib/rateLimit";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +20,8 @@ function foldUmlauts(s: string): string {
 }
 
 export async function GET(req: NextRequest) {
+  const wait = consume("suggest:" + clientIp(req), 120, 60_000);
+  if (wait) return tooMany(wait, "searches");
   const q = (req.nextUrl.searchParams.get("q") ?? "").trim();
   if (!q || q.length < 1) return NextResponse.json({ plates: [], users: [] });
 
