@@ -67,7 +67,7 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-400">Make</p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-white sm:text-4xl">{brand.name}</h1>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-zinc-50 sm:text-4xl">{brand.name}</h1>
             <p className="mt-2 text-sm tabular-nums text-zinc-400">
               {totalSpots} spot{totalSpots === 1 ? "" : "s"} · {brand.models.length} model{brand.models.length === 1 ? "" : "s"} {totalGens > 0 && <> · {totalGens} generation{totalGens === 1 ? "" : "s"}</>}
             </p>

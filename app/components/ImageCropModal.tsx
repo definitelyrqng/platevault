@@ -83,7 +83,7 @@ export default function ImageCropModal({ file, aspectRatio, label, onConfirm, on
     ctx.drawImage(img, offset.x, offset.y, img.naturalWidth * scale, img.naturalHeight * scale);
 
     // Indigo border
-    ctx.strokeStyle = "rgba(99,102,241,0.9)";
+    ctx.strokeStyle = "rgba(16,185,129,0.9)";
     ctx.lineWidth   = 3;
     ctx.strokeRect(1.5, 1.5, CANVAS_W - 3, CANVAS_H - 3);
 

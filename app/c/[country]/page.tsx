@@ -184,7 +184,7 @@ export default async function CountryPage({
           <div className="flex items-center gap-4">
             <span className="leading-none shadow-md ring-1 ring-black/30"><Flag iso={meta.iso} size="lg" /></span>
             <div>
-              <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">{meta.name}</h1>
+              <h1 className="text-3xl font-bold tracking-tight text-zinc-50 sm:text-4xl">{meta.name}</h1>
               <p className="mt-1 text-sm text-zinc-400">License plate spotting and car spotting in {meta.name}, by the community.</p>
             </div>
           </div>

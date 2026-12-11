@@ -39,7 +39,7 @@ export default async function SpottingGuide({ content }: { content: GuideContent
 
       <header className="border-b border-zinc-800/60 pb-7">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-400">{content.eyebrow}</p>
-        <h1 className="mt-2 text-3xl font-bold tracking-tight text-white sm:text-4xl">{content.title}</h1>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-zinc-50 sm:text-4xl">{content.title}</h1>
         <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-zinc-400">{content.intro}</p>
         <p className="mt-3 text-sm text-zinc-500">
           Spotted so far: <strong className="text-zinc-200">{rows.length.toLocaleString("en")}</strong> photos of{" "}

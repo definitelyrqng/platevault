@@ -61,7 +61,7 @@ export default async function CountriesPage() {
       {/* ─── Header ─── */}
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-800/60 pb-6">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-white">Countries</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-zinc-50">Countries</h1>
           <p className="mt-1 text-sm text-zinc-400 tabular-nums">
             {total.toLocaleString()} photos across {countryGroups.length} countr{countryGroups.length === 1 ? "y" : "ies"}
           </p>

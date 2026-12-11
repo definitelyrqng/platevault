@@ -57,7 +57,7 @@ export default async function DecodePage({ searchParams }: { searchParams: Promi
     <main className="mx-auto max-w-4xl px-4 pb-16 pt-8 sm:px-6">
       <header className="border-b border-zinc-800/60 pb-6">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-400">Plate decoder</p>
-        <h1 className="mt-1 text-3xl font-bold tracking-tight text-white sm:text-4xl">What does this plate mean?</h1>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight text-zinc-50 sm:text-4xl">What does this plate mean?</h1>
         <p className="mt-2 max-w-2xl text-sm text-zinc-400">
           Type a license plate and see what every part says: the district and state, seasonal months, electric and historic marks,
           diplomatic country codes, federal agencies and more.

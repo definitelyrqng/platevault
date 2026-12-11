@@ -6,6 +6,8 @@ import { getMaintenanceSettings } from "@/app/lib/maintenance";
 import { getCountryMeta } from "@/app/lib/countries";
 import MaintenanceToggle from "./MaintenanceToggle";
 import AnnouncementSettings from "./AnnouncementSettings";
+import SurveySettings from "./SurveySettings";
+import { getActiveSurvey } from "@/app/lib/survey";
 import DirectNoticeSettings from "./DirectNoticeSettings";
 import { getDirectNotice } from "@/app/lib/directNotice";
 import { getAnnouncement } from "@/app/lib/announcement";
@@ -236,7 +238,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   }
 
   if (tab === "site" && isSuper) {
-    const [{ maintenanceMode, maintenanceMsg }, announcement, directNotice] = await Promise.all([getMaintenanceSettings(), getAnnouncement(), getDirectNotice()]);
+    const [{ maintenanceMode, maintenanceMsg }, announcement, directNotice, survey] = await Promise.all([getMaintenanceSettings(), getAnnouncement(), getDirectNotice(), getActiveSurvey()]);
     body = (
       <div className="space-y-10">
         <section className="max-w-2xl space-y-3">
@@ -244,6 +246,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           <MaintenanceToggle initialMode={maintenanceMode} initialMsg={maintenanceMsg} />
         </section>
         <AnnouncementSettings initial={announcement} />
+        <div className="max-w-2xl"><SurveySettings initial={survey} /></div>
         <DirectNoticeSettings initial={directNotice} />
       </div>
     );
@@ -254,7 +257,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-widest text-amber-400">{roleLabel(user.role)}</p>
-          <h1 className="text-3xl font-bold tracking-tight text-white">Admin panel</h1>
+          <h1 className="text-3xl font-bold tracking-tight text-zinc-50">Admin panel</h1>
         </div>
         <p className="text-xs text-zinc-500">Signed in as @{user.username}</p>
       </div>

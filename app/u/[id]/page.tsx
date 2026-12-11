@@ -231,7 +231,7 @@ export default async function UserProfilePage({
               ))}
             </div>
           ) : (
-            <div className="h-full w-full bg-[radial-gradient(ellipse_80%_100%_at_20%_40%,rgba(99,102,241,0.25),transparent)]" />
+            <div className="h-full w-full bg-[radial-gradient(ellipse_80%_100%_at_20%_40%,rgba(16,185,129,0.22),transparent)]" />
           )}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/30 to-transparent" />
         </div>

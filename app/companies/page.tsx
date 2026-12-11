@@ -68,7 +68,7 @@ export default async function CompaniesPage() {
       <header className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-zinc-800/60 pb-6">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-400">Directory</p>
-          <h1 className="mt-1 text-3xl font-bold tracking-tight text-white sm:text-4xl">Transport companies</h1>
+          <h1 className="mt-1 text-3xl font-bold tracking-tight text-zinc-50 sm:text-4xl">Transport companies</h1>
           <p className="mt-2 max-w-xl text-sm text-zinc-400">Bus operators, haulers, taxis and fleets - and every vehicle we have spotted in them.</p>
         </div>
         {isSuperAdmin && <AddCompanyButton />}

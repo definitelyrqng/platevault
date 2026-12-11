@@ -76,7 +76,7 @@ export default function NavProgress() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[200] h-0.5">
       <div
-        className={`h-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.7)] ${bar === "run" ? "nav-progress-run" : "nav-progress-done"}`}
+        className={`h-full bg-indigo-500 ${bar === "run" ? "nav-progress-run" : "nav-progress-done"}`}
       />
     </div>
   );

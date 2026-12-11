@@ -77,7 +77,7 @@ function buildResetHtml(opts: { username: string; resetUrl: string }): string {
         <!-- Wordmark -->
         <tr><td align="center" style="padding-bottom:32px;">
           <span style="font-size:22px;font-weight:800;letter-spacing:-0.5px;color:#e4e4e7;">
-            Plate<span style="color:#6366f1;">Vault</span>
+            Plate<span style="color:#0f8f63;">Vault</span>
           </span>
         </td></tr>
 
@@ -103,7 +103,7 @@ function buildResetHtml(opts: { username: string; resetUrl: string }): string {
           <table width="100%" cellpadding="0" cellspacing="0">
             <tr><td align="center" style="padding-bottom:28px;">
               <a href="${opts.resetUrl}"
-                 style="display:inline-block;background:#4f46e5;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:10px;padding:13px 32px;">
+                 style="display:inline-block;background:#0f8f63;color:#ffffff;font-size:14px;font-weight:600;text-decoration:none;border-radius:10px;padding:13px 32px;">
                 Reset Password →
               </a>
             </td></tr>
@@ -112,7 +112,7 @@ function buildResetHtml(opts: { username: string; resetUrl: string }): string {
           <hr style="border:none;border-top:1px solid #27272a;margin:0 0 20px;" />
 
           <p style="margin:0 0 6px;font-size:12px;color:#52525b;text-align:center;">If the button doesn't work, copy this link:</p>
-          <p style="margin:0;font-size:11px;color:#6366f1;word-break:break-all;text-align:center;">${opts.resetUrl}</p>
+          <p style="margin:0;font-size:11px;color:#0f8f63;word-break:break-all;text-align:center;">${opts.resetUrl}</p>
 
         </td></tr>
 
@@ -123,7 +123,7 @@ function buildResetHtml(opts: { username: string; resetUrl: string }): string {
           </p>
           <p style="margin:10px 0 0;font-size:12px;color:#3f3f46;">
             📬 This is a no-reply address - don't reply here.<br />
-            Got a question? Use <a href="https://platevault.app/contact" style="color:#6366f1;text-decoration:none;">platevault.app/contact</a> instead.
+            Got a question? Use <a href="https://platevault.app/contact" style="color:#0f8f63;text-decoration:none;">platevault.app/contact</a> instead.
           </p>
           <p style="margin:8px 0 0;font-size:11px;color:#27272a;">© PlateVault · platevault.app</p>
         </td></tr>
@@ -172,7 +172,7 @@ export function digestHtml({
   <div style="max-width:560px;margin:0 auto;padding:32px 16px;">
     <!-- Header -->
     <div style="text-align:center;margin-bottom:32px;">
-      <div style="display:inline-block;background:linear-gradient(135deg,#4f46e5,#7c3aed);border-radius:16px;padding:8px 20px;">
+      <div style="display:inline-block;background:linear-gradient(135deg,#0f8f63,#0b7a55);border-radius:16px;padding:8px 20px;">
         <span style="font-size:18px;font-weight:800;color:#fff;letter-spacing:0.05em;">PV</span>
       </div>
       <h1 style="margin:16px 0 4px;font-size:22px;font-weight:700;color:#f4f4f5;">Your Weekly Digest</h1>
@@ -189,7 +189,7 @@ export function digestHtml({
       </div>` : ""}
       <div style="flex:1;border-radius:12px;border:1px solid #1e1b4b;background:#0f0e2a;padding:14px;text-align:center;">
         <div style="font-size:22px;">🎯</div>
-        <div style="font-size:18px;font-weight:700;color:#818cf8;margin-top:4px;">${challengesDone}/${challengesTotal}</div>
+        <div style="font-size:18px;font-weight:700;color:#34d399;margin-top:4px;">${challengesDone}/${challengesTotal}</div>
         <div style="font-size:11px;color:#4338ca;">challenges</div>
       </div>
     </div>
@@ -214,7 +214,7 @@ export function digestHtml({
 
     <!-- CTA -->
     <div style="text-align:center;margin-bottom:32px;">
-      <a href="${base}/home" style="display:inline-block;background:#4f46e5;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 28px;border-radius:12px;">
+      <a href="${base}/home" style="display:inline-block;background:#0f8f63;color:#fff;text-decoration:none;font-size:14px;font-weight:600;padding:12px 28px;border-radius:12px;">
         View PlateVault →
       </a>
     </div>
@@ -222,7 +222,7 @@ export function digestHtml({
     <!-- Footer -->
     <div style="border-top:1px solid #27272a;padding-top:20px;text-align:center;font-size:11px;color:#52525b;">
       <p>You're receiving this because you're a PlateVault member.</p>
-      <p><a href="${unsubUrl}" style="color:#4f46e5;">Unsubscribe from digest emails</a></p>
+      <p><a href="${unsubUrl}" style="color:#0f8f63;">Unsubscribe from digest emails</a></p>
     </div>
   </div>
 </body>

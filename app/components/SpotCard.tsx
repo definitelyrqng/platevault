@@ -99,7 +99,7 @@ export default function SpotCard({
 export function PhotoPill({ children, tone = "dark" }: { children: ReactNode; tone?: "dark" | "hot" | "rare" | "accent" }) {
   const tones = {
     dark: "bg-black/65 text-white",
-    hot: "bg-rose-600 text-white",
+    hot: "bg-amber-400 text-black",
     rare: "bg-amber-400 text-black",
     accent: "bg-indigo-600 text-white",
   } as const;

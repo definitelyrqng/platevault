@@ -303,7 +303,7 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
 
         {/* ─── Title bar: plate number + quick links (PlatesMania style) ─── */}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-zinc-800/60 pb-4">
-          <h1 className="font-plate text-3xl tracking-wide text-white sm:text-4xl">
+          <h1 className="font-plate text-3xl tracking-wide text-zinc-50 sm:text-4xl">
             {formatPlateText(upload.country, upload.plateText)}
           </h1>
           <nav className="flex items-center gap-2 text-sm text-zinc-500">
