@@ -56,7 +56,9 @@ export async function PATCH(
   const newColor      = opt(body.color);
   const newBadge       = typeof body.badge === "string" && body.badge.trim() ? body.badge.trim().slice(0, 30) : null;
   const newDescription = typeof body.description === "string" ? body.description.trim().slice(0, 1000) || null : undefined;
-  const newCompanyId   = typeof body.companyId === "string" && body.companyId.trim() ? body.companyId.trim() : null;
+  // Only change the company when the request says so (the spot editor does not send it, so editing a description must leave it alone)
+  const newCompanyId   = body.companyId === undefined ? undefined
+    : typeof body.companyId === "string" && body.companyId.trim() ? body.companyId.trim() : null;
 
   // Admin-only: plate identity + country + location
   const newPlateText   = (isAdmin || isOwner) && typeof body.plateText === "string" && body.plateText.trim()
@@ -73,8 +75,9 @@ export async function PATCH(
   const updateData: Record<string, unknown> = {
     brand: newBrand, model: newModel, generation: newGeneration,
     trim: newTrim, color: newColor, badge: newBadge,
-    description: newDescription, companyId: newCompanyId,
+    description: newDescription,
   };
+  if (newCompanyId !== undefined) updateData.companyId = newCompanyId;
   if (newPlateText   !== undefined) updateData.plateText   = newPlateText;
   if (newPlateType   !== undefined) { updateData.plateType = newPlateType; if (isElectricPlateType(newPlateType)) updateData.tags = withAutoTags(before.tags, newPlateType); }
   if (newPlateRegion !== undefined) updateData.plateRegion = newPlateRegion;
