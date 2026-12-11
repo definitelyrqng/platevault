@@ -116,7 +116,8 @@ function RegionPicker({
   const selectedRegion = GERMANY_REGIONS.find((r) => r.code === value);
 
   return (
-    <div className="relative" ref={ref}>
+    <div ref={ref}>
+     <div className="relative">
       <input
         value={search || value}
         onChange={(e) => { setSearch(e.target.value); onChange(""); setOpen(true); }}
@@ -130,7 +131,7 @@ function RegionPicker({
         }}
         onFocus={() => setOpen(true)}
         placeholder={placeholder}
-        className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono placeholder:font-sans placeholder:text-zinc-500 outline-none focus:border-zinc-600"
+        className="h-11 w-full rounded-xl border border-zinc-700 bg-zinc-950 pl-3 pr-9 text-sm font-mono text-zinc-100 placeholder:font-sans placeholder:text-zinc-500 outline-none transition-colors focus:border-indigo-500"
       />
       {value && !search && (
         <button
@@ -160,6 +161,7 @@ function RegionPicker({
           ))}
         </div>
       )}
+     </div>
       {selectedRegion && (
         <p className="mt-1 text-xs text-indigo-400">{selectedRegion.code} - {selectedRegion.name}</p>
       )}
