@@ -77,11 +77,12 @@ export type ArtRow = {
  *  - "whole":     everything as one piece
  *  - "seal":      first letter group | rest            ("AB 195 IF" → AB | 195 IF)
  *  - "al-double":  letters | digits | final letters     ("AB 123 CD" → AB | 123 | CD)
+ *  - "al-us":      letters | digits + final letters      ("AB 450 GI" → AB ● / 450 GI: US-size plate)
  *  - "al-twoline": letters | digits+final letters      ("AB 123 FG" → AB | 123FG)
  *  - "al-moto":    letters | digits                    ("AB 123" → AB | 123)
  *  - "al-trailer-two": letters | "R" + digits          ("AB R 456" → AB | R 456)
  */
-export type SplitRule = "hr-three" | "bg-moto" | "bg-two" | "bg-year" | "ba-two-eu" | "ba-two" | "be-seal" | "be-two" | "at47-two" | "at-prov" | "at-prov-two" | "at-two" | "at-seal" | "de-two" | "de-two-s" | "de-season" | "de-season-two" | "de-federal" | "de-military" | "de-military-two" | "de-transit" | "de-wechsel" | "whole" | "seal" | "al-double" | "al-twoline" | "al-moto" | "al-trailer-two";
+export type SplitRule = "hr-three" | "bg-moto" | "bg-two" | "bg-year" | "ba-two-eu" | "ba-two" | "be-seal" | "be-two" | "at47-two" | "at-prov" | "at-prov-two" | "at-two" | "at-seal" | "de-two" | "de-two-s" | "de-season" | "de-season-two" | "de-federal" | "de-military" | "de-military-two" | "de-transit" | "de-wechsel" | "whole" | "seal" | "al-double" | "al-us" | "al-twoline" | "al-moto" | "al-trailer-two";
 
 export type PlateArt = {
   src: string;          // path under /public
@@ -162,16 +163,16 @@ export const PLATE_ART: Record<string, PlateArt> = {
     textColor: "#fff",
   },
   // cars_us.png (940×474): US-size plate. Top row between the bands x178–761, y23–241;
-  // bottom row full width y242–450.  "AB 123 CD" → AB ● 123 / CD
+  // bottom row full width y242–450.  "AB 450 GI" → AB ● / 450 GI (as on real plates)
   "albania:car-2011-us": {
     src: "/plates/albania/cars_us.png",
     w: 940,
     h: 474,
     rows: [
-      { y0: 23, y1: 241, x0: 192, x1: 747, slots: 2, seal: true },
+      { y0: 23, y1: 241, x0: 192, x1: 747, slots: 1, seal: "right" },
       { y0: 242, y1: 450, x0: 60, x1: 880, slots: 1 },
     ],
-    split: "al-double",
+    split: "al-us",
     seal: "/plates/albania/seal.png",
   },
   // cars_double.png (488×394): the two-line plate. Top row between the bands x108–387, y14–197,
@@ -756,6 +757,10 @@ function splitText(rule: SplitRule, text: string): string[] | null {
   if (rule === "al-twoline") {
     const m = text.replace(/\s+/g, "").match(/^([A-Z]{1,3})(\d{1,4}[A-Z]{1,3})$/);   // AB123FG → AB | 123FG
     return m ? [m[1], m[2]] : null;
+  }
+  if (rule === "al-us") {
+    const m = text.replace(/\s+/g, "").match(/^([A-Z]{1,3})(\d{1,4})([A-Z]{1,3})$/);   // AB450GI → AB | 450 GI
+    return m ? [m[1], `${m[2]} ${m[3]}`] : null;
   }
   if (rule === "al-double") {
     const m = text.replace(/\s+/g, "").match(/^([A-Z]{1,3})(\d{1,4})([A-Z]{1,3})$/); // AB123CD
