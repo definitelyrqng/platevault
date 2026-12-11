@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import ThemeToggle from "./ThemeToggle";
+import AccentPicker from "./AccentPicker";
 
 type MeResponse =
   | { user: null }
@@ -151,6 +152,7 @@ export default function SiteHeader() {
           </svg>
         </Link>
 
+        <AccentPicker />
         <ThemeToggle />
 
         <Link

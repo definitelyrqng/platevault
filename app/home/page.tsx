@@ -4,6 +4,8 @@ import Flag from "@/app/components/Flag";
 import PlateBadge, { formatPlateText } from "@/app/components/PlateBadge";
 import SpotCard, { PhotoPill } from "@/app/components/SpotCard";
 import CountryTile from "@/app/components/CountryTile";
+import PlateSearch from "@/app/components/PlateSearch";
+import { plateLayout } from "@/app/lib/plateLayout";
 import { getCountryMeta } from "@/app/lib/countries";
 import { countVehicles, countVehiclesBy } from "@/app/lib/vehicles";
 
@@ -102,6 +104,9 @@ export default async function HomePage() {
   const isGuest = !cookieStore.get("pv_session")?.value;
   const examplePlate = recent[0] ? formatPlateText(recent[0].country, recent[0].plateText) : null;
 
+  // a random real plate for the search box (single-row ones only, so it stays a wide strip)
+  const wide = recent.filter((s) => { const l = plateLayout(s.country, s.plateText, 72, s.plateType); return l.width / 72 >= 3.2; });
+  const sample = wide.length ? wide[Math.floor(Math.random() * wide.length)] : null;
   const featured = hotSpots[0] ?? recent[0] ?? null;
   const featuredIsHot = Boolean(hotSpots[0]);
 
@@ -125,21 +130,7 @@ export default async function HomePage() {
             A free plate spotting and car spotting archive. Look up a plate, browse a country, or add the one you just saw.
           </p>
 
-          {/* the search box is shaped like a plate */}
-          <form action="/search" method="GET" role="search"
-            className="mt-7 flex max-w-xl overflow-hidden rounded-md border-2 border-zinc-200 bg-white text-black shadow-sm transition-shadow focus-within:ring-2 focus-within:ring-indigo-500">
-            <span aria-hidden className="grid w-11 shrink-0 place-items-center bg-[#003399] font-mono text-[11px] font-semibold tracking-wide text-white">EU</span>
-            <input
-              name="q"
-              autoComplete="off"
-              aria-label="Search a plate or user"
-              placeholder={examplePlate ?? "Search a plate or user"}
-              className="h-12 min-w-0 flex-1 bg-transparent px-4 font-mono text-lg font-medium uppercase tracking-widest text-black outline-none placeholder:text-zinc-400"
-            />
-            <button type="submit" className="bg-[#1c1b19] px-5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700">
-              Search
-            </button>
-          </form>
+          {sample && <PlateSearch country={sample.country} text={sample.plateText} plateType={sample.plateType} />}
 
           <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
             <a href="/upload" className="font-medium text-zinc-100 underline decoration-indigo-500 decoration-2 underline-offset-4 hover:text-white">Upload a spot</a>

@@ -7,7 +7,7 @@ import { Card } from "./ui";
 // fixed swatch colours (same hues as --ah in globals.css)
 const ACCENTS = [
   { id: "green",  label: "Green",  color: "oklch(0.62 0.15 158)" },
-  { id: "blue",   label: "Blue",   color: "oklch(0.62 0.15 255)" },
+  { id: "blue",   label: "Blue",   color: "oklch(0.62 0.15 262)" },
   { id: "violet", label: "Violet", color: "oklch(0.62 0.15 292)" },
   { id: "rose",   label: "Rose",   color: "oklch(0.64 0.17 12)" },
   { id: "orange", label: "Orange", color: "oklch(0.68 0.16 52)" },

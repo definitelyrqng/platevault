@@ -7,7 +7,7 @@
 */
 /* Accent hue: the whole indigo-* scale below is built from this one number. Picked in Settings > Appearance. */
 :root { --ah: 158; }
-[data-accent="blue"]    { --ah: 255; }
+[data-accent="blue"]    { --ah: 262; }
 [data-accent="violet"]  { --ah: 292; }
 [data-accent="rose"]    { --ah: 12; }
 [data-accent="orange"]  { --ah: 52; }
