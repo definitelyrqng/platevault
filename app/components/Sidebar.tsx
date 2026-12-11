@@ -87,7 +87,7 @@ function MenuLink({ href, icon, children, onClick, tone }: {
 export default function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user: me, unread } = useAuth(); // resolved on the server — no flash of "Log in"
+  const { user: me, unread } = useAuth(); // resolved on the server - no flash of "Log in"
   const [open, setOpen] = useState<Menu>(null);
   const [q, setQ] = useState("");
   const headerRef = useRef<HTMLElement>(null);

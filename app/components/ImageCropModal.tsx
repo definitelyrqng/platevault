@@ -35,7 +35,7 @@ export default function ImageCropModal({ file, aspectRatio, label, onConfirm, on
 
   // ── Convert CSS px → canvas px ──────────────────────────────────────────────
   // The canvas element is displayed at CSS width < CANVAS_W due to maxWidth.
-  // All mouse/touch coords come in CSS px — we must scale them up to canvas px.
+  // All mouse/touch coords come in CSS px - we must scale them up to canvas px.
   const cssToCanvas = useCallback(() => {
     const el = canvasRef.current;
     if (!el) return 1;
@@ -231,7 +231,7 @@ export default function ImageCropModal({ file, aspectRatio, label, onConfirm, on
     );
     out.toBlob((blob) => {
       setConfirming(false);
-      if (!blob) { onError?.("Couldn't process that image — please try another one."); return; }
+      if (!blob) { onError?.("Couldn't process that image - please try another one."); return; }
       onConfirm(new File([blob], `${aspectRatio === 1 ? "avatar" : "banner"}-crop.jpg`, { type: "image/jpeg" }));
     }, "image/jpeg", 0.92);
   }
@@ -257,7 +257,7 @@ export default function ImageCropModal({ file, aspectRatio, label, onConfirm, on
           </button>
         </div>
 
-        {/* Canvas — uses aspect-ratio CSS so height scales correctly with width */}
+        {/* Canvas - uses aspect-ratio CSS so height scales correctly with width */}
         <div className="px-5 pt-4">
           <div
             className="relative overflow-hidden rounded-xl cursor-grab active:cursor-grabbing select-none w-full"

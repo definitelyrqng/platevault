@@ -19,7 +19,7 @@ function isMod(role: string) {
   return role === "SUPERADMIN" || role === "ADMIN" || role === "MOD";
 }
 
-// PATCH /api/uploads/[id]/tags  — mod+ only, replaces tags
+// PATCH /api/uploads/[id]/tags  - mod+ only, replaces tags
 export async function PATCH(
   req: Request,
   { params }: { params: Promise<{ id: string }> }

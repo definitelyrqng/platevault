@@ -19,7 +19,7 @@ const UPLOAD_COUNTRIES = new Set(["albania", "austria", "belgium", "bosnia", "bu
 export async function generateMetadata({ params }: { params: Promise<{ country: string }> }) {
   const { country } = await params;
   const meta = getCountryMeta(country);
-  const title = `${meta.name} License Plates — Plate Spotting`;
+  const title = `${meta.name} License Plates - Plate Spotting`;
   const desc = `License plate spotting and car spotting in ${meta.name}: browse photos of ${meta.name} number plates by plate type, region and car, or upload your own.`;
   return {
     title,
@@ -192,7 +192,7 @@ export default async function CountryPage({
             {isRegionMapCountry(country) && (
               <a href={`/c/${country}/map`}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-sm font-semibold text-zinc-100 transition-colors hover:border-indigo-500 hover:text-white">
-                🗺 Map view
+                Map view
               </a>
             )}
             <a href={uploadHref}
@@ -229,7 +229,7 @@ export default async function CountryPage({
 
       {regionQ && (
         <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-3 text-sm text-indigo-200">
-          <span>📍 Plates from <strong className="text-white">{regionName ?? regionQ}</strong>{regionName ? ` (${regionList.join(", ")})` : ""} · {filteredCount.toLocaleString()} spot{filteredCount === 1 ? "" : "s"}</span>
+          <span>Plates from <strong className="text-white">{regionName ?? regionQ}</strong>{regionName ? ` (${regionList.join(", ")})` : ""} · {filteredCount.toLocaleString()} spot{filteredCount === 1 ? "" : "s"}</span>
           <a href={`/c/${country}`} className="ml-auto text-xs text-indigo-300 underline hover:text-white">Show all {meta.name} plates ✕</a>
         </div>
       )}

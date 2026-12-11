@@ -143,7 +143,7 @@ export async function GET(req: Request) {
 
   const doc = React.createElement(
     Document,
-    { title: `Platevault — @${targetUser.username}` },
+    { title: `Platevault - @${targetUser.username}` },
     React.createElement(
       Page,
       { size: "A4", orientation: "landscape", style: s.page },
@@ -157,7 +157,7 @@ export async function GET(req: Request) {
           React.createElement(
             Text,
             { style: s.headerTitle },
-            `PLATEVAULT — @${targetUser.username}`
+            `PLATEVAULT - @${targetUser.username}`
           ),
           React.createElement(
             Text,
@@ -180,7 +180,7 @@ export async function GET(req: Request) {
         React.createElement(
           Text,
           { style: s.footerText },
-          `platevault.com — @${targetUser.username}'s collection`
+          `platevault.com - @${targetUser.username}'s collection`
         ),
         React.createElement(
           Text,

@@ -161,7 +161,7 @@ function RegionPicker({
         </div>
       )}
       {selectedRegion && (
-        <p className="mt-1 text-xs text-indigo-400">{selectedRegion.code} — {selectedRegion.name}</p>
+        <p className="mt-1 text-xs text-indigo-400">{selectedRegion.code} - {selectedRegion.name}</p>
       )}
     </div>
   );
@@ -380,7 +380,7 @@ export default function GermanyUploadPage() {
 
   const locationWarning = useMemo(() => {
     if (!location.trim()) return "";
-    return locationTooExact(locationOf(location)) ? "Keep it broad — city or area only, no street + number." : "";
+    return locationTooExact(locationOf(location)) ? "Keep it broad - city or area only, no street + number." : "";
   }, [location]);
 
   const canSubmit =
@@ -599,7 +599,6 @@ export default function GermanyUploadPage() {
           {multiSpotWarning && (
             <div ref={warningRef} className="mt-6 rounded-2xl border border-amber-800 bg-amber-950/30 px-5 py-4 space-y-3">
               <div className="flex items-start gap-3">
-                <span className="text-xl shrink-0">📍</span>
                 <div>
                   <p className="text-sm font-semibold text-amber-300">This plate has already been spotted!</p>
                   <p className="mt-1 text-sm text-amber-200/70">
@@ -622,7 +621,7 @@ export default function GermanyUploadPage() {
           <form onSubmit={handleSubmit} className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
             <div className="min-w-0 space-y-6">
 
-              {/* ── 1. Plate type — visual picker ── */}
+              {/* ── 1. Plate type - visual picker ── */}
               <section className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 sm:p-6">
                 <StepTitle n={1} title="Which plate is it?" done />
                 {(() => {
@@ -748,10 +747,10 @@ export default function GermanyUploadPage() {
                       </label>
                     )}
                     <span className="block text-sm text-zinc-300 mb-1">Inspection sticker (TÜV / HU) <span className="text-zinc-600 text-xs">(optional)</span></span>
-                    <p className="mb-2 text-xs text-zinc-500">Picking the right colour and year for the TÜV sticker is optional — you don't have to, it only changes how the plate preview looks.</p>
+                    <p className="mb-2 text-xs text-zinc-500">Picking the right colour and year for the TÜV sticker is optional - you don't have to, it only changes how the plate preview looks.</p>
                     <label className="mb-2 flex items-center gap-2 text-xs text-zinc-400">
                       <input type="checkbox" checked={frontPlate} onChange={(e) => setFrontPlate(e.target.checked)} className="accent-indigo-500" />
-                      Front plate — no inspection sticker, only the state seal
+                      Front plate - no inspection sticker, only the state seal
                     </label>
                     {!frontPlate && (
                       <div className="flex flex-wrap gap-1.5">
@@ -845,7 +844,7 @@ export default function GermanyUploadPage() {
                     {(category === "seasonal" || category === "seasonal-h" || category === "seasonal-electric") && (
                       <div className="grid grid-cols-2 gap-3">
                         <label className="col-span-2 grid gap-1.5">
-                          <span className="text-sm text-zinc-300">Season <span className="text-xs text-zinc-600">(type it as 04/11 — start month first — or pick the months below)</span></span>
+                          <span className="text-sm text-zinc-300">Season <span className="text-xs text-zinc-600">(type it as 04/11 - start month first - or pick the months below)</span></span>
                           <input value={seasonText} onChange={(e) => typeSeason(e.target.value)} placeholder="04/11" inputMode="numeric"
                             className="rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600" />
                         </label>
@@ -869,7 +868,7 @@ export default function GermanyUploadPage() {
                     {/* Transit serial numbers */}
                     {category === "transit-5day" && (
                       <label className="grid gap-1.5">
-                        <span className="text-sm text-zinc-300">Serial number <span className="text-zinc-600 text-xs">(up to {transitMax} digits — 8 characters in total with the district code)</span></span>
+                        <span className="text-sm text-zinc-300">Serial number <span className="text-zinc-600 text-xs">(up to {transitMax} digits - 8 characters in total with the district code)</span></span>
                         <input
                           value={officialNumbers}
                           onChange={(e) => setOfficialNumbers(e.target.value.replace(/\D/g,"").slice(0,transitMax))}
@@ -943,7 +942,7 @@ export default function GermanyUploadPage() {
                         >
                           <option value="">Select authority…</option>
                           {GERMANY_STATE_AUTHORITIES.map((a) => (
-                            <option key={a.code} value={a.code}>{a.code} — {a.name}</option>
+                            <option key={a.code} value={a.code}>{a.code} - {a.name}</option>
                           ))}
                         </select>
                       </label>
@@ -1011,7 +1010,7 @@ export default function GermanyUploadPage() {
                         >
                           <option value="">Select agency…</option>
                           {GERMANY_FEDERAL_BD.map((a) => (
-                            <option key={a.num} value={a.num}>BD {a.num} — {a.name}</option>
+                            <option key={a.num} value={a.num}>BD {a.num} - {a.name}</option>
                           ))}
                         </select>
                       </label>
@@ -1046,7 +1045,7 @@ export default function GermanyUploadPage() {
                         >
                           <option value="">Select branch…</option>
                           {GERMANY_BW_BRANCHES.map((b) => (
-                            <option key={b.num} value={b.num}>{b.num} — {b.name} ({b.city})</option>
+                            <option key={b.num} value={b.num}>{b.num} - {b.name} ({b.city})</option>
                           ))}
                         </select>
                         <p className="text-xs text-zinc-600">Format: BW {federalBwBranch ?? "X"}-123456</p>
@@ -1159,7 +1158,7 @@ export default function GermanyUploadPage() {
                       </div>
                       <p className="text-xs text-zinc-600">Y = Bundeswehr (up to 6 digits) · X = NATO forces (up to 4 digits)</p>
                     </label>
-                    <p className="text-xs text-zinc-500">White plate, black text — centrally issued</p>
+                    <p className="text-xs text-zinc-500">White plate, black text - centrally issued</p>
                   </div>
                 )}
 
@@ -1219,7 +1218,6 @@ export default function GermanyUploadPage() {
                     </div>
                   ) : (
                     <div className="px-4 py-8 text-center">
-                      <div className="mb-2 text-3xl">📷</div>
                       <div className="text-sm text-zinc-300">Drop your photo here, or <span className="text-indigo-300 underline">browse</span></div>
                       <div className="mt-1 text-xs text-zinc-500">Make sure the plate is readable</div>
                     </div>
@@ -1268,22 +1266,22 @@ export default function GermanyUploadPage() {
 
               {/* Stored as */}
               <div className="rounded-2xl border border-zinc-800 bg-zinc-900/20 p-5">
-                <div className="text-sm font-medium text-zinc-200 mb-1">📋 Stored as</div>
+                <div className="text-sm font-medium text-zinc-200 mb-1">Stored as</div>
                 <p className="text-xs text-indigo-400 font-mono">{plateTypeStored}</p>
                 <p className="mt-1 text-xs text-zinc-500 leading-relaxed">{plateTypeLabel}</p>
               </div>
 
               {/* Format guide */}
               <div className="rounded-2xl border border-zinc-800 bg-zinc-900/20 p-5">
-                <div className="text-sm font-medium text-zinc-200 mb-2">📖 Format guide</div>
+                <div className="text-sm font-medium text-zinc-200 mb-2">Format guide</div>
                 <div className="text-xs text-zinc-400 space-y-1.5 leading-relaxed">
                   {category === "regular" && <>
-                    <p><span className="font-mono text-zinc-200">B-AB1234</span> — Berlin, AB 1234</p>
-                    <p><span className="font-mono text-zinc-200">MÜ-K1</span> — Mühldorf, K 1</p>
+                    <p><span className="font-mono text-zinc-200">B-AB1234</span> - Berlin, AB 1234</p>
+                    <p><span className="font-mono text-zinc-200">MÜ-K1</span> - Mühldorf, K 1</p>
                     <p className="text-zinc-600">Max 8 total chars including region code</p>
                   </>}
                   {category === "din" && <>
-                    <p><span className="font-mono text-zinc-200">B-AB1234</span> — pre-1994 black plate</p>
+                    <p><span className="font-mono text-zinc-200">B-AB1234</span> - pre-1994 black plate</p>
                     <p className="text-zinc-600">White text on black background</p>
                   </>}
                   {category === "transit-5day" && <>
@@ -1319,8 +1317,8 @@ export default function GermanyUploadPage() {
                     <p className="text-zinc-600">Suffix 0–9, 0H–9H, 0E–9E identifies vehicle</p>
                   </>}
                   {category === "red" && <>
-                    <p><span className="font-mono text-zinc-200">B-041234</span> — 04 Short-term (old)</p>
-                    <p><span className="font-mono text-zinc-200">B-061234</span> — 06 Dealer</p>
+                    <p><span className="font-mono text-zinc-200">B-041234</span> - 04 Short-term (old)</p>
+                    <p><span className="font-mono text-zinc-200">B-061234</span> - 06 Dealer</p>
                     <p className="text-zinc-600">Red background · no EU band</p>
                   </>}
                   {category === "official" && <>
@@ -1328,8 +1326,8 @@ export default function GermanyUploadPage() {
                     <p className="text-zinc-600">Official services &amp; consulates · numeric only</p>
                   </>}
                   {category === "state-authority" && <>
-                    <p><span className="font-mono text-zinc-200">THL-123456</span> — Thuringia</p>
-                    <p><span className="font-mono text-zinc-200">BBL-123456</span> — Brandenburg</p>
+                    <p><span className="font-mono text-zinc-200">THL-123456</span> - Thuringia</p>
+                    <p><span className="font-mono text-zinc-200">BBL-123456</span> - Brandenburg</p>
                   </>}
                   {category === "federal" && federalSub === "bd" && <>
                     <p><span className="font-mono text-zinc-200">BD 5-123456</span></p>
@@ -1352,8 +1350,8 @@ export default function GermanyUploadPage() {
                     <p className="text-zinc-600">0 · country code · serial · check letter</p>
                   </>}
                   {category === "military" && <>
-                    <p><span className="font-mono text-zinc-200">Y-123456</span> — Bundeswehr</p>
-                    <p><span className="font-mono text-zinc-200">X-123456</span> — NATO forces</p>
+                    <p><span className="font-mono text-zinc-200">Y-123456</span> - Bundeswehr</p>
+                    <p><span className="font-mono text-zinc-200">X-123456</span> - NATO forces</p>
                     <p className="text-zinc-600">Up to 6 digits · white plate, black text</p>
                   </>}
                 </div>

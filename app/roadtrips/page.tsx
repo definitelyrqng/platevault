@@ -241,7 +241,7 @@ export default function RoadTripsPage() {
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-black text-zinc-50">Road Trips 🗺️</h1>
+            <h1 className="text-3xl font-black text-zinc-50">Road Trips </h1>
           </div>
           <button
             onClick={() => { setShowForm((v) => !v); setEditing(false); }}
@@ -338,7 +338,6 @@ export default function RoadTripsPage() {
             ) : !viewTrip ? (
               <div className="h-full grid place-items-center p-8 text-center">
                 <div>
-                  <div className="text-4xl mb-3">🗺️</div>
                   <p className="text-sm text-zinc-500">Select a road trip to see its spots.</p>
                 </div>
               </div>
@@ -405,7 +404,7 @@ export default function RoadTripsPage() {
                       onClick={startEdit}
                       className="text-xs text-zinc-500 hover:text-indigo-300 transition-colors"
                     >
-                      ✏ Edit
+                      Edit
                     </button>
                     <button
                       onClick={() => deleteTrip(viewTrip.id)}

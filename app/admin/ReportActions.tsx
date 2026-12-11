@@ -14,10 +14,10 @@ export default function ReportActions({ id, status, spotNumericId }: { id: strin
     setBusy(true); setErr("");
     try {
       const res = await fetch(`/api/admin/reports/${id}`, { ...init, headers: { "Content-Type": "application/json" } });
-      if (!res.ok) { setErr("Failed — try again."); return; }
+      if (!res.ok) { setErr("Failed - try again."); return; }
       router.refresh();
     } catch {
-      setErr("Failed — try again.");
+      setErr("Failed - try again.");
     } finally {
       setBusy(false);
     }
@@ -26,7 +26,7 @@ export default function ReportActions({ id, status, spotNumericId }: { id: strin
   const btn = "rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-40";
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <a href={`/spot/${spotNumericId}`} className={`${btn} border-indigo-700/60 text-indigo-300 hover:bg-indigo-950/30`}>✎ Open spot</a>
+      <a href={`/spot/${spotNumericId}`} className={`${btn} border-indigo-700/60 text-indigo-300 hover:bg-indigo-950/30`}>Open spot</a>
       <button type="button" disabled={busy} onClick={() => run({ method: "PATCH", body: JSON.stringify({ action: done ? "reopen" : "resolve" }) })}
         className={`${btn} ${done ? "border-zinc-700 text-zinc-300 hover:bg-zinc-800" : "border-emerald-800/60 text-emerald-300 hover:bg-emerald-950/30"}`}>
         {done ? "Reopen" : "✓ Mark done"}

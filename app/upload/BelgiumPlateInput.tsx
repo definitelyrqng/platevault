@@ -92,7 +92,7 @@ export default function BelgiumPlateInput({
         </select>
       </div>
 
-      {/* 1951 era — shown but auto-updates as user types */}
+      {/* 1951 era - shown but auto-updates as user types */}
       {is1951 && (
         <div>
           <div className="flex items-center justify-between mb-1.5">

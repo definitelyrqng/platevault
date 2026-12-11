@@ -18,7 +18,7 @@ async function getSessionUser() {
   return session.user;
 }
 
-// PATCH /api/users/me — update bio (bio field only; avatar/banner are set by uploadthing)
+// PATCH /api/users/me - update bio (bio field only; avatar/banner are set by uploadthing)
 export async function PATCH(req: Request) {
   try {
     const sessionUser = await getSessionUser();

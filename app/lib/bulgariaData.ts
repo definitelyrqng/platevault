@@ -52,11 +52,11 @@ export const BULGARIA_CATEGORIES: {
 }[] = [
   { id: "standard",   label: "Standard",         example: "A 1234 BC",   hint: "Region code · 4 digits · 2 letters" },
   { id: "motorcycle", label: "Motorcycle",        example: "PB 1234 BC",  hint: "Region code · 4 digits · 2 letters (moto format)" },
-  { id: "military",   label: "Military",          example: "BA 509 096",  hint: "Always starts with BA, then up to 7 digits (grouped in threes) — flag instead of the EU stars" },
+  { id: "military",   label: "Military",          example: "BA 509 096",  hint: "Always starts with BA, then up to 7 digits (grouped in threes) - flag instead of the EU stars" },
   { id: "vanity",     label: "Vanity",            example: "CB TOPEX",    hint: "Region code · custom letters (only A B E K M H O P C T Y X exist on Bulgarian plates)" },
   { id: "temporary",  label: "Temporary",         example: "201 M 091 19", hint: "3 digits · letter · 3 digits, red end block with the year" },
-  { id: "diplomatic", label: "Diplomatic",        example: "C 1103 16", hint: "Red plate, white lettering — region code, 4 digits, year" },
-  { id: "foreign",    label: "Foreign citizens",  example: "XH 2064 25", hint: "Blue plate, white lettering — XH, 4 digits, expiry year under the dash" },
+  { id: "diplomatic", label: "Diplomatic",        example: "C 1103 16", hint: "Red plate, white lettering - region code, 4 digits, year" },
+  { id: "foreign",    label: "Foreign citizens",  example: "XH 2064 25", hint: "Blue plate, white lettering - XH, 4 digits, expiry year under the dash" },
 ];
 
 export const BG_FORMAT_LABELS: Record<string, string> = {

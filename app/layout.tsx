@@ -31,13 +31,13 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://www.platevault.app",
     siteName: "PlateVault",
-    title: "PlateVault — License Plate Spotting",
+    title: "PlateVault - License Plate Spotting",
     description: "License plate spotting for everyone. Spot plates from across Europe, tag them, and build your collection.",
   },
   twitter: {
     card: "summary_large_image",
     site: "@platevault",
-    title: "PlateVault — License Plate Spotting",
+    title: "PlateVault - License Plate Spotting",
     description: "License plate spotting for everyone. Spot plates from across Europe, tag them, and build your collection.",
   },
 };

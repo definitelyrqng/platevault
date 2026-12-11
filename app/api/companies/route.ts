@@ -65,7 +65,7 @@ export async function POST(req: Request) {
     select: { id: true, numericId: true, name: true, country: true, city: true },
   });
 
-  // Need username for log — re-fetch with username
+  // Need username for log - re-fetch with username
   const actor = await prisma.user.findUnique({ where: { id: user.id }, select: { username: true } });
   logCompanyCreate({ actorUsername: actor?.username ?? "?", name: company.name, country: company.country, city: company.city, numericId: company.numericId });
 

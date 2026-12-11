@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ q?: string }> }): Promise<Metadata> {
   const { q } = await searchParams;
   return {
-    title: "Plate Decoder — what does a license plate mean?",
+    title: "Plate Decoder - what does a license plate mean?",
     description: "Type any license plate and see what every part means: district, state, plate type, season, electric or historic marks, diplomatic country codes, federal agencies and more. Germany, Austria, Czechia, Croatia, Bulgaria, Albania, Bosnia.",
     alternates: { canonical: "/decode" },
     robots: q ? { index: false, follow: true } : undefined,     // result pages are not indexed, only the tool itself
@@ -130,10 +130,10 @@ export default async function DecodePage({ searchParams }: { searchParams: Promi
               <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-zinc-800/70 pt-4 text-sm">
                 <a href={`/c/${main.country}?region=${encodeURIComponent(main.regionCode)}`}
                   className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-medium text-zinc-100 transition-colors hover:border-indigo-500">
-                  📍 {main.regionName ?? main.regionCode} plates{placeCount != null ? ` · ${placeCount.toLocaleString()} spotted` : ""}
+                  {main.regionName ?? main.regionCode} plates{placeCount != null ? ` · ${placeCount.toLocaleString()} spotted` : ""}
                 </a>
                 {isRegionMapCountry(main.country) && (
-                  <a href={`/c/${main.country}/map`} className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-medium text-zinc-300 transition-colors hover:border-indigo-500 hover:text-white">🗺 See it on the map</a>
+                  <a href={`/c/${main.country}/map`} className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-1.5 font-medium text-zinc-300 transition-colors hover:border-indigo-500 hover:text-white">See it on the map</a>
                 )}
               </div>
             )}

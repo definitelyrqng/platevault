@@ -112,7 +112,7 @@ export default function AustriaPlateInput({
                 aria-label={placeholderFor(s.kind).replace("…", "")}
                 className={SELECT}>
                 <option value="">{placeholderFor(s.kind)}</option>
-                {options(s.kind).map((r) => <option key={r.code} value={r.code}>{r.code}{s.kind === "diplo" ? "" : ` — ${r.name}`}</option>)}
+                {options(s.kind).map((r) => <option key={r.code} value={r.code}>{r.code}{s.kind === "diplo" ? "" : ` - ${r.name}`}</option>)}
               </select>
             );
           }

@@ -4,7 +4,7 @@ export interface TagDef {
   group: string;
 }
 
-// Tag ids are stored on spots and used in /tags/<id> URLs — never change an id, only its label or group.
+// Tag ids are stored on spots and used in /tags/<id> URLs - never change an id, only its label or group.
 export const TAG_GROUPS = [
   "On Duty",
   "Heavy & Work",
@@ -99,7 +99,7 @@ export function tagById(id: string): TagDef | undefined {
   return ALL_TAGS.find((t) => t.id === id);
 }
 
-/** Validate and filter an array of tag ids — only known tags pass */
+/** Validate and filter an array of tag ids - only known tags pass */
 export function sanitizeTags(raw: unknown): string[] {
   if (!Array.isArray(raw)) return [];
   return [...new Set((raw as unknown[]).filter((t): t is string => typeof t === "string" && TAG_IDS.has(t)))];
@@ -110,7 +110,7 @@ export function isElectricPlateType(plateType?: string | null) {
   return /electric/i.test(plateType ?? "");
 }
 
-/** The tags a spot always has because of its plate type — currently "electric" for electric plates. */
+/** The tags a spot always has because of its plate type - currently "electric" for electric plates. */
 export function withAutoTags(tags: string[], plateType?: string | null): string[] {
   return isElectricPlateType(plateType) && !tags.includes("electric") ? [...tags, "electric"] : tags;
 }

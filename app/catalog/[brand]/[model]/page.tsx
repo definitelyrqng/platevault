@@ -66,7 +66,7 @@ export default async function ModelPage({ params, searchParams }: {
   };
 
   /* ───────────────────────────────────────────────────────────────────────────
-     Results view — "License plates found N / You have searched: …" (PlatesMania style)
+     Results view - "License plates found N / You have searched: …" (PlatesMania style)
      e.g. ?platform=c8 → every A7 Sportback C8, facelift included.
      ─────────────────────────────────────────────────────────────────────────── */
   if (platform || genOnly) {
@@ -181,7 +181,7 @@ export default async function ModelPage({ params, searchParams }: {
   }
 
   /* ───────────────────────────────────────────────────────────────────────────
-     Gallery view — every generation of the model, newest spots first
+     Gallery view - every generation of the model, newest spots first
      ─────────────────────────────────────────────────────────────────────────── */
   const gens = orderGenerations(modelData.generations);                      // newest first
   const spots = await prisma.upload.findMany({
@@ -229,7 +229,7 @@ export default async function ModelPage({ params, searchParams }: {
         </div>
       </header>
 
-      {/* Jump to a generation — full names, as PlatesMania lists them */}
+      {/* Jump to a generation - full names, as PlatesMania lists them */}
       {gens.length > 1 && (
         <nav className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Generations">
           {gens.map((g) => {

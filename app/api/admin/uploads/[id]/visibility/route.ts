@@ -19,7 +19,7 @@ function canModerate(role: string) {
   return ["SUPERADMIN", "ADMIN", "MOD"].includes(role);
 }
 
-// PATCH — hide or show an upload
+// PATCH - hide or show an upload
 // Body: { hidden: boolean, reason?: string }
 export async function PATCH(
   req: Request,

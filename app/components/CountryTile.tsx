@@ -1,7 +1,7 @@
 import Flag from "./Flag";
 import { getCountryMeta } from "@/app/lib/countries";
 
-/** Photo-backed country tile — the PlateVault take on PlatesMania's country boxes. */
+/** Photo-backed country tile - the PlateVault take on PlatesMania's country boxes. */
 export default function CountryTile({
   country,
   spots,

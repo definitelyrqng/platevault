@@ -2,7 +2,7 @@
  * Plate geometry shared by the <PlateBadge> component and the /api/plate image
  * route, so the page reserves exactly the size of the baked PNG.
  *
- * Pure data + math only (no React, no fs) — safe to import anywhere.
+ * Pure data + math only (no React, no fs) - safe to import anywhere.
  */
 import { AL_CAP_HEIGHT, AL_WIDTHS } from "./albaniaFontMetrics";
 import { germanStateOf, DISTRICT_SEALS } from "./germanySeals";
@@ -55,14 +55,14 @@ export function glyphKeys47(s: string): string[] {
 /**
  * One line of writing on the plate (artwork pixels): its writable area and how
  * many text pieces it holds. With `seal`, the line is laid out as
- * "<piece 1> ● <piece 2>" (seal: true) or "● <piece 1>" (seal: "left") — the seal is
+ * "<piece 1> ● <piece 2>" (seal: true) or "● <piece 1>" (seal: "left") - the seal is
  * drawn by the renderer, not baked into the artwork, so every plate comes out
  * centred with equal margins.
  */
 export type ArtRow = {
   y0: number; y1: number; x0: number; x1: number; slots: number;
   seal?: boolean | "left" | "right";
-  /** Gap beside the seal as a fraction of the row height (default SEAL_GAP) — smaller on narrow rows. */
+  /** Gap beside the seal as a fraction of the row height (default SEAL_GAP) - smaller on narrow rows. */
   gap?: number;
   /** Place the text against the right edge of the row instead of centring it. */
   align?: "right" | "left";
@@ -202,7 +202,7 @@ export const PLATE_ART: Record<string, PlateArt> = {
     textColor: "#fff",
   },
   // moto.png (408×394, border 8): new square motorcycle plate. Top row between the bands
-  // x108–308, y14–197, seal left of the letters (tight — the row is narrow); bottom row y198–379.
+  // x108–308, y14–197, seal left of the letters (tight - the row is narrow); bottom row y198–379.
   // "AB 123" → ● AB / 123
   "albania:moto-2011": {
     src: "/plates/albania/moto.png",
@@ -293,7 +293,7 @@ export const PLATE_ART: Record<string, PlateArt> = {
   // no euroband: the same plate, region centred on the left of the coat of arms
   "croatia:single-line": { src: "/plates/croatia/standard-single-noband.png", w: 1659, h: 393, rows: [{ y0: 74, y1: 321, x0: 90, x1: 524, slots: 1 }, { y0: 74, y1: 321, x0: 714, x1: 1600, slots: 1, align: "left" }], split: "seal", font: "dd", fill: 0.9, condense: 0.9, tracking: 0.03, thin: -0.02 },
   "croatia:single-line-euroband": { src: "/plates/croatia/standard-single.png", w: 1659, h: 393, rows: [{ y0: 74, y1: 321, x0: 216, x1: 516, slots: 1 }, { y0: 74, y1: 321, x0: 714, x1: 1600, slots: 1, align: "left" }], split: "seal", font: "dd", fill: 0.9, condense: 0.9, tracking: 0.03, thin: -0.02 },
-  // ── Bulgaria: standard plate (euroband, black frame). FE-Schrift for now — the real lettering has its own shapes. ──
+  // ── Bulgaria: standard plate (euroband, black frame). FE-Schrift for now - the real lettering has its own shapes. ──
   // two rows: letters (region + final letters) above, digits below, both right of the small euroband
   "bulgaria:two-line-euroband": { src: "/plates/bulgaria/standard-two.png", w: 1024, h: 660, rows: [{ y0: 42, y1: 300, x0: 196, x1: 1000, slots: 1 }, { y0: 347, y1: 605, x0: 196, x1: 1000, slots: 1 }], font: "bg", split: "bg-two", fill: 0.92 },
   "bulgaria:two-line-flag": { src: "/plates/bulgaria/flag-two.png", w: 1024, h: 660, rows: [{ y0: 42, y1: 300, x0: 196, x1: 1000, slots: 1 }, { y0: 347, y1: 605, x0: 196, x1: 1000, slots: 1 }], font: "bg", split: "bg-two", fill: 0.92 },
@@ -322,7 +322,7 @@ export const PLATE_ART: Record<string, PlateArt> = {
   "belgium:two-line": { src: "/plates/belgium/regular-two.png", w: 1000, h: 600, rows: [{ y0: 36, y1: 300, x0: 190, x1: 830, slots: 1 }, { y0: 304, y1: 568, x0: 190, x1: 830, slots: 1, align: "right" }], split: "be-two", textColor: "#a3252b", tracking: 0.07, fill: 0.64 },
   "belgium:two-line-us": { src: "/plates/belgium/regular-two.png", w: 1000, h: 600, rows: [{ y0: 36, y1: 300, x0: 190, x1: 830, slots: 1 }, { y0: 304, y1: 568, x0: 190, x1: 830, slots: 1, align: "right" }], split: "be-two", textColor: "#a3252b", tracking: 0.07, fill: 0.64 },
   "belgium:agricultural": { src: "/plates/belgium/agricultural-single.png", w: 1266, h: 261, rows: [{ y0: 31, y1: 229, x0: 143, x1: 1245, slots: 1 }], split: "whole", textColor: "#f4f4f4", tracking: 0.12, fill: 0.7 },
-  // ── Belgium: military plates (digits only) — flag strip at x218–278, lettering to its right ──
+  // ── Belgium: military plates (digits only) - flag strip at x218–278, lettering to its right ──
   "belgium:military-single": { src: "/plates/belgium/military-single.png", w: 1040, h: 241, rows: [{ y0: 30, y1: 210, x0: 300, x1: 950, slots: 1 }], split: "whole" },
   // ── Austria: backgrounds in public/plates/austria; one row per line of lettering ──
   "austria:regular-single": { src: "/plates/austria/regular-single.png", w: 1040, h: 220, rows: [{ y0: 26, y1: 194, x0: 128, x1: 1015, slots: 2, seal: true, gap: 0.22 }], split: "at-seal", stateSeals: true, sealH: 0.78 },
@@ -367,7 +367,7 @@ export const PLATE_ART: Record<string, PlateArt> = {
   PLATE_ART["germany:red-us"] = { src: "/plates/germany/red-us.png", w: 1000, h: 590, rows: [{ y0: 56, y1: 277, x0: 240, x1: 700, slots: 1 }, { y0: 313, y1: 540, x0: 80, x1: 930, slots: 1 }], split: "de-two", ...red, fixed: [{ kind: "state", x: 840, y: 160, d: 130 }] };
   PLATE_ART["germany:red-moto"] = { src: "/plates/germany/red-moto.png", w: 900, h: 1000, rows: [{ y0: 70, y1: 320, x0: 300, x1: 760, slots: 1 }, { y0: 670, y1: 940, x0: 60, x1: 840, slots: 1 }], split: "de-two", ...red, fixed: [{ kind: "state", x: 610, y: 500, d: 200 }] };
 }
-// Germany: seasonal plates — the regular plate with the season months (small, stacked over a line) at the right end
+// Germany: seasonal plates - the regular plate with the season months (small, stacked over a line) at the right end
 {
   const b = PLATE_ART["germany:single"];
   PLATE_ART["germany:season"] = { ...b, src: "/plates/germany/season.png", rows: [{ ...b.rows[0], x1: 1715 }, { y0: 56, y1: 124, x0: 1745, x1: 1880, slots: 1, own: true }, { y0: 256, y1: 324, x0: 1745, x1: 1880, slots: 1, own: true }], split: "de-season" };
@@ -391,7 +391,7 @@ for (const k of ["moto-old"]) {
   PLATE_ART["germany:moto-season"] = { ...b, src: "/plates/germany/season-moto.png", split: "de-season-two", rows: [b.rows[0], b.rows[1], { y0: 408, y1: 476, x0: 665, x1: 850, slots: 1, own: true }, { y0: 530, y1: 598, x0: 665, x1: 850, slots: 1, own: true }], fixed: [{ kind: "hu", x: 305, y: 515, d: 150 }, { kind: "state", x: 490, y: 510, d: 190 }] };
 }
 for (const k of ["", "-two", "-us"]) PLATE_ART[`germany:export${k}`] = { ...PLATE_ART[`germany:transit${k}`], src: `/plates/germany/export${k}.png`, space: 0.3 };
-// Germany: shortened plates (480 … 340 mm) — the 520 mm plate with a slice cut from the middle of the face (scripts/build-germany-art.py)
+// Germany: shortened plates (480 … 340 mm) - the 520 mm plate with a slice cut from the middle of the face (scripts/build-germany-art.py)
 for (const mm of [480, 460, 440, 420, 400, 380, 360, 340]) {
   const base = PLATE_ART["germany:single"];
   const cut = Math.round(((520 - mm) * base.w) / 520);

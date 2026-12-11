@@ -32,7 +32,7 @@ export default function ShareCardButton({ imageUrl, plateText, countryName, carL
     ctx.fillStyle = "#09090b";
     ctx.fillRect(0, 0, W, H);
 
-    // Right panel — plate text
+    // Right panel - plate text
     ctx.textAlign = "center";
     ctx.font = `bold 46px 'Courier New', monospace`;
     ctx.fillStyle = "#f4f4f5";

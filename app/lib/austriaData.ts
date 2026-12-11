@@ -1,10 +1,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
-//  PlateVault — Austria plate data
+//  PlateVault - Austria plate data
 // ─────────────────────────────────────────────────────────────────────────────
 
 export type AustriaPreselect = { code: string; name: string };
 
-// ─── PreSelect 1 — District codes ────────────────────────────────────────────────
+// ─── PreSelect 1 - District codes ────────────────────────────────────────────────
 export const AUSTRIA_PRESELECT_1: AustriaPreselect[] = [
   { code: "AM", name: "Amstetten District" },
   { code: "B",  name: "Bregenz District" },
@@ -114,7 +114,7 @@ export const AUSTRIA_PRESELECT_1: AustriaPreselect[] = [
   { code: "ZT", name: "Zwettl" },
 ];
 
-// ─── PreSelect 2 — Official services / consulates ───────────────────────────────────
+// ─── PreSelect 2 - Official services / consulates ───────────────────────────────────
 export const AUSTRIA_PRESELECT_2: AustriaPreselect[] = [
   { code: "BD", name: "Bus Service" },
   { code: "BH", name: "Federal Army" },
@@ -125,7 +125,7 @@ export const AUSTRIA_PRESELECT_2: AustriaPreselect[] = [
   { code: "PT", name: "Post" },
 ];
 
-// ─── PreSelect 3 — Federal states (1947 year system) ──────────────────────────────
+// ─── PreSelect 3 - Federal states (1947 year system) ──────────────────────────────
 export const AUSTRIA_PRESELECT_3: AustriaPreselect[] = [
   { code: "B",  name: "Burgenland" },
   { code: "G",  name: "Graz" },

@@ -26,7 +26,7 @@ export default function AnnouncementSettings({ initial }: { initial: Announcemen
       setA(data); setShowAgain(false);
       setMsg({ ok: true, text: "Saved." });
     } catch {
-      setMsg({ ok: false, text: "Network error — try again." });
+      setMsg({ ok: false, text: "Network error - try again." });
     } finally {
       setBusy(false);
     }
@@ -77,13 +77,13 @@ export default function AnnouncementSettings({ initial }: { initial: Announcemen
 
         <label className="flex items-start gap-2.5 text-xs text-zinc-400">
           <input type="checkbox" checked={showAgain} onChange={(e) => setShowAgain(e.target.checked)} className="mt-0.5 h-4 w-4 accent-indigo-600" />
-          <span>Show it again to everyone — including people who closed it, and restart the day count (use after changing the message).</span>
+          <span>Show it again to everyone - including people who closed it, and restart the day count (use after changing the message).</span>
         </label>
 
         {/* preview */}
         <div className="rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2 text-[13px] text-zinc-400">
           {a.label.trim() && <span className="mr-2 rounded bg-indigo-600 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">{a.label}</span>}
-          {a.text || <span className="text-zinc-600">(empty — the banner will not show)</span>}
+          {a.text || <span className="text-zinc-600">(empty - the banner will not show)</span>}
           {a.link.trim() && a.linkText.trim() && <span className="ml-2 font-medium text-zinc-200 underline">{a.linkText}</span>}
         </div>
 

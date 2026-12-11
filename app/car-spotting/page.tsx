@@ -23,7 +23,7 @@ const content: GuideContent = {
 };
 
 export const metadata: Metadata = {
-  title: "Car Spotting (Carspotting) — Upload & Browse Car Spots",
+  title: "Car Spotting (Carspotting) - Upload & Browse Car Spots",
   description: "Free car spotting: upload photos of cars, tag make, model and generation, keep the number plate with each spot and browse by country.",
   alternates: { canonical: content.path },
 };

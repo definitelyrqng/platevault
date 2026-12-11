@@ -214,7 +214,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <div className="space-y-4">
         <p className="text-sm text-zinc-400">Spots hidden from the public site. Restore them, or delete for good.</p>
         {hidden.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-zinc-800 p-10 text-center text-sm text-zinc-500">Nothing is hidden right now. 🎉</div>
+          <div className="rounded-xl border border-dashed border-zinc-800 p-10 text-center text-sm text-zinc-500">Nothing is hidden right now. </div>
         ) : (
           <ul className="space-y-2">
             {hidden.map((s) => (

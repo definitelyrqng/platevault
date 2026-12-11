@@ -1,5 +1,5 @@
 /**
- * Plate texts that count as the same plate. Czech plates never use the letter O — it is drawn as a zero —
+ * Plate texts that count as the same plate. Czech plates never use the letter O - it is drawn as a zero —
  * so "9PO 9527" and "9P0 9527" are one plate. Returns every spelling to look for (this one included).
  */
 export function plateTextVariants(country: string, text: string): string[] {

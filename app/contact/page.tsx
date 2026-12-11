@@ -1,5 +1,5 @@
 "use client";
-// metadata in server layout — add to head via separate metadata export if needed
+// metadata in server layout - add to head via separate metadata export if needed
 
 import { useState } from "react";
 
@@ -30,7 +30,7 @@ export default function ContactPage() {
         setStatus("error");
       }
     } catch {
-      setErrorMsg("Network error — please try again.");
+      setErrorMsg("Network error - please try again.");
       setStatus("error");
     }
   }
@@ -48,7 +48,6 @@ export default function ContactPage() {
 
       {status === "sent" ? (
         <div className="rounded-2xl border border-emerald-800 bg-emerald-950/30 px-6 py-8 text-center">
-          <div className="text-3xl mb-3">✉️</div>
           <div className="text-lg font-semibold text-emerald-300 mb-1">Message sent!</div>
           <p className="text-sm text-zinc-400">We&apos;ll get back to you at your email address as soon as possible.</p>
           <button

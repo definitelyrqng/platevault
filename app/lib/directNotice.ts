@@ -5,7 +5,7 @@ export type DirectNotice = { enabled: boolean; title: string; text: string; link
 export const DEFAULT_DIRECT_NOTICE: DirectNotice = {
   enabled: true,
   title: "Heads up",
-  text: "PlateVault is still being built — things may change or break while we work on it.",
+  text: "PlateVault is still being built - things may change or break while we work on it.",
   link: "",
   linkText: "",
 };

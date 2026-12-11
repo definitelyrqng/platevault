@@ -1,4 +1,4 @@
-// Generated from the Wikipedia list of German registration codes — which state a district code belongs to (picks the state seal on the plate).
+// Generated from the Wikipedia list of German registration codes - which state a district code belongs to (picks the state seal on the plate).
 
 const CODES: Record<string, string> = {
   BB: "ANG BAR BBL BEL BER BRB BSK CA CB EE EH EW FF FI FOR FRW FW GUB HVL JB KW KY LC LDS LIB LN LOS LUK MOL NAU NP OHV OPR OSL P PM PR PZ RN SDT SEE SFB SPB SPN SRB TF TP UM WK ZS",

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "My Stats",
-  description: "Your personal PlateVault statistics — spots, countries, streaks, and achievements.",
+  description: "Your personal PlateVault statistics - spots, countries, streaks, and achievements.",
   openGraph: { title: "My Stats · PlateVault", description: "See your spotting stats and achievements." },
 };
 

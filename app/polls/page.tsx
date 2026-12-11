@@ -61,7 +61,7 @@ export default async function PollsPage() {
     const title =
       poll.type === "YEARLY"
         ? `Plate of the Year ${poll.year}`
-        : `Plate of the Month — ${MONTH_NAMES[poll.month]}`;
+        : `Plate of the Month - ${MONTH_NAMES[poll.month]}`;
     const tl = timeLeft(new Date(poll.closesAt));
     const leader = poll.nominees[0];
 
@@ -81,7 +81,6 @@ export default async function PollsPage() {
             />
             {!isOpen && (
               <div className="absolute inset-0 bg-zinc-950/60 flex items-center justify-center">
-                <span className="text-3xl">🏆</span>
               </div>
             )}
           </div>
@@ -110,7 +109,7 @@ export default async function PollsPage() {
 
           {!isOpen && leader && (
             <div className="mt-2 pt-2 border-t border-zinc-800 flex items-center gap-2">
-              <span className="text-xs text-yellow-500">🏆 Winner:</span>
+              <span className="text-xs text-yellow-500">Winner:</span>
               <span className="font-mono text-xs text-zinc-200">{leader.upload.plateText}</span>
             </div>
           )}
@@ -166,8 +165,7 @@ export default async function PollsPage() {
       {/* ─── Empty state ─── */}
       {open.length === 0 && closed.length === 0 && (
         <div className="mt-16 text-center">
-          <div className="text-4xl mb-3">🗳️</div>
-          <p className="text-sm text-zinc-400">No polls yet — the first one opens on the last day of this month.</p>
+          <p className="text-sm text-zinc-400">No polls yet - the first one opens on the last day of this month.</p>
           <p className="mt-1 text-xs text-zinc-600">Countries need at least 2 spots that month to be eligible.</p>
         </div>
       )}

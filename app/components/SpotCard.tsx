@@ -53,7 +53,7 @@ export default function SpotCard({
       <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-zinc-900 ring-1 ring-zinc-800/80 transition group-hover:ring-indigo-500/60">
         <img
           src={spot.imageUrl}
-          alt={`${spot.plateText} — ${car || meta.name}`}
+          alt={`${spot.plateText} - ${car || meta.name}`}
           loading="lazy"
           className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.04]"
         />
@@ -66,7 +66,7 @@ export default function SpotCard({
         )}
       </div>
 
-      {/* Plate — centred under the photo */}
+      {/* Plate - centred under the photo */}
       <div className="mt-3 flex justify-center">
         <PlateBadge country={spot.country} text={spot.plateText} plateType={spot.plateType} size="sm" />
       </div>
@@ -86,7 +86,7 @@ export default function SpotCard({
           (likes > 0 || comments > 0) && (
             <span className="flex shrink-0 items-center gap-2 tabular-nums">
               {likes > 0 && <span>♥ {likes}</span>}
-              {comments > 0 && <span>💬 {comments}</span>}
+              {comments > 0 && <span>{comments}</span>}
             </span>
           )
         )}

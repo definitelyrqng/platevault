@@ -4,7 +4,7 @@ import type { Announcement } from "@/app/lib/announcement";
 
 /**
  * The "What's new" bar. Settings come from the admin panel (Site tab).
- * A visitor sees it until they dismiss it, or — when a duration is set — for that many days
+ * A visitor sees it until they dismiss it, or - when a duration is set - for that many days
  * after the first time they saw it (remembered in this browser only; no cookie is set).
  */
 export default function AnnouncementBanner({ enabled, label, text, link, linkText, days, version }: Announcement) {

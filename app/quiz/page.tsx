@@ -161,7 +161,7 @@ export default function QuizPage() {
           <div className="flex items-center gap-3">
             {streak >= 3 && (
               <span className="rounded-full bg-indigo-950/60 border border-indigo-800/60 px-2.5 py-0.5 text-xs font-semibold text-indigo-300">
-                🔥 {streak} streak
+                {streak} streak
               </span>
             )}
             <div className="flex items-center gap-1 text-xs text-zinc-500">
@@ -188,7 +188,7 @@ export default function QuizPage() {
           </div>
         ) : current ? (
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 overflow-hidden">
-            {/* Plate image — object-contain so full plate is always visible */}
+            {/* Plate image - object-contain so full plate is always visible */}
             <div className="relative bg-zinc-950 flex items-center justify-center" style={{ minHeight: "260px", maxHeight: "380px" }}>
               <img
                 src={current.imageUrl}
@@ -244,7 +244,7 @@ export default function QuizPage() {
                       : "bg-red-950/30 border border-red-800/40 text-red-300"
                   }`}>
                     {answerState === "correct"
-                      ? streak >= 3 ? `🔥 Correct! ×${streak} streak!` : "✓ Correct!"
+                      ? streak >= 3 ? `Correct! ×${streak} streak!` : "✓ Correct!"
                       : `✗ It was ${cap(current.correctAnswer)}`}
                   </div>
                   <div className="flex gap-2">

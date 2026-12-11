@@ -110,7 +110,6 @@ function ResetForm() {
       <div className="mb-6 text-center">
         <div className="mb-4 flex justify-center">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-indigo-800/50 bg-indigo-950/50">
-            <span className="text-2xl">🔑</span>
           </div>
         </div>
         <h1 className="text-lg font-bold text-zinc-100">Choose a new password</h1>

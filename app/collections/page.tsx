@@ -147,7 +147,6 @@ export default function CollectionsPage() {
           </div>
         ) : collections.length === 0 && loggedIn ? (
           <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 px-6 py-12 text-center">
-            <div className="text-4xl">🗂️</div>
             <div className="mt-4 text-sm font-medium text-zinc-200">No collections yet</div>
             <p className="mt-1 text-xs text-zinc-500">Create a collection and save your favourite spots to it.</p>
           </div>

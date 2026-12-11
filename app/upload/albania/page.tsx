@@ -47,7 +47,7 @@ function locationTooExact(loc: string) {
 
 function validateFile(f: File): string | null {
   if (!ALLOWED_TYPES.includes(f.type)) return "Only JPG and PNG files are allowed.";
-  if (f.size > MAX_SIZE_MB * 1024 * 1024) return `File too large — max ${MAX_SIZE_MB} MB.`;
+  if (f.size > MAX_SIZE_MB * 1024 * 1024) return `File too large - max ${MAX_SIZE_MB} MB.`;
   return null;
 }
 
@@ -114,7 +114,7 @@ export default function AlbaniaUploadPage() {
 
   const selectedType = PLATE_TYPES.find((p) => p.id === plateTypeId) ?? PLATE_TYPES[0];
 
-  // Live plate preview — debounced so typing doesn't request an image per keystroke
+  // Live plate preview - debounced so typing doesn't request an image per keystroke
   const [previewText, setPreviewText] = useState("");
   useEffect(() => {
     const t = setTimeout(() => setPreviewText(plateText), 250);
@@ -124,7 +124,7 @@ export default function AlbaniaUploadPage() {
 
   const locationWarning = useMemo(() => {
     if (!location.trim()) return "";
-    return locationTooExact(locationOf(location)) ? "Keep it broad — city or area only, no street + number." : "";
+    return locationTooExact(locationOf(location)) ? "Keep it broad - city or area only, no street + number." : "";
   }, [location]);
 
   const hasPhoto = !!file && !fileError;
@@ -162,7 +162,7 @@ export default function AlbaniaUploadPage() {
 
     try {
       const uploaded = await startUpload([file]);
-      if (!uploaded || !uploaded[0]?.ufsUrl) throw new Error("Image upload failed — please try again.");
+      if (!uploaded || !uploaded[0]?.ufsUrl) throw new Error("Image upload failed - please try again.");
       const imageUrl = uploaded[0].ufsUrl;
 
       setStatus("saving");
@@ -278,7 +278,6 @@ export default function AlbaniaUploadPage() {
         {multiSpotWarning && (
           <div ref={warningRef} className="mt-6 space-y-3 rounded-xl border border-amber-800 bg-amber-950/30 px-5 py-4">
             <div className="flex items-start gap-3">
-              <span className="shrink-0 text-xl">📍</span>
               <div>
                 <p className="text-sm font-semibold text-amber-300">This plate has already been spotted!</p>
                 <p className="mt-1 text-sm text-amber-200/70">
@@ -297,7 +296,7 @@ export default function AlbaniaUploadPage() {
         <form onSubmit={handleSubmit} className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
           <div className="min-w-0 space-y-6">
 
-            {/* ── 1. Plate type — visual picker ── */}
+            {/* ── 1. Plate type - visual picker ── */}
             <section className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 sm:p-6">
               <StepTitle n={1} title="Which plate is it?" done />
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
@@ -309,7 +308,7 @@ export default function AlbaniaUploadPage() {
                         active ? "border-indigo-500 bg-indigo-600/10 ring-1 ring-indigo-500/50" : "border-zinc-800 bg-zinc-950/50 hover:border-zinc-600"
                       }`}>
                       <span className="flex h-14 items-center justify-center">
-                        {/* two-line plates are tall and narrow — show them bigger so they read */}
+                        {/* two-line plates are tall and narrow - show them bigger so they read */}
                         <PlateBadge country="albania" text={albaniaExample(t.id)} plateType={t.id} size={isSquarish(t.id) ? "lg" : "sm"} />
                       </span>
                       <span>
@@ -392,7 +391,6 @@ export default function AlbaniaUploadPage() {
                   </div>
                 ) : (
                   <div className="px-4 py-8 text-center">
-                    <div className="mb-2 text-3xl">📷</div>
                     <div className="text-sm text-zinc-300">Drop your photo here, or <span className="text-indigo-300 underline">browse</span></div>
                     <div className="mt-1 text-xs text-zinc-500">Make sure the plate is readable</div>
                   </div>

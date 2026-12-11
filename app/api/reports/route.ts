@@ -41,7 +41,7 @@ export async function POST(req: Request) {
     prisma.report.count({ where: { reporterId: user.id, createdAt: { gte: new Date(Date.now() - 86_400_000) } } }),
   ]);
   if (same) return NextResponse.json({ ok: true, duplicate: true });
-  if (today >= 15) return NextResponse.json({ error: "Too many reports today — please try again tomorrow." }, { status: 429 });
+  if (today >= 15) return NextResponse.json({ error: "Too many reports today - please try again tomorrow." }, { status: 429 });
 
   await prisma.report.create({ data: { uploadId: upload.id, reporterId: user.id, category, details } });
 

@@ -6,11 +6,11 @@ import { CAR_DATA, getGenerations } from "@/app/lib/carData";
 // Add an entry matching the brand + model keys from carData.ts.
 //
 // Structure per entry:
-//   intro        — 1–2 sentences about the model
-//   generations  — array of generation blocks (timeline cards)
-//   facelifts    — array of before/after comparison blocks
-//   trimNotes    — short text about trim differences
-//   colorNote    — short note about color options
+//   intro        - 1–2 sentences about the model
+//   generations  - array of generation blocks (timeline cards)
+//   facelifts    - array of before/after comparison blocks
+//   trimNotes    - short text about trim differences
+//   colorNote    - short note about color options
 //
 // Images: drop JPGs into /public/guide/<brand>/<model>/ and reference them as
 //   "/guide/audi/a6/c7-front.jpg"  (lowercase, no spaces)
@@ -50,24 +50,24 @@ const GUIDES: Record<string, Record<string, ModelGuide>> = {
         {
           name: "C7 (2011–2014)",
           years: "2011 – 2014",
-          tagline: "Pre-facelift — sharper lines, narrower headlights",
+          tagline: "Pre-facelift - sharper lines, narrower headlights",
           bulletPoints: [
             "Single-frame grille with chrome surround",
             "Narrower, more angular headlight clusters",
             "Available with bi-xenon or LED headlights (LED was optional)",
             "Interior: older MMI 3G+ with physical rotary dial",
-            "No standard LED taillights — often plain red units",
+            "No standard LED taillights - often plain red units",
           ],
           imagePath: undefined, // TODO: add "/guide/audi/a6/c7-pre-facelift.jpg"
         },
         {
           name: "C7 Facelift (2014–2018)",
           years: "2014 – 2018",
-          tagline: "Facelift (C7.5) — full LED standard, sharper face",
+          tagline: "Facelift (C7.5) - full LED standard, sharper face",
           bulletPoints: [
             "Full LED headlights became standard across most trims",
-            "Revised grille — wider, more prominent chrome slats",
-            "Updated bumpers front and rear — sharper, more angular",
+            "Revised grille - wider, more prominent chrome slats",
+            "Updated bumpers front and rear - sharper, more angular",
             "LED taillights now standard",
             "Updated MMI with touchpad (replaced rotary dial on higher trims)",
             "New engine options including 272 hp 3.0 TDI",
@@ -81,7 +81,7 @@ const GUIDES: Record<string, Record<string, ModelGuide>> = {
           before: {
             label: "C7 (2011–2014)",
             points: [
-              "Headlights: narrower, more angular — xenon or halogen",
+              "Headlights: narrower, more angular - xenon or halogen",
               "Front bumper: flatter lower grille opening",
               "Taillights: often plain red, no full LED strip",
               "Rear bumper: rounder diffuser area",
@@ -91,7 +91,7 @@ const GUIDES: Record<string, Record<string, ModelGuide>> = {
           after: {
             label: "C7 Facelift (2014–2018)",
             points: [
-              "Headlights: full LED daytime running lights — wider look",
+              "Headlights: full LED daytime running lights - wider look",
               "Front bumper: more aggressive lower intake, sharper crease",
               "Taillights: full LED strip across both sides",
               "Rear bumper: squared-off diffuser with chrome strip",
@@ -137,12 +137,11 @@ export default async function GuidePage({
     return (
       <main className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center px-6">
         <div className="max-w-md text-center">
-          <div className="text-4xl mb-4">📖</div>
           <h1 className="text-2xl font-semibold">
             {modelKey ?? modelSlug.toUpperCase()} Guide
           </h1>
           <p className="mt-3 text-zinc-400">
-            This guide is being written. Check back soon — it'll cover generation differences,
+            This guide is being written. Check back soon - it'll cover generation differences,
             facelift spotting tips, trim levels, and factory colour options.
           </p>
           <a
@@ -190,7 +189,7 @@ export default async function GuidePage({
                 <div className="hidden sm:flex shrink-0 w-32 h-24 rounded-xl bg-zinc-800 items-center justify-center text-zinc-600 text-xs text-center">
                   {gen.imagePath
                     ? <img src={gen.imagePath} alt={gen.name} className="w-full h-full object-cover rounded-xl" />
-                    : <span>📷 photo<br />coming soon</span>
+                    : <span>photo<br />coming soon</span>
                   }
                 </div>
                 <div className="flex-1 min-w-0">
@@ -231,7 +230,7 @@ export default async function GuidePage({
                       </div>
                       {side.imagePath
                         ? <img src={side.imagePath} alt={side.label} className="w-full h-28 object-cover rounded-lg mb-3" />
-                        : <div className="w-full h-28 rounded-lg bg-zinc-800 flex items-center justify-center text-xs text-zinc-600 mb-3">📷 photo coming soon</div>
+                        : <div className="w-full h-28 rounded-lg bg-zinc-800 flex items-center justify-center text-xs text-zinc-600 mb-3">photo coming soon</div>
                       }
                       <ul className="space-y-1.5">
                         {side.points.map((p, k) => (

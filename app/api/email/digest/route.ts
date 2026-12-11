@@ -43,7 +43,7 @@ export async function POST(req: Request) {
     likes: s._count.likes,
   }));
 
-  // Get all users with email (emailDigest opt-in — we send to all by default for now)
+  // Get all users with email (emailDigest opt-in - we send to all by default for now)
   const users = await prisma.user.findMany({
     where: { email: { not: "" } },
     select: {
@@ -103,7 +103,7 @@ export async function POST(req: Request) {
 
       const ok = await sendEmail({
         to: user.email,
-        subject: `🚗 PlateVault Weekly Digest — ${weekLabel}`,
+        subject: `🚗 PlateVault Weekly Digest - ${weekLabel}`,
         html,
       });
 

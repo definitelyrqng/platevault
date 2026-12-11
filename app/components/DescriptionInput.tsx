@@ -76,7 +76,7 @@ export default function DescriptionInput({
         </div>
       )}
       <p className="text-[11px] text-zinc-600">
-        Use <span className="text-zinc-500">#hashtags</span> to make your spot discoverable — they&apos;re searchable but won&apos;t show as official tags.
+        Use <span className="text-zinc-500">#hashtags</span> to make your spot discoverable - they&apos;re searchable but won&apos;t show as official tags.
       </p>
     </div>
   );

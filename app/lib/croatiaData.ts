@@ -63,16 +63,16 @@ export const CROATIA_CATEGORIES: {
   emoji: string;
 }[] = [
   { id: "regular",     label: "Regular",           example: "ZG 1234 AB",  hint: "Standard passenger vehicle plate",                          emoji: "⬜" },
-  { id: "foreign",     label: "Foreign Citizens",  example: "ZG 1234 AB",  hint: "Green text — foreign registered vehicles & enterprises",    emoji: "🟢" },
-  { id: "exceptional", label: "Exceptional",       example: "ZG 1234 AB",  hint: "Red text — exceptional/special purpose vehicles",           emoji: "🔴" },
+  { id: "foreign",     label: "Foreign Citizens",  example: "ZG 1234 AB",  hint: "Green text - foreign registered vehicles & enterprises",    emoji: "🟢" },
+  { id: "exceptional", label: "Exceptional",       example: "ZG 1234 AB",  hint: "Red text - exceptional/special purpose vehicles",           emoji: "🔴" },
   { id: "motorcycle",  label: "Motorcycle",        example: "ZG 9619 GU",  hint: "White background, single-line, two-line or triple-row",     emoji: "🏍️" },
-  { id: "vanity",      label: "Vanity",            example: "ZD EROSS-8", hint: "Custom text plate — region, then up to 7 characters",                    emoji: "✨" },
+  { id: "vanity",      label: "Vanity",            example: "ZD EROSS-8", hint: "Custom text plate - region, then up to 7 characters",                    emoji: "✨" },
   { id: "dealer",      label: "Dealer",            example: "OS PP-144",   hint: "Region, then PP (always there) and the number",                       emoji: "⬜" },
   { id: "oldtimer",    label: "Oldtimer",          example: "ZG PV-144",   hint: "Region, then PV (always there) and the number",                     emoji: "🏛️" },
-  { id: "military",    label: "Military",          example: "HV 236-MP",   hint: "Croatian Armed Forces — HV prefix, yellow plate, no euroband",           emoji: "🟡" },
-  { id: "export",      label: "Export",            example: "RH 806-BF",   hint: "Export plates — RH prefix, green plate with yellow text, no euroband",   emoji: "🟩" },
+  { id: "military",    label: "Military",          example: "HV 236-MP",   hint: "Croatian Armed Forces - HV prefix, yellow plate, no euroband",           emoji: "🟡" },
+  { id: "export",      label: "Export",            example: "RH 806-BF",   hint: "Export plates - RH prefix, green plate with yellow text, no euroband",   emoji: "🟩" },
   { id: "diplomatic",  label: "Diplomatic",        example: "029-A-033",   hint: "Light blue plate, gold lettering, no euroband",                emoji: "🔷" },
-  { id: "police",      label: "Police",            example: "140 312",     hint: "Police vehicle plates — two 3-digit groups, blue lettering, no euroband",                emoji: "🔵" },
+  { id: "police",      label: "Police",            example: "140 312",     hint: "Police vehicle plates - two 3-digit groups, blue lettering, no euroband",                emoji: "🔵" },
 ];
 
 export const CROATIA_FORMATS_FOR: Record<CroatiacategoryId, string[]> = {

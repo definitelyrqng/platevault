@@ -71,7 +71,7 @@ export function AddBrandButton() {
         return;
       }
     } catch {
-      setErr("Network error — try again."); setBusy(false); return;
+      setErr("Network error - try again."); setBusy(false); return;
     }
     setBusy(false);
     setName("");
@@ -114,7 +114,7 @@ export function RenameBrandButton({ brandId, current }: { brandId: number; curre
   if (open) return <InlineRename endpoint={`/api/catalog/brands/${brandId}`} current={current} onClose={() => setOpen(false)} />;
   return (
     <button onClick={() => setOpen(true)} className="rounded-lg border border-zinc-700/60 bg-zinc-900/40 px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-200 hover:border-indigo-700/50 transition-colors">
-      ✏ Rename
+      Rename
     </button>
   );
 }
@@ -196,7 +196,7 @@ export function RenameModelButton({ modelId, current }: { modelId: number; curre
   if (open) return <InlineRename endpoint={`/api/catalog/models/${modelId}`} current={current} onClose={() => setOpen(false)} />;
   return (
     <button onClick={() => setOpen(true)} className="rounded-lg border border-zinc-700/60 bg-zinc-900/40 px-2 py-1 text-[11px] text-zinc-400 hover:text-zinc-200 hover:border-indigo-700/50 transition-colors">
-      ✏
+      
     </button>
   );
 }
@@ -278,7 +278,7 @@ export function RenameGenerationButton({ genId, current }: { genId: number; curr
   if (open) return <InlineRename endpoint={`/api/catalog/generations/${genId}`} current={current} onClose={() => setOpen(false)} />;
   return (
     <button onClick={() => setOpen(true)} className="shrink-0 rounded border border-zinc-700/50 bg-zinc-900/40 px-2 py-0.5 text-[10px] text-zinc-500 hover:text-zinc-200 hover:border-indigo-700/50 transition-colors">
-      ✏
+      
     </button>
   );
 }
@@ -340,7 +340,7 @@ export function ModelPageControls({ modelId, current, brandSlug }: { modelId: nu
   );
   return (
     <div className="flex items-center gap-2">
-      <button onClick={() => setEditing(true)} className="rounded-lg border border-zinc-700/60 bg-zinc-900/40 px-3 py-2 text-xs text-zinc-300 transition-colors hover:border-indigo-700/50 hover:text-white">✏ Edit model</button>
+      <button onClick={() => setEditing(true)} className="rounded-lg border border-zinc-700/60 bg-zinc-900/40 px-3 py-2 text-xs text-zinc-300 transition-colors hover:border-indigo-700/50 hover:text-white">Edit model</button>
       <button onClick={remove} disabled={busy} className="rounded-lg border border-red-900/60 bg-red-950/30 px-3 py-2 text-xs text-red-400 transition-colors hover:bg-red-950/60 hover:text-red-300 disabled:opacity-40">Delete</button>
     </div>
   );

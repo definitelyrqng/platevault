@@ -19,7 +19,7 @@ function weekStart(d: Date): Date {
   return copy;
 }
 
-// Hardcoded weekly challenges — rotate by week number
+// Hardcoded weekly challenges - rotate by week number
 function getChallenges(year: number, week: number) {
   const weekKey = `${year}-W${String(week).padStart(2, "0")}`;
   // Cycle through challenge sets based on week

@@ -1,6 +1,6 @@
 /**
  * PlateVault Email Utility
- * Uses Resend (https://resend.com) — set RESEND_API_KEY in your .env
+ * Uses Resend (https://resend.com) - set RESEND_API_KEY in your .env
  * Install: npm install resend
  */
 
@@ -15,7 +15,7 @@ export async function sendEmail({
 }): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
-    console.warn("[email] RESEND_API_KEY not set — email not sent");
+    console.warn("[email] RESEND_API_KEY not set - email not sent");
     return false;
   }
 
@@ -122,7 +122,7 @@ function buildResetHtml(opts: { username: string; resetUrl: string }): string {
             If you didn't request this, you can safely ignore this email. Your password will not change.
           </p>
           <p style="margin:10px 0 0;font-size:12px;color:#3f3f46;">
-            📬 This is a no-reply address — don't reply here.<br />
+            📬 This is a no-reply address - don't reply here.<br />
             Got a question? Use <a href="https://platevault.app/contact" style="color:#6366f1;text-decoration:none;">platevault.app/contact</a> instead.
           </p>
           <p style="margin:8px 0 0;font-size:11px;color:#27272a;">© PlateVault · platevault.app</p>

@@ -16,8 +16,8 @@ async function getUser() {
   return session.user;
 }
 
-// GET /api/dm — list conversations (last message per partner)
-// GET /api/dm?with=<numericId> — messages with a specific user
+// GET /api/dm - list conversations (last message per partner)
+// GET /api/dm?with=<numericId> - messages with a specific user
 export async function GET(req: Request) {
   const user = await getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -118,7 +118,7 @@ export async function GET(req: Request) {
   return NextResponse.json({ conversations });
 }
 
-// POST /api/dm — send a message
+// POST /api/dm - send a message
 export async function POST(req: Request) {
   const user = await getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 /**
  * Makes navigation feel instant, site-wide:
  *  - turns clicks on ordinary internal <a href="/…"> links into client-side
- *    navigation (no full page reload — header, fonts and scripts stay put);
+ *    navigation (no full page reload - header, fonts and scripts stay put);
  *  - prefetches a page when its link is hovered / touched, so the click lands
  *    on an already-loaded (or at least skeleton-ready) page;
  *  - shows a thin progress bar while the next page is loading.

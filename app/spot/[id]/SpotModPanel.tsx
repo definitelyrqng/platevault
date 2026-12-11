@@ -127,7 +127,7 @@ export default function SpotModPanel({ uploadId, role, initial, initialHidden }:
 
   async function remove() {
     const r = await call(`/api/uploads/${uploadId}`, "DELETE", { reason: reason.trim() || null });
-    if (!r.ok) return flash(false, "Delete failed — try again.");
+    if (!r.ok) return flash(false, "Delete failed - try again.");
     window.location.href = "/home";
   }
 
@@ -151,8 +151,8 @@ export default function SpotModPanel({ uploadId, role, initial, initialHidden }:
         {hidden
           ? <Btn tone="good" onClick={() => toggleHidden(false)} disabled={busy}>↑ Restore</Btn>
           : <Btn onClick={() => open("hide")} active={view === "hide"}>↓ Hide</Btn>}
-        <Btn onClick={() => open("edit")} active={view === "edit"}>{canEdit ? "✏ Edit spot" : "# Edit tags"}</Btn>
-        {canEdit && <Btn tone="danger" onClick={() => open("delete")} active={view === "delete"}>🗑 Delete</Btn>}
+        <Btn onClick={() => open("edit")} active={view === "edit"}>{canEdit ? "Edit spot" : "# Edit tags"}</Btn>
+        {canEdit && <Btn tone="danger" onClick={() => open("delete")} active={view === "delete"}>Delete</Btn>}
         {msg && <span className={`ml-auto self-center text-xs ${msg.ok ? "text-emerald-400" : "text-red-400"}`}>{msg.ok ? "✓ " : "✗ "}{msg.text}</span>}
       </div>
 

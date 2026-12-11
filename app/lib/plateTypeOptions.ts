@@ -10,7 +10,7 @@ const CZECH_AVAILABLE: CzechCategoryId[] = ["car2001", "moto2001", "dealer2001",
 
 /**
  * Every plate type the site can draw for a country (the same ones its upload form offers), used by the spot editor.
- * Returns null for countries without a list — the editor then shows a plain text field for the type.
+ * Returns null for countries without a list - the editor then shows a plain text field for the type.
  */
 export function plateTypeOptions(country: string): PlateTypeOption[] | null {
   const c = country.toLowerCase();

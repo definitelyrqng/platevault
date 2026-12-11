@@ -19,7 +19,7 @@ function canModerate(role: string) {
   return role === "SUPERADMIN" || role === "ADMIN";
 }
 
-// POST — ban a user
+// POST - ban a user
 // Body: { reason?: string, days?: number }  (days null/omitted = perm ban)
 export async function POST(
   req: Request,
@@ -70,7 +70,7 @@ export async function POST(
   return NextResponse.json({ ok: true });
 }
 
-// DELETE — unban a user
+// DELETE - unban a user
 export async function DELETE(
   _req: Request,
   { params }: { params: Promise<{ id: string }> }

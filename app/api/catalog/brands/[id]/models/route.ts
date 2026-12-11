@@ -14,7 +14,7 @@ async function getSessionUser() {
   return session.user;
 }
 
-// GET /api/catalog/brands/[id]/models — list models for a brand
+// GET /api/catalog/brands/[id]/models - list models for a brand
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const models = await (prisma as any).carModel.findMany({
@@ -25,7 +25,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   return NextResponse.json(models);
 }
 
-// POST /api/catalog/brands/[id]/models — add model to brand (superadmin only)
+// POST /api/catalog/brands/[id]/models - add model to brand (superadmin only)
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getSessionUser();
   if (!user || user.role !== "SUPERADMIN")

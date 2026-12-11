@@ -15,8 +15,8 @@ async function getUser() {
   return session.user;
 }
 
-// GET /api/roadtrips — list my road trips
-// GET /api/roadtrips?id=<numericId> — get one road trip
+// GET /api/roadtrips - list my road trips
+// GET /api/roadtrips?id=<numericId> - get one road trip
 export async function GET(req: Request) {
   const user = await getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -71,7 +71,7 @@ export async function GET(req: Request) {
   return NextResponse.json({ trips });
 }
 
-// POST /api/roadtrips — create a road trip
+// POST /api/roadtrips - create a road trip
 export async function POST(req: Request) {
   const user = await getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -94,7 +94,7 @@ export async function POST(req: Request) {
   return NextResponse.json({ trip }, { status: 201 });
 }
 
-// PATCH /api/roadtrips — update or add/remove upload
+// PATCH /api/roadtrips - update or add/remove upload
 export async function PATCH(req: Request) {
   const user = await getUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

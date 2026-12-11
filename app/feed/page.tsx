@@ -86,7 +86,6 @@ export default function FeedPage() {
 
         {!loggedIn && loggedIn !== null && (
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 px-6 py-16 text-center">
-            <div className="text-4xl mb-4">👀</div>
             <p className="text-sm font-semibold text-zinc-200 mb-1">Sign in to see your following feed</p>
             <p className="text-xs text-zinc-500 mb-5">Spots from the spotters you follow, in one place.</p>
             <a href="/login" className="inline-block rounded-xl bg-indigo-600 px-6 py-2.5 text-sm font-bold text-white hover:bg-indigo-500 shadow-lg shadow-indigo-950/50 transition-colors">
@@ -97,7 +96,6 @@ export default function FeedPage() {
 
         {loggedIn && empty && (
           <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 px-6 py-16 text-center">
-            <div className="text-4xl mb-4">🌐</div>
             <p className="text-sm font-semibold text-zinc-200 mb-1">Nothing here yet</p>
             <p className="text-xs text-zinc-500 mb-5">Follow some spotters and their plates show up here. Revolutionary concept, we know.</p>
             <a href="/home" className="inline-block rounded-xl border border-zinc-700 bg-zinc-800/60 hover:bg-zinc-700/60 px-5 py-2 text-sm font-medium text-zinc-300 transition-colors">
@@ -160,7 +158,7 @@ export default function FeedPage() {
                   </div>
                   <div className="flex items-center gap-3 text-sm shrink-0">
                     <span className="text-rose-400 font-semibold">♥ {u._count.likes}</span>
-                    <span className="text-zinc-500">💬 {u._count.comments}</span>
+                    <span className="text-zinc-500">{u._count.comments}</span>
                   </div>
                 </div>
               </div>

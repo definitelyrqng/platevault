@@ -22,16 +22,16 @@ function MoreMenu({ loggedIn }: { loggedIn: boolean }) {
   }, []);
 
   const links = [
-    { href: "/catalog",     label: "Catalog",     emoji: "📋" },
-    { href: "/companies",   label: "Companies",   emoji: "🚌" },
-    { href: "/quiz",        label: "Quiz",        emoji: "🎮" },
-    { href: "/leaderboard", label: "Leaderboard", emoji: "🏆" },
+    { href: "/catalog",     label: "Catalog" },
+    { href: "/companies",   label: "Companies" },
+    { href: "/quiz",        label: "Quiz" },
+    { href: "/leaderboard", label: "Leaderboard" },
     ...(loggedIn ? [
-      { href: "/feed",        label: "Feed",        emoji: "🌐" },
-      { href: "/messages",    label: "Messages",    emoji: "💬" },
-      { href: "/collections", label: "Collections", emoji: "🗂️" },
-      { href: "/challenges",  label: "Challenges",  emoji: "🎯" },
-      { href: "/polls",       label: "Polls",       emoji: "🗳️" },
+      { href: "/feed",        label: "Feed" },
+      { href: "/messages",    label: "Messages" },
+      { href: "/collections", label: "Collections" },
+      { href: "/challenges",  label: "Challenges" },
+      { href: "/polls",       label: "Polls" },
     ] : []),
   ];
 
@@ -60,7 +60,6 @@ function MoreMenu({ loggedIn }: { loggedIn: boolean }) {
               onClick={() => setOpen(false)}
               className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-zinc-300 hover:bg-indigo-950/30 hover:text-indigo-200 transition-colors"
             >
-              <span className="text-base">{l.emoji}</span>
               {l.label}
             </Link>
           ))}
@@ -123,7 +122,7 @@ export default function SiteHeader() {
         </div>
       </Link>
 
-      {/* Search bar — flex-1, no max-width cap, grows to fill available space */}
+      {/* Search bar - flex-1, no max-width cap, grows to fill available space */}
       <form onSubmit={handleSearch} className="hidden md:flex flex-1 items-center">
         <div className="relative w-full">
           <svg className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-zinc-500 pointer-events-none" viewBox="0 0 20 20" fill="currentColor">
@@ -139,7 +138,7 @@ export default function SiteHeader() {
         </div>
       </form>
 
-      {/* Nav — shrink-0, only essential items + More dropdown */}
+      {/* Nav - shrink-0, only essential items + More dropdown */}
       <nav className="flex items-center gap-2 shrink-0">
         {/* Mobile search icon */}
         <Link

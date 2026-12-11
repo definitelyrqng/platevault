@@ -30,7 +30,7 @@ export default function GlobalError({
           Something went wrong on our end.
         </h1>
         <p className="text-sm text-zinc-500 leading-relaxed mb-8">
-          We broke something. Not you — us. Our team is either already on it or completely unaware,
+          We broke something. Not you - us. Our team is either already on it or completely unaware,
           but either way, try again and it'll probably be fine.
         </p>
 

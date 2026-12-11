@@ -41,7 +41,7 @@ export default function ImagePicker({ kind, label, currentUrl, aspectRatio, clas
   function pick(f: File) {
     onResult(null);
     if (!ACCEPT.split(",").includes(f.type)) return fail("Please choose a JPG, PNG or WebP image.");
-    if (f.size > MAX_PICK_MB * 1024 * 1024) return fail(`That image is over ${MAX_PICK_MB} MB — please pick a smaller one.`);
+    if (f.size > MAX_PICK_MB * 1024 * 1024) return fail(`That image is over ${MAX_PICK_MB} MB - please pick a smaller one.`);
     setRawFile(f);
   }
 
@@ -61,7 +61,7 @@ export default function ImagePicker({ kind, label, currentUrl, aspectRatio, clas
       onResult({ ok: true, text: `${label} saved.` });
     } catch {
       setPreview(previous);
-      fail(uploadError.current || "Upload failed — please try again.");
+      fail(uploadError.current || "Upload failed - please try again.");
     } finally {
       setBusy(false);
       URL.revokeObjectURL(local);

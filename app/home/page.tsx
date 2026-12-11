@@ -13,7 +13,7 @@ export const metadata = {
   alternates: { canonical: "/" },
   title: "Home",
   description: "Discover freshly spotted license plates from across Europe. Browse by country, follow spotters, and build your collection.",
-  openGraph: { title: "PlateVault — Home", description: "Fresh plates from across Europe. Browse, follow, collect." },
+  openGraph: { title: "PlateVault - Home", description: "Fresh plates from across Europe. Browse, follow, collect." },
 };
 
 const spotSelect = {
@@ -42,7 +42,7 @@ async function getHomeData() {
     prisma.upload.findMany({ where: visible, select: { id: true, country: true, plateText: true, tags: true } }),
     prisma.user.count(),
     Promise.resolve(null),
-    // Latest photo per country — used as the country tile cover
+    // Latest photo per country - used as the country tile cover
     prisma.upload.findMany({
       where: visible,
       orderBy: { createdAt: "desc" },
@@ -164,7 +164,7 @@ export default async function HomePage() {
               return (
                 <a key={s.id} href={`/spot/${s.numericId}`}
                   className="group relative aspect-[4/3] h-32 shrink-0 overflow-hidden bg-zinc-900 sm:h-40">
-                  <img src={s.imageUrl} alt={`${s.plateText} — ${meta.name}`} loading="lazy"
+                  <img src={s.imageUrl} alt={`${s.plateText} - ${meta.name}`} loading="lazy"
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-80 transition-opacity group-hover:opacity-100" />
                   <span className="absolute left-1.5 top-1.5 leading-none shadow ring-1 ring-black/30"><Flag iso={meta.iso} size="sm" /></span>
