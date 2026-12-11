@@ -21,8 +21,13 @@ type GenRow = { id: number; name: string };
 type ModelRow = { id: number; name: string; generations: GenRow[] };
 type BrandRow = { id: number; name: string; models: ModelRow[] };
 
-export default async function BrandPage({ params }: { params: Promise<{ brand: string }> }) {
+// natural order: A3 < A4 < A10, "1 Series" < "3 Series" < "X1"
+const natural = (a: string, b: string) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" });
+const groupOf = (name: string) => (/^[0-9]/.test(name) ? "0-9" : name.charAt(0).toUpperCase());
+
+export default async function BrandPage({ params, searchParams }: { params: Promise<{ brand: string }>; searchParams: Promise<{ sort?: string }> }) {
   const { brand: brandSlug } = await params;
+  const sortBySpots = (await searchParams).sort === "spots";
 
   const [currentUser, allBrands] = await Promise.all([
     getSessionUser(),
@@ -50,10 +55,20 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
   const totalSpots = [...countByModel.values()].reduce((a, b) => a + b, 0);
   const totalGens = brand.models.reduce((n, m) => n + m.generations.length, 0);
 
-  // Models with spots first, then the rest A–Z
+  // Default: A-Z in natural order, under letter headings. Alternative: most spotted first.
   const models = [...brand.models].sort(
-    (a, b) => (countByModel.get(b.name) ?? 0) - (countByModel.get(a.name) ?? 0) || a.name.localeCompare(b.name),
+    sortBySpots
+      ? (a, b) => (countByModel.get(b.name) ?? 0) - (countByModel.get(a.name) ?? 0) || natural(a.name, b.name)
+      : (a, b) => natural(a.name, b.name),
   );
+  const groups: { key: string; models: ModelRow[] }[] = [];
+  if (sortBySpots) groups.push({ key: "", models });
+  else for (const m of models) {
+    const key = groupOf(m.name);
+    const last = groups[groups.length - 1];
+    if (last && last.key === key) last.models.push(m); else groups.push({ key, models: [m] });
+  }
+  const pill = (active: boolean) => `rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${active ? "bg-indigo-600 text-white" : "border border-zinc-800 text-zinc-400 hover:border-zinc-600 hover:text-zinc-100"}`;
 
   return (
     <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6">
@@ -82,8 +97,30 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
 
       {/* Models */}
       <section className="mt-8">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex gap-2">
+            <a href={`/catalog/${brandSlug}`} className={pill(!sortBySpots)}>A-Z</a>
+            <a href={`/catalog/${brandSlug}?sort=spots`} className={pill(sortBySpots)}>Most spotted</a>
+          </div>
+          {!sortBySpots && groups.length > 3 && (
+            <nav aria-label="Jump to letter" className="flex flex-wrap gap-1 font-mono text-xs">
+              {groups.map((g) => (
+                <a key={g.key} href={`#g-${g.key}`} className="rounded px-1.5 py-0.5 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-100">{g.key}</a>
+              ))}
+            </nav>
+          )}
+        </div>
+
+        {groups.map((g) => (
+          <div key={g.key || "all"} id={g.key ? `g-${g.key}` : undefined} className="mb-8 scroll-mt-20">
+            {g.key && (
+              <h2 className="mb-3 flex items-baseline gap-3 border-t border-zinc-800 pt-2 font-mono text-sm font-semibold text-zinc-300">
+                {g.key}
+                <span className="text-xs font-normal text-zinc-600">{g.models.length} model{g.models.length === 1 ? "" : "s"}</span>
+              </h2>
+            )}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {models.map((m) => {
+          {g.models.map((m) => {
             const n = countByModel.get(m.name) ?? 0;
             const cover = coverByModel.get(m.name);
             const names = m.generations.map((g) => g.name);
@@ -120,7 +157,9 @@ export default async function BrandPage({ params }: { params: Promise<{ brand: s
             );
           })}
         </div>
-        {isSuperAdmin && <div className="pt-6"><AddModelButton brandId={brand.id} /></div>}
+          </div>
+        ))}
+        {isSuperAdmin && <div className="pt-2"><AddModelButton brandId={brand.id} /></div>}
       </section>
     </main>
   );
