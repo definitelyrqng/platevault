@@ -66,6 +66,10 @@ export type ArtRow = {
   gap?: number;
   /** Place the text against the right edge of the row instead of centring it. */
   align?: "right" | "left";
+  /** Start this row at the left edge of another row's lettering (index into rows) but never further right than this row's x0, e.g. Albanian US plates: AB over the first digit, at the far left. */
+  alignWith?: number;
+  /** With alignWith: the furthest right (art px) the row may start; it never starts left of x0. */
+  alignMax?: number;
   /** Sized on its own (never shrinks the rest of the plate), e.g. the month in the red box. */
   own?: boolean;
   /** Lettering for this row only (e.g. the DIN date lines on the yellow / red strip). */
@@ -169,7 +173,7 @@ export const PLATE_ART: Record<string, PlateArt> = {
     w: 940,
     h: 474,
     rows: [
-      { y0: 23, y1: 241, x0: 192, x1: 747, slots: 1, seal: "right" },
+      { y0: 23, y1: 241, x0: 192, x1: 747, slots: 1, seal: "right", alignWith: 1, alignMax: 211 },
       { y0: 242, y1: 450, x0: 60, x1: 880, slots: 1 },
     ],
     split: "al-us",
@@ -882,7 +886,11 @@ export function plateLayout(country: string, rawText: string, height: number, pl
       const fs = l.row.own ? Math.min(fontSize, fit(l)) : fontSize;
       const widths = l.ems.map((em, i) => em * fs + (fillTrack ? fillTrack * fs * ([...l.texts[i]].length - 1) : 0));
       const total = widths.reduce((x, y) => x + y, 0) + l.sealD + l.gaps * l.gap;
-      let x = l.row.align === "right" ? l.row.x1 * s - total : l.row.align === "left" ? l.row.x0 * s : l.row.x0 * s + (l.avail - total) / 2;               // centred → equal margins
+      const startOf = (o: (typeof lines)[number]) => {
+        const w = o.ems.reduce((a, b) => a + b, 0) * fs + o.sealD + o.gaps * o.gap;
+        return o.row.align === "right" ? o.row.x1 * s - w : o.row.align === "left" ? o.row.x0 * s : o.row.x0 * s + (o.avail - w) / 2;
+      };
+      let x = l.row.alignWith !== undefined && lines[l.row.alignWith] ? Math.max(l.row.x0 * s, Math.min(startOf(lines[l.row.alignWith]), (l.row.alignMax ?? l.row.x1) * s)) : l.row.align === "right" ? l.row.x1 * s - total : l.row.align === "left" ? l.row.x0 * s : l.row.x0 * s + (l.avail - total) / 2;               // centred → equal margins
       const centerY = ((l.row.y0 + l.row.y1) / 2) * s;
       if (l.mode === "left") {                                    // ● then the text
         seals.push({ cx: x + l.sealD / 2, cy: centerY, d: l.sealD, h: l.sealH || undefined, src: stateSrc ?? undefined });
