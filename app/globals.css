@@ -5,22 +5,60 @@
   Accent: the `indigo` scale is remapped to a crisp plate-blue so every existing
   indigo-* class across the site picks up the new accent without per-page edits.
 */
+/* Accent hue: the whole indigo-* scale below is built from this one number. Picked in Settings > Appearance. */
+:root { --ah: 158; }
+[data-accent="blue"]    { --ah: 262; }
+[data-accent="violet"]  { --ah: 292; }
+[data-accent="rose"]    { --ah: 12; }
+[data-accent="orange"]  { --ah: 52; }
+[data-accent="amber"]   { --ah: 85; }
+[data-accent="teal"]    { --ah: 195; }
+
+.hero-glow {
+  background:
+    radial-gradient(55% 90% at 92% 0%, color-mix(in oklab, var(--color-indigo-500) 16%, transparent), transparent 70%),
+    radial-gradient(40% 70% at 0% 100%, color-mix(in oklab, var(--color-indigo-500) 7%, transparent), transparent 70%);
+}
+
 @theme {
-  --color-indigo-50:  oklch(0.970 0.014 262);
-  --color-indigo-100: oklch(0.932 0.032 262);
-  --color-indigo-200: oklch(0.882 0.059 262);
-  --color-indigo-300: oklch(0.809 0.105 262);
-  --color-indigo-400: oklch(0.707 0.165 262);
-  --color-indigo-500: oklch(0.623 0.210 262);
-  --color-indigo-600: oklch(0.560 0.225 262);
-  --color-indigo-700: oklch(0.490 0.215 262);
-  --color-indigo-800: oklch(0.420 0.175 262);
-  --color-indigo-900: oklch(0.360 0.130 262);
-  --color-indigo-950: oklch(0.260 0.085 262);
+  /* Accent: motorway-sign green. The `indigo` scale name is kept so every existing indigo-* class follows. */
+  --color-indigo-50:  oklch(0.975 0.020 var(--ah));
+  --color-indigo-100: oklch(0.950 0.045 var(--ah));
+  --color-indigo-200: oklch(0.905 0.085 var(--ah));
+  --color-indigo-300: oklch(0.845 0.125 var(--ah));
+  --color-indigo-400: oklch(0.775 0.150 var(--ah));
+  --color-indigo-500: oklch(0.680 0.150 var(--ah));
+  --color-indigo-600: oklch(0.540 0.135 var(--ah));
+  --color-indigo-700: oklch(0.470 0.120 var(--ah));
+  --color-indigo-800: oklch(0.400 0.100 var(--ah));
+  --color-indigo-900: oklch(0.340 0.080 var(--ah));
+  --color-indigo-950: oklch(0.250 0.060 var(--ah));
+
+  /* Neutrals: warm tarmac grey instead of the default blue-black */
+  --color-zinc-50:  oklch(0.985 0.002 85);
+  --color-zinc-100: oklch(0.965 0.003 85);
+  --color-zinc-200: oklch(0.920 0.004 85);
+  --color-zinc-300: oklch(0.870 0.006 85);
+  --color-zinc-400: oklch(0.715 0.008 85);
+  --color-zinc-500: oklch(0.560 0.009 85);
+  --color-zinc-600: oklch(0.445 0.009 85);
+  --color-zinc-700: oklch(0.365 0.009 85);
+  --color-zinc-800: oklch(0.285 0.008 80);
+  --color-zinc-900: oklch(0.225 0.007 80);
+  --color-zinc-950: oklch(0.170 0.006 80);
+
+  /* Square-ish corners (the defaults are very round) */
+  --radius-sm:  0.25rem;
+  --radius-md:  0.375rem;
+  --radius-lg:  0.5rem;
+  --radius-xl:  0.75rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1.25rem;
 }
 
 @theme inline {
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: var(--font-sans-pv), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-mono-pv), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
 
 @font-face {
@@ -35,13 +73,26 @@
 
 html {
   scroll-behavior: smooth;
+  font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
+h1, h2, h3 { text-wrap: balance; }
+
+/* the home plate search types into a transparent input over the plate image: no selection block */
+.plate-input::selection { background: transparent; color: transparent; }
+
+/* Small uppercase labels read as archive labels: monospace, lighter tracking */
+.uppercase.tracking-widest, .uppercase.tracking-wider, .uppercase.tracking-\[0\.2em\] {
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+
 ::selection {
-  background: rgba(99, 102, 241, 0.35);
+  background: rgba(16, 185, 129, 0.35);
   color: inherit;
 }
 
@@ -80,9 +131,9 @@ html {
   --color-zinc-900: oklch(0.966 0.003 85);   /* card bg — warm white */
   --color-zinc-950: oklch(0.984 0.004 95);   /* page bg — warm cream */
 
-  /* Indigo for light mode */
-  --color-indigo-400: oklch(0.490 0.185 264);
-  --color-indigo-300: oklch(0.430 0.165 264);
+  /* Accent text on light backgrounds needs to be darker */
+  --color-indigo-400: oklch(0.480 0.130 var(--ah));
+  --color-indigo-300: oklch(0.420 0.120 var(--ah));
 
   /* Card elevation */
   --card-shadow: 0 1px 4px rgba(0,0,0,0.07), 0 4px 14px rgba(0,0,0,0.05);
@@ -119,16 +170,6 @@ html {
 .stagger > *:nth-child(4) { animation-delay: 210ms; }
 .stagger > *:nth-child(5) { animation-delay: 280ms; }
 
-/* Shimmer text gradient */
-.text-shimmer {
-  background: linear-gradient(90deg, #a5b4fc 0%, #c4b5fd 30%, #e879f9 50%, #c4b5fd 70%, #a5b4fc 100%);
-  background-size: 200% auto;
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 5s linear infinite;
-}
-
 /* Marquee (latest plates ticker) */
 @keyframes marquee {
   from { transform: translateX(0); }
@@ -142,7 +183,7 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee, .animate-float, .text-shimmer { animation: none; }
+  .animate-marquee, .animate-float { animation: none; }
 }
 
 /* Hide scrollbars on horizontal strips */

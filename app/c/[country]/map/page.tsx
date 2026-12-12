@@ -45,7 +45,7 @@ export default async function CountryMapPage({ params }: { params: Promise<{ cou
         <div className="flex items-center gap-4">
           <span className="leading-none shadow-md ring-1 ring-black/30"><Flag iso={meta.iso} size="lg" /></span>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-white">{unit.title}</h1>
+            <h1 className="text-3xl font-bold tracking-tight text-zinc-50">{unit.title}</h1>
             <p className="mt-1 text-sm text-zinc-400">Every {unit.singular}, coloured by how many plates we have from there.</p>
           </div>
         </div>

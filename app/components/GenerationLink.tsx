@@ -1,5 +1,5 @@
 /**
- * A generation shown exactly as named — "2nd Gen (4K8/C8) (2018-2023)" — as ONE link
+ * A generation shown exactly as named - "2nd Gen (4K8/C8) (2018-2023)" - as ONE link
  * (like PlatesMania). It opens the results for exactly that generation (?gen=) —
  * not for every generation sharing its chassis code. Don't render it inside another link.
  */

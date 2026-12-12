@@ -4,10 +4,10 @@ import { reportCategory } from "@/app/lib/reports";
  * All events fire-and-forget unless they need delivery confirmation.
  * Use DISCORD_WEBHOOK_URL for a catch-all channel.
  * Optionally set per-category webhooks to split into separate channels:
- *   DISCORD_WEBHOOK_MODERATION  — bans, role changes, visibility, deletions
- *   DISCORD_WEBHOOK_UPLOADS     — new spots, edits
- *   DISCORD_WEBHOOK_AUTH        — signups, logins
- *   DISCORD_WEBHOOK_ALERTS      — pinging alerts: new accounts (and logged-out visitors, see api/geo-alert)
+ *   DISCORD_WEBHOOK_MODERATION  - bans, role changes, visibility, deletions
+ *   DISCORD_WEBHOOK_UPLOADS     - new spots, edits
+ *   DISCORD_WEBHOOK_AUTH        - signups, logins
+ *   DISCORD_WEBHOOK_ALERTS      - pinging alerts: new accounts (and logged-out visitors, see api/geo-alert)
  */
 
 const W = {
@@ -86,7 +86,7 @@ function log(channel: Channel, embed: Embed, opts?: { mention?: boolean }): void
   void send(channel, embed, opts);
 }
 
-/** Awaitable — use in admin actions where delivery matters */
+/** Awaitable - use in admin actions where delivery matters */
 async function logAsync(channel: Channel, embed: Embed, opts?: { mention?: boolean; everyone?: string }): Promise<void> {
   await send(channel, embed, opts);
 }
@@ -473,7 +473,7 @@ export function logRoadTripDelete(opts: {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// AUTH — PASSWORD RESET
+// AUTH - PASSWORD RESET
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function logPasswordResetRequest(opts: { username: string; email: string; sent: boolean }) {

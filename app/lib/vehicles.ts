@@ -3,7 +3,7 @@ import { normalisePlateText } from "./plateText";
 /**
  * Statistics count vehicles, not photos: a plate that was spotted several times (a Multi Spot, or a front
  * and a rear photo of the same car) counts once. The exception is a sighting tagged as a transferred /
- * re-registered plate — the plate moved to another vehicle, so that sighting is its own vehicle.
+ * re-registered plate - the plate moved to another vehicle, so that sighting is its own vehicle.
  */
 export const TRANSFER_TAG = "reissued-plate";
 

@@ -140,7 +140,7 @@ export function plateTypeLabel(country: string, type: string | null | undefined)
 
   const suffixes = FORMATS.filter(([re]) => re.test(rest)).map(([, label]) => label).filter((l) => !(neverEuro && l === "No Euroband"));
 
-  // Unknown leftover words (not just format words) — show them title-cased so nothing is lost
+  // Unknown leftover words (not just format words) - show them title-cased so nothing is lost
   const formatWords = /^(single|single-line|line|euroband|no-euroband|euro|dash|two-line|double|us|moto|repeater|din)$/;
   const leftover = rest.split("-").filter((w) => w && !formatWords.test(w) && w !== "no" && w !== "line" && w !== "two");
   if (!category && leftover.length) {

@@ -4,6 +4,8 @@ import Flag from "@/app/components/Flag";
 import PlateBadge, { formatPlateText } from "@/app/components/PlateBadge";
 import SpotCard, { PhotoPill } from "@/app/components/SpotCard";
 import CountryTile from "@/app/components/CountryTile";
+import PlateSearch from "@/app/components/PlateSearch";
+import { plateLayout } from "@/app/lib/plateLayout";
 import { getCountryMeta } from "@/app/lib/countries";
 import { countVehicles, countVehiclesBy } from "@/app/lib/vehicles";
 
@@ -13,7 +15,7 @@ export const metadata = {
   alternates: { canonical: "/" },
   title: "Home",
   description: "Discover freshly spotted license plates from across Europe. Browse by country, follow spotters, and build your collection.",
-  openGraph: { title: "PlateVault — Home", description: "Fresh plates from across Europe. Browse, follow, collect." },
+  openGraph: { title: "PlateVault - Home", description: "Fresh plates from across Europe. Browse, follow, collect." },
 };
 
 const spotSelect = {
@@ -42,7 +44,7 @@ async function getHomeData() {
     prisma.upload.findMany({ where: visible, select: { id: true, country: true, plateText: true, tags: true } }),
     prisma.user.count(),
     Promise.resolve(null),
-    // Latest photo per country — used as the country tile cover
+    // Latest photo per country - used as the country tile cover
     prisma.upload.findMany({
       where: visible,
       orderBy: { createdAt: "desc" },
@@ -80,15 +82,15 @@ async function getHomeData() {
   };
 }
 
-function SectionHeader({ title, sub, href, linkLabel }: { title: string; sub?: string; href?: string; linkLabel?: string }) {
+function SectionHeader({ title, href, linkLabel, note }: { title: string; href?: string; linkLabel?: string; note?: string }) {
   return (
-    <div className="mb-4 flex items-end justify-between gap-4">
-      <div>
-        <h2 className="text-lg font-semibold tracking-tight text-zinc-100 sm:text-xl">{title}</h2>
-        {sub && <p className="mt-0.5 text-sm text-zinc-500">{sub}</p>}
-      </div>
+    <div className="mb-5 flex items-baseline justify-between gap-4 border-t border-zinc-800 pt-3">
+      <h2 className="text-base font-semibold text-zinc-100">
+        {title}
+        {note && <span className="ml-2 font-mono text-xs font-normal text-zinc-500">{note}</span>}
+      </h2>
       {href && (
-        <a href={href} className="shrink-0 text-sm font-medium text-zinc-400 transition-colors hover:text-white">
+        <a href={href} className="shrink-0 font-mono text-xs text-zinc-400 transition-colors hover:text-indigo-400">
           {linkLabel ?? "View all"} →
         </a>
       )}
@@ -102,6 +104,12 @@ export default async function HomePage() {
   const isGuest = !cookieStore.get("pv_session")?.value;
   const examplePlate = recent[0] ? formatPlateText(recent[0].country, recent[0].plateText) : null;
 
+  // a random real plate for the search box (single-row ones only, so it stays a wide strip)
+  const wide = recent.filter((s) => { const l = plateLayout(s.country, s.plateText, 72, s.plateType); return l.width / 72 >= 3.2; });
+  const sample = wide.length ? wide[Math.floor(Math.random() * wide.length)] : null;
+  const featured = hotSpots[0] ?? recent[0] ?? null;
+  const featuredIsHot = Boolean(hotSpots[0]);
+
   const stats = [
     { value: totalUploads, label: "photos" },
     { value: countryGroups.length, label: "countries" },
@@ -112,46 +120,47 @@ export default async function HomePage() {
     <div className="pb-16">
 
       {/* ─── Hero ─── */}
-      <section className="border-b border-zinc-800/60">
-        <div className="mx-auto grid max-w-6xl items-end gap-8 px-4 pb-8 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[1fr_auto]">
+      <section className="hero-glow border-b border-zinc-800/60">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-10 pt-10 sm:px-6 sm:pt-16 lg:grid-cols-[1.15fr_0.85fr]">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-400">License plate spotting &amp; car spotting</div>
-            <h1 className="mt-3 text-4xl font-bold tracking-tight text-white sm:text-5xl">Spot. Tag. Collect.</h1>
-            <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-zinc-400">
-              The community for license plate spotting and car spotting: photos of vehicles and their number plates
-              from across Europe. Look up any plate, or add the one you just saw.
-            </p>
+          <h1 className="max-w-2xl text-3xl font-semibold leading-[1.1] tracking-tight text-zinc-50 sm:text-5xl">
+            European license plates, photographed by the people who spotted them.
+          </h1>
+          <p className="mt-4 max-w-xl text-[15px] leading-relaxed text-zinc-400">
+            A free plate spotting and car spotting archive. Look up a plate, browse a country, or add the one you just saw.
+          </p>
 
-            <form action="/search" method="GET" role="search" className="mt-6 flex max-w-xl overflow-hidden rounded-xl border border-zinc-700/80 bg-zinc-900 transition-colors focus-within:border-indigo-500">
-              <input
-                name="q"
-                autoComplete="off"
-                aria-label="Search a plate or user"
-                placeholder={examplePlate ? `Search a plate, e.g. ${examplePlate}` : "Search a plate or user"}
-                className="h-12 min-w-0 flex-1 bg-transparent px-4 text-[15px] uppercase tracking-wider text-zinc-100 outline-none placeholder:normal-case placeholder:tracking-normal placeholder:text-zinc-500"
-              />
-              <button type="submit" className="m-1.5 rounded-lg bg-indigo-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500">
-                Search
-              </button>
-            </form>
+          {sample && <PlateSearch country={sample.country} plateType={sample.plateType} />}
 
-            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-              <a href="/upload" className="font-medium text-zinc-200 transition-colors hover:text-white">↑ Upload a spot</a>
-              <a href="/countries" className="text-zinc-400 transition-colors hover:text-white">Browse countries</a>
-              <a href="/plate-spotting" className="text-zinc-400 transition-colors hover:text-white">What is plate spotting?</a>
-              <a href="/leaderboard" className="text-zinc-400 transition-colors hover:text-white">Top spotters</a>
-            </div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+            <a href="/upload" className="font-medium text-zinc-100 underline decoration-indigo-500 decoration-2 underline-offset-4 hover:text-white">Upload a spot</a>
+            <a href="/countries" className="text-zinc-400 transition-colors hover:text-white">Browse countries</a>
+            <a href="/plate-spotting" className="text-zinc-400 transition-colors hover:text-white">What is plate spotting?</a>
+            <span className="font-mono text-xs text-zinc-500">
+              {stats.map((x) => `${x.value.toLocaleString()} ${x.label}`).join("  /  ")}
+            </span>
+          </div>
           </div>
 
-          <dl className="grid grid-cols-3 gap-6 sm:gap-10 lg:text-right">
-            {stats.map((s) => (
-              <div key={s.label}>
-                <dt className="sr-only">{s.label}</dt>
-                <dd className="text-3xl font-bold tabular-nums tracking-tight text-white sm:text-4xl">{s.value.toLocaleString()}</dd>
-                <div className="mt-1 text-xs uppercase tracking-wider text-zinc-500">{s.label}</div>
+          {featured && (
+            <a href={`/spot/${featured.numericId}`} className="group hidden overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)] transition duration-300 hover:-translate-y-1 hover:border-indigo-500/60 lg:block">
+              <div className="relative aspect-[4/3] overflow-hidden">
+                <img src={featured.imageUrl} alt={`${featured.plateText} - ${getCountryMeta(featured.country).name}`}
+                  className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+                <span className="absolute left-3 top-3 rounded-md bg-black/60 px-2 py-1 font-mono text-[11px] text-white">
+                  {featuredIsHot ? "most liked this week" : "latest spot"}
+                </span>
               </div>
-            ))}
-          </dl>
+              <div className="flex items-center justify-between gap-3 p-4">
+                <PlateBadge country={featured.country} text={featured.plateText} plateType={featured.plateType} size="sm" />
+                <div className="min-w-0 text-right text-xs text-zinc-400">
+                  <div className="truncate text-zinc-200">{[featured.brand, featured.model].filter(Boolean).join(" ") || getCountryMeta(featured.country).name}</div>
+                  <div className="truncate">@{featured.user.username}</div>
+                </div>
+              </div>
+            </a>
+          )}
         </div>
       </section>
 
@@ -164,7 +173,7 @@ export default async function HomePage() {
               return (
                 <a key={s.id} href={`/spot/${s.numericId}`}
                   className="group relative aspect-[4/3] h-32 shrink-0 overflow-hidden bg-zinc-900 sm:h-40">
-                  <img src={s.imageUrl} alt={`${s.plateText} — ${meta.name}`} loading="lazy"
+                  <img src={s.imageUrl} alt={`${s.plateText} - ${meta.name}`} loading="lazy"
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-80 transition-opacity group-hover:opacity-100" />
                   <span className="absolute left-1.5 top-1.5 leading-none shadow ring-1 ring-black/30"><Flag iso={meta.iso} size="sm" /></span>
@@ -183,7 +192,7 @@ export default async function HomePage() {
         <section aria-label="Latest plates" className="marquee border-b border-zinc-800/60">
           <div className="flex items-center">
             <div className="z-10 shrink-0 bg-zinc-950 py-2.5 pl-4 pr-3 sm:pl-6">
-              <span className="rounded bg-indigo-600 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">Latest</span>
+              <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-indigo-400">Latest</span>
             </div>
             <div className="marquee-mask min-w-0 flex-1 overflow-hidden py-2.5">
               <div className="animate-marquee flex w-max items-center gap-3">
@@ -205,7 +214,7 @@ export default async function HomePage() {
         {/* ─── Countries ─── */}
         {countryGroups.length > 0 && (
           <section>
-            <SectionHeader title="Browse by country" sub="Every country has its own gallery" href="/countries" linkLabel="All countries" />
+            <SectionHeader title="Browse by country" note={String(countryGroups.length)} href="/countries" linkLabel="All countries" />
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {countryGroups.map((g) => (
                 <CountryTile key={g.country} country={g.country} spots={g._count.id} coverUrl={coverMap[g.country]} />
@@ -217,7 +226,7 @@ export default async function HomePage() {
         {/* ─── Hot this week ─── */}
         {hotSpots.length > 0 && (
           <section>
-            <SectionHeader title="Hot this week" sub="Most liked spots from the last 7 days" />
+            <SectionHeader title="Hot this week" note="most liked, last 7 days" />
             <div className="grid grid-cols-2 gap-x-4 gap-y-6 lg:grid-cols-4">
               {hotSpots.map((s, i) => (
                 <SpotCard key={s.id} spot={s} badge={i === 0 ? <PhotoPill tone="hot">#1 this week</PhotoPill> : undefined} />
@@ -229,7 +238,7 @@ export default async function HomePage() {
         {/* ─── Latest spots ─── */}
         {recent.length > 0 && (
           <section>
-            <SectionHeader title="Latest spots" sub="Fresh from the community" href="/search" linkLabel="Search spots" />
+            <SectionHeader title="Latest spots" href="/search" linkLabel="Search spots" />
             <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
               {recent.slice(0, 12).map((s) => (
                 <SpotCard key={s.id} spot={s} />
@@ -240,31 +249,15 @@ export default async function HomePage() {
 
         {/* ─── Join (guests only) ─── */}
         {isGuest && (
-          <section className="overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/50">
-            <div className="grid gap-8 p-6 sm:p-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
-              <div>
-                <h2 className="text-2xl font-bold tracking-tight text-white">Start plate spotting</h2>
-                <p className="mt-2 text-sm leading-relaxed text-zinc-400">
-                  Browsing is free for everyone. Create an account to upload your own spots, like and comment, and climb the leaderboard.
-                </p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <a href="/signup" className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500">Create account</a>
-                  <a href="/login" className="rounded-lg border border-zinc-700 px-4 py-2.5 text-sm font-semibold text-zinc-200 transition-colors hover:border-zinc-500 hover:text-white">Log in</a>
-                </div>
+          <section className="border-t border-zinc-800 pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <p className="max-w-xl text-sm leading-relaxed text-zinc-400">
+                Browsing is free. With an account you can upload your own spots, like and comment, keep a streak and show up on the leaderboard.
+              </p>
+              <div className="flex gap-2">
+                <a href="/signup" className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-500">Create account</a>
+                <a href="/login" className="rounded-md border border-zinc-700 px-4 py-2 text-sm font-semibold text-zinc-200 transition-colors hover:border-zinc-500">Log in</a>
               </div>
-              <ol className="grid gap-3 sm:grid-cols-3">
-                {[
-                  { n: "1", t: "Spot a plate", d: "See something interesting on the road? Take a photo." },
-                  { n: "2", t: "Upload it", d: "Add the plate, country and car details in under a minute." },
-                  { n: "3", t: "Build your collection", d: "Collect countries, keep streaks, earn your spot on the board." },
-                ].map((s) => (
-                  <li key={s.n} className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
-                    <div className="grid h-7 w-7 place-items-center rounded-full bg-indigo-600/15 text-xs font-bold text-indigo-300">{s.n}</div>
-                    <div className="mt-3 text-sm font-semibold text-zinc-100">{s.t}</div>
-                    <div className="mt-1 text-xs leading-relaxed text-zinc-500">{s.d}</div>
-                  </li>
-                ))}
-              </ol>
             </div>
           </section>
         )}
@@ -272,8 +265,8 @@ export default async function HomePage() {
 
       {/* ─── About (plain text for search engines and new visitors) ─── */}
       <section aria-labelledby="about-pv" className="mx-auto mt-12 max-w-6xl px-4 sm:px-6">
-        <div className="rounded-2xl border border-zinc-800/70 bg-zinc-900/30 p-6 sm:p-8">
-          <h2 id="about-pv" className="text-lg font-semibold tracking-tight text-zinc-100">PlateVault: license plate spotting</h2>
+        <div className="border-t border-zinc-800 pt-5">
+          <h2 id="about-pv" className="text-base font-semibold text-zinc-100">PlateVault: license plate spotting</h2>
           <div className="mt-3 grid gap-6 text-sm leading-relaxed text-zinc-400 md:grid-cols-2">
             <p>
               PlateVault is a free plate spotting community and number plate database. Plate spotters and car spotters upload photos of

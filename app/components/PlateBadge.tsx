@@ -1,5 +1,5 @@
 /**
- * PlateBadge — shows a spot's plate as one baked PNG (plate artwork + lettering),
+ * PlateBadge - shows a spot's plate as one baked PNG (plate artwork + lettering),
  * rendered by /api/plate. Because it is a real image, right-click → Copy image /
  * Save image gives the whole plate.
  *
@@ -23,7 +23,8 @@ export function plateImageUrl(country: string, text: string, height: number, pla
     h: String(Math.round(height * DENSITY)),
     v: String(PLATE_IMAGE_VERSION),
   });
-  // Only plate types with their own artwork change the image — keep other URLs (and caches) stable
+  if (!text.trim()) qs.set("blank", "1");
+  // Only plate types with their own artwork change the image - keep other URLs (and caches) stable
   // (a Czech sticker choice, "-st0".."-st3", also changes the image even when the artwork is the default one)
   if (plateType && (plateArtFor(country, plateType) !== plateArtFor(country) || /-(st[0-3]|hu(\d\d|0)|ns)$/.test(plateType))) qs.set("p", plateType);
   return `/api/plate?${qs}`;

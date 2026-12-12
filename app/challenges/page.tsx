@@ -86,7 +86,7 @@ export default function ChallengesPage() {
                       <div className={`mt-0.5 h-8 w-8 shrink-0 rounded-xl grid place-items-center text-lg ${
                         done ? "bg-indigo-500/20 text-indigo-300" : "bg-zinc-800 text-zinc-400"
                       }`}>
-                        {done ? "✅" : "🎯"}
+                        {done ? "✓" : "·"}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
@@ -133,7 +133,7 @@ export default function ChallengesPage() {
               <div className="text-sm text-zinc-400 mt-1">challenges completed this week</div>
               {data.completions.length === data.challenges.length && (
                 <div className="mt-3 text-sm text-amber-300 font-medium">
-                  🏆 Perfect week! All challenges done!
+                  Perfect week! All challenges done!
                 </div>
               )}
             </div>

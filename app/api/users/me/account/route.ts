@@ -23,7 +23,7 @@ async function getSession() {
 
 const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
-// GET — what the account tab shows
+// GET - what the account tab shows
 export async function GET() {
   const session = await getSession();
   if (!session) return fail("Unauthorized", 401);

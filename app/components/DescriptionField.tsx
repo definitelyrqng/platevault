@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { parseHashtags } from "@/app/components/DescriptionInput";
 
-/** First line of the description — kept as the spot's `location` for filters and search. */
+/** First line of the description - kept as the spot's `location` for filters and search. */
 export function locationOf(text: string) {
   return text.trim().split("\n")[0].slice(0, 120).trim();
 }
@@ -13,7 +13,7 @@ export function locationOf(text: string) {
  * Shown under the plate on the spot page. Required (the first line is the location).
  */
 export default function DescriptionField({
-  value, onChange, placeholder = "Where did you spot it? e.g. Vienna, Austria — then add anything you like", warning, maxLength = 1000,
+  value, onChange, placeholder = "Where did you spot it? e.g. Vienna, Austria - then add anything you like", warning, maxLength = 1000,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -32,7 +32,7 @@ export default function DescriptionField({
         className="w-full resize-y rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 outline-none transition-colors placeholder:text-zinc-600 focus:border-indigo-500" />
       {warning
         ? <p className="text-xs text-amber-400">{warning}</p>
-        : <p className="text-xs text-zinc-600">Start with the place — city or area, no street or house number. Add a note or #hashtags on the next lines if you like.</p>}
+        : <p className="text-xs text-zinc-600">Start with the place - city or area, no street or house number. Add a note or #hashtags on the next lines if you like.</p>}
       {tags.length > 0 && <p className="text-xs text-indigo-400">{tags.join(" ")}</p>}
     </div>
   );

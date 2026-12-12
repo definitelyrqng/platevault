@@ -24,13 +24,14 @@ function timeAgo(iso: string) {
 }
 
 const TYPE_ICON: Record<string, string> = {
-  LIKE: "♡",
-  COMMENT: "💬",
-  UPLOAD_DELETED: "🗑️",
+  LIKE: "♥",
+  COMMENT: "”",
+  UPLOAD_DELETED: "×",
   UPLOAD_FLAGGED: "⚑",
-  MULTISPOT: "📍",
-  SYSTEM: "📣",
-  POLL: "🗳️",
+  MULTISPOT: "◎",
+  SYSTEM: "!",
+  POLL: "▤",
+  DM: "@",
 };
 
 export default function NotificationsPage() {
@@ -72,7 +73,6 @@ export default function NotificationsPage() {
 
       {!loading && empty && (
         <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/20 px-6 py-12 text-center">
-          <div className="text-3xl mb-3">🔔</div>
           <p className="text-sm text-zinc-400">No notifications yet.</p>
         </div>
       )}

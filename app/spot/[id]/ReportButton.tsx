@@ -45,7 +45,7 @@ export default function ReportButton({ uploadNumericId }: { uploadNumericId: num
         setStatus("error");
       }
     } catch {
-      setErrMsg("Network error — please try again.");
+      setErrMsg("Network error - please try again.");
       setStatus("error");
     }
   }
@@ -70,9 +70,8 @@ export default function ReportButton({ uploadNumericId }: { uploadNumericId: num
 
             {status === "sent" ? (
               <div className="p-8 text-center">
-                <div className="text-3xl mb-3">✅</div>
                 <div className="text-base font-semibold text-zinc-100 mb-1">Report sent</div>
-                <p className="text-sm text-zinc-400">Thanks — the moderation team has been notified and will look at it.</p>
+                <p className="text-sm text-zinc-400">Thanks - the moderation team has been notified and will look at it.</p>
                 <button
                   onClick={reset}
                   className="mt-5 rounded-xl bg-zinc-800 px-5 py-2 text-sm text-zinc-200 hover:bg-zinc-700"

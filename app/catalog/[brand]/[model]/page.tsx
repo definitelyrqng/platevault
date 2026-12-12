@@ -66,7 +66,7 @@ export default async function ModelPage({ params, searchParams }: {
   };
 
   /* ───────────────────────────────────────────────────────────────────────────
-     Results view — "License plates found N / You have searched: …" (PlatesMania style)
+     Results view - "License plates found N / You have searched: …" (PlatesMania style)
      e.g. ?platform=c8 → every A7 Sportback C8, facelift included.
      ─────────────────────────────────────────────────────────────────────────── */
   if (platform || genOnly) {
@@ -123,7 +123,7 @@ export default async function ModelPage({ params, searchParams }: {
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-400">{fullName} · {activeCode}</p>
-              <h1 className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-2xl font-bold tracking-tight text-white sm:text-4xl">
+              <h1 className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-2 text-2xl font-bold tracking-tight text-zinc-50 sm:text-4xl">
                 License plates found
                 <span className="rounded-xl bg-indigo-500/15 px-3 py-0.5 tabular-nums text-indigo-200 ring-1 ring-indigo-500/30">{total.toLocaleString()}</span>
               </h1>
@@ -181,7 +181,7 @@ export default async function ModelPage({ params, searchParams }: {
   }
 
   /* ───────────────────────────────────────────────────────────────────────────
-     Gallery view — every generation of the model, newest spots first
+     Gallery view - every generation of the model, newest spots first
      ─────────────────────────────────────────────────────────────────────────── */
   const gens = orderGenerations(modelData.generations);                      // newest first
   const spots = await prisma.upload.findMany({
@@ -213,7 +213,7 @@ export default async function ModelPage({ params, searchParams }: {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-400">{brandData.name}</p>
-            <h1 className="mt-1 text-3xl font-bold tracking-tight text-white sm:text-4xl">{modelData.name}</h1>
+            <h1 className="mt-1 text-3xl font-bold tracking-tight text-zinc-50 sm:text-4xl">{modelData.name}</h1>
             <p className="mt-2 text-sm tabular-nums text-zinc-400">
               {spots.length === 0 ? "No spots yet" : `${spots.length} spot${spots.length === 1 ? "" : "s"}`}
               {gens.length > 0 && <>{" · "}{gens.length} generation{gens.length === 1 ? "" : "s"}</>}
@@ -229,7 +229,7 @@ export default async function ModelPage({ params, searchParams }: {
         </div>
       </header>
 
-      {/* Jump to a generation — full names, as PlatesMania lists them */}
+      {/* Jump to a generation - full names, as PlatesMania lists them */}
       {gens.length > 1 && (
         <nav className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Generations">
           {gens.map((g) => {

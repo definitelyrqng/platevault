@@ -124,7 +124,7 @@ export default function PlateEditor({ value, onChange, canMove }: {
       {value.country === "germany" && (
         <label className="flex items-center gap-2 text-xs text-zinc-400">
           <input type="checkbox" checked={isNs} onChange={(e) => onChange({ ...value, plateType: e.target.checked ? `${pt}-ns` : pt })} className="accent-indigo-500" />
-          No seals — remove the state seal and the stickers
+          No seals - remove the state seal and the stickers
         </label>
       )}
       {isDeHu && (
@@ -132,14 +132,14 @@ export default function PlateEditor({ value, onChange, canMove }: {
           {SHORTABLE.test(base) && (
             <label className="mb-3 flex items-center gap-2 text-xs text-zinc-400">
               <input type="checkbox" checked={isShort} onChange={(e) => onChange({ ...value, plateType: deType(e.target.checked, huVal) })} className="accent-indigo-500" />
-              Shortened plate — cut to the length of the registration
+              Shortened plate - cut to the length of the registration
             </label>
           )}
-          <span className={LABEL}>Inspection sticker (TÜV / HU) — optional</span>
+          <span className={LABEL}>Inspection sticker (TÜV / HU) - optional</span>
           <p className="mb-2 text-xs text-zinc-500">Choosing the right colour and year is optional and not required.</p>
           <label className="mb-2 flex items-center gap-2 text-xs text-zinc-400">
             <input type="checkbox" checked={huVal === "0"} onChange={(e) => onChange({ ...value, plateType: deType(isShort, e.target.checked ? "0" : "25") })} className="accent-indigo-500" />
-            Front plate — no inspection sticker, only the state seal
+            Front plate - no inspection sticker, only the state seal
           </label>
           {huVal !== "0" && (
             <div className="flex flex-wrap gap-1.5 text-xs">

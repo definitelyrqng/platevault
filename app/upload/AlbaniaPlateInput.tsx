@@ -132,7 +132,7 @@ export default function AlbaniaPlateInput({
                 aria-label="Region code"
                 className="h-12 w-36 shrink-0 rounded-xl border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none focus:border-indigo-500">
                 <option value="">Region…</option>
-                {ALBANIA_REGIONS.map((r) => <option key={r.code} value={r.code}>{r.code} — {r.city}</option>)}
+                {ALBANIA_REGIONS.map((r) => <option key={r.code} value={r.code}>{r.code} - {r.city}</option>)}
               </select>
             );
           }

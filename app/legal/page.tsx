@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Terms of Service & Privacy Policy — PlateVault",
+  title: "Terms of Service & Privacy Policy - PlateVault",
   description: "PlateVault's Terms of Service and Privacy Policy.",
 };
 
@@ -181,7 +181,7 @@ export default function LegalPage() {
           <Section id="tos-termination" title="§5 Termination">
             <p>
               You may close your account at any time by contacting the administration. Account closure does not automatically
-              result in deletion of your uploaded content — see §3.3 and §11 of the Privacy Policy.
+              result in deletion of your uploaded content - see §3.3 and §11 of the Privacy Policy.
             </p>
             <p>
               We may suspend or permanently terminate your access at our discretion for any violation of these Terms or the Community Rules.
@@ -237,19 +237,19 @@ export default function LegalPage() {
 
           <Section id="privacy-data" title="§9 Data We Collect">
             <Sub title="9.1 Data you provide directly">
-              <p><strong className="text-zinc-200">Email address</strong> — collected at registration and stored in our database. Used for account authentication and, where applicable, notifications.</p>
-              <p><strong className="text-zinc-200">Username</strong> — publicly visible display name chosen by you at registration.</p>
-              <p><strong className="text-zinc-200">Password</strong> — stored as a secure hash. We cannot read your password.</p>
-              <p><strong className="text-zinc-200">Uploaded images</strong> — photos you upload as spots, stored on our file hosting infrastructure.</p>
-              <p><strong className="text-zinc-200">Upload metadata</strong> — plate text, vehicle make/model, the description (which starts with where it was spotted — city + country — and may contain any extra notes or #hashtags you add), and any other fields you fill in when submitting a spot.</p>
-              <p><strong className="text-zinc-200">Comments and likes</strong> — text you write in comments and interactions you make on the platform.</p>
+              <p><strong className="text-zinc-200">Email address</strong> - collected at registration and stored in our database. Used for account authentication and, where applicable, notifications.</p>
+              <p><strong className="text-zinc-200">Username</strong> - publicly visible display name chosen by you at registration.</p>
+              <p><strong className="text-zinc-200">Password</strong> - stored as a secure hash. We cannot read your password.</p>
+              <p><strong className="text-zinc-200">Uploaded images</strong> - photos you upload as spots, stored on our file hosting infrastructure.</p>
+              <p><strong className="text-zinc-200">Upload metadata</strong> - plate text, vehicle make/model, the description (which starts with where it was spotted - city + country - and may contain any extra notes or #hashtags you add), and any other fields you fill in when submitting a spot.</p>
+              <p><strong className="text-zinc-200">Comments and likes</strong> - text you write in comments and interactions you make on the platform.</p>
             </Sub>
             <Sub title="9.2 Data collected automatically">
-              <p><strong className="text-zinc-200">Session token</strong> — a secure, random token stored in an httpOnly cookie on your device, used to keep you logged in. It is associated with your account in our database.</p>
-              <p><strong className="text-zinc-200">Server logs</strong> — our server and the network in front of it (Cloudflare) process IP addresses, request timestamps and user-agent strings to deliver the site and keep it secure. We do not store IP addresses in our database.</p>
-              <p><strong className="text-zinc-200">Visit alerts</strong> — when you visit, your IP address, approximate country and region, the page, the referring site and signs of automated browsing (and your username if you are logged in) are sent to a private Discord channel used by the site operator for security monitoring.</p>
-              <p><strong className="text-zinc-200">Activity notices</strong> — the operator is also notified in private Discord channels about events on the site: new accounts (username and email), sign-ins and failed sign-ins (username or identifier and IP address), password reset requests (username and email), uploads, edits, comments, reports and moderation actions.</p>
-              <p><strong className="text-zinc-200">Contact messages</strong> — the email address and message you send through the contact form are delivered to a private Discord channel; email sent to our addresses is forwarded to the operator&apos;s mailbox.</p>
+              <p><strong className="text-zinc-200">Session token</strong> - a secure, random token stored in an httpOnly cookie on your device, used to keep you logged in. It is associated with your account in our database.</p>
+              <p><strong className="text-zinc-200">Server logs</strong> - our server and the network in front of it (Cloudflare) process IP addresses, request timestamps and user-agent strings to deliver the site and keep it secure. We do not store IP addresses in our database.</p>
+              <p><strong className="text-zinc-200">Visit alerts</strong> - when you visit, your IP address, approximate country and region, the page, the referring site and signs of automated browsing (and your username if you are logged in) are sent to a private Discord channel used by the site operator for security monitoring.</p>
+              <p><strong className="text-zinc-200">Activity notices</strong> - the operator is also notified in private Discord channels about events on the site: new accounts (username and email), sign-ins and failed sign-ins (username or identifier and IP address), password reset requests (username and email), uploads, edits, comments, reports and moderation actions.</p>
+              <p><strong className="text-zinc-200">Contact messages</strong> - the email address and message you send through the contact form are delivered to a private Discord channel; email sent to our addresses is forwarded to the operator&apos;s mailbox.</p>
             </Sub>
           </Section>
 
@@ -268,32 +268,32 @@ export default function LegalPage() {
                   <tr>
                     <td className="py-2 pr-4 text-zinc-300">Account creation and authentication</td>
                     <td className="py-2 pr-4 text-zinc-400">Email, password hash, session token</td>
-                    <td className="py-2 text-zinc-400">Art. 6(1)(b) — performance of contract</td>
+                    <td className="py-2 text-zinc-400">Art. 6(1)(b) - performance of contract</td>
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 text-zinc-300">Displaying your spots and profile</td>
                     <td className="py-2 pr-4 text-zinc-400">Username, uploads, metadata, comments</td>
-                    <td className="py-2 text-zinc-400">Art. 6(1)(b) — performance of contract</td>
+                    <td className="py-2 text-zinc-400">Art. 6(1)(b) - performance of contract</td>
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 text-zinc-300">Platform notifications</td>
                     <td className="py-2 pr-4 text-zinc-400">Email (if email notifications enabled)</td>
-                    <td className="py-2 text-zinc-400">Art. 6(1)(f) — legitimate interest</td>
+                    <td className="py-2 text-zinc-400">Art. 6(1)(f) - legitimate interest</td>
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 text-zinc-300">Moderation and safety</td>
                     <td className="py-2 pr-4 text-zinc-400">All account and content data</td>
-                    <td className="py-2 text-zinc-400">Art. 6(1)(f) — legitimate interest</td>
+                    <td className="py-2 text-zinc-400">Art. 6(1)(f) - legitimate interest</td>
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 text-zinc-300">Security monitoring (visit alerts)</td>
                     <td className="py-2 pr-4 text-zinc-400">IP address, country and region derived from the connection, the page visited, the referring site, signs of automated browsing and, if logged in, the username</td>
-                    <td className="py-2 text-zinc-400">Art. 6(1)(f) — legitimate interest</td>
+                    <td className="py-2 text-zinc-400">Art. 6(1)(f) - legitimate interest</td>
                   </tr>
                   <tr>
                     <td className="py-2 pr-4 text-zinc-300">Legal compliance</td>
                     <td className="py-2 pr-4 text-zinc-400">Any data required by law</td>
-                    <td className="py-2 text-zinc-400">Art. 6(1)(c) — legal obligation</td>
+                    <td className="py-2 text-zinc-400">Art. 6(1)(c) - legal obligation</td>
                   </tr>
                 </tbody>
               </table>
@@ -340,7 +340,7 @@ export default function LegalPage() {
               <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 space-y-1">
                 <div className="text-sm font-semibold text-zinc-200">Cloudflare (Cloudflare, Inc.)</div>
                 <div className="text-xs text-zinc-400">DNS, content delivery and protection in front of the website, and forwarding of email sent to our addresses. All visits pass through Cloudflare, which processes IP addresses and request data.</div>
-                <div className="text-xs text-zinc-500">Global network, including locations outside the EU — see §14. <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300">Privacy Policy</a></div>
+                <div className="text-xs text-zinc-500">Global network, including locations outside the EU - see §14. <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300">Privacy Policy</a></div>
               </div>
               <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 space-y-1">
                 <div className="text-sm font-semibold text-zinc-200">Neon (Neon Inc.)</div>
@@ -350,12 +350,12 @@ export default function LegalPage() {
               <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 space-y-1">
                 <div className="text-sm font-semibold text-zinc-200">UploadThing (Ping Labs Inc.)</div>
                 <div className="text-xs text-zinc-400">File storage and delivery for uploaded spot images. Images are stored on UploadThing's infrastructure and served via their CDN.</div>
-                <div className="text-xs text-zinc-500">Servers located outside the EU, including in the United States — see §14. <a href="https://uploadthing.com/privacy" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300">Privacy Policy</a></div>
+                <div className="text-xs text-zinc-500">Servers located outside the EU, including in the United States - see §14. <a href="https://uploadthing.com/privacy" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300">Privacy Policy</a></div>
               </div>
               <div className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-4 space-y-1">
                 <div className="text-sm font-semibold text-zinc-200">Resend (Plus Five Five, Inc.)</div>
                 <div className="text-xs text-zinc-400">Delivery of the emails we send you, such as password resets. Receives your email address and the content of the message.</div>
-                <div className="text-xs text-zinc-500">Servers located outside the EU — see §14. <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300">Privacy Policy</a></div>
+                <div className="text-xs text-zinc-500">Servers located outside the EU - see §14. <a href="https://resend.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-indigo-400 hover:text-indigo-300">Privacy Policy</a></div>
               </div>
             </div>
             <p>Visit alerts, activity notices and contact messages (§9.2) are delivered through Discord (Discord Inc.), whose servers may be located outside the EU. Messages remain in those channels until the operator deletes them; you may ask for yours to be deleted.</p>
@@ -397,7 +397,7 @@ export default function LegalPage() {
               required by GDPR Chapter V, including Standard Contractual Clauses (SCCs) where applicable.
             </p>
             <p>
-              By using PlateVault, you acknowledge that your data — particularly uploaded images — may be stored on servers outside the EEA.
+              By using PlateVault, you acknowledge that your data - particularly uploaded images - may be stored on servers outside the EEA.
             </p>
           </Section>
 
@@ -407,9 +407,9 @@ export default function LegalPage() {
               session token to keep you logged in. This cookie is:
             </p>
             <ul className="list-disc list-inside space-y-1 text-zinc-400 text-sm ml-2">
-              <li><strong className="text-zinc-300">HttpOnly</strong> — not accessible by JavaScript</li>
-              <li><strong className="text-zinc-300">Secure</strong> — only transmitted over HTTPS</li>
-              <li><strong className="text-zinc-300">SameSite: Lax</strong> — not sent on cross-site requests</li>
+              <li><strong className="text-zinc-300">HttpOnly</strong> - not accessible by JavaScript</li>
+              <li><strong className="text-zinc-300">Secure</strong> - only transmitted over HTTPS</li>
+              <li><strong className="text-zinc-300">SameSite: Lax</strong> - not sent on cross-site requests</li>
               <li>Expires after 30 days of inactivity</li>
             </ul>
             <p>

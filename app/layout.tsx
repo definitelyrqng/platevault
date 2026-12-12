@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Instrument_Sans, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import SidebarGate from "./components/SidebarGate";
 import ThemeProvider from "./components/ThemeProvider";
@@ -8,6 +8,7 @@ import MaintenanceBanner from "./components/MaintenanceBanner";
 import BirthdayCountdown from "./components/BirthdayCountdown";
 import NavProgress from "./components/NavProgress";
 import ChunkReload from "./components/ChunkReload";
+import SurveyBar from "./components/SurveyBar";
 import { statusInfo } from "./status-config";
 import { getMaintenanceSettings } from "@/app/lib/maintenance";
 import { getAnnouncement } from "@/app/lib/announcement";
@@ -17,9 +18,16 @@ import GeoAlertBeacon from "./components/GeoAlertBeacon";
 import { getSessionUser, getUnreadCount } from "@/app/lib/session";
 import { AuthProvider } from "./components/AuthProvider";
 
-const inter = Inter({
+const sans = Instrument_Sans({
   subsets: ["latin", "latin-ext"],
-  variable: "--font-inter",
+  variable: "--font-sans-pv",
+  display: "swap",
+});
+
+const mono = IBM_Plex_Mono({
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600"],
+  variable: "--font-mono-pv",
   display: "swap",
 });
 
@@ -33,13 +41,13 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://www.platevault.app",
     siteName: "PlateVault",
-    title: "PlateVault — License Plate Spotting",
+    title: "PlateVault - License Plate Spotting",
     description: "License plate spotting for everyone. Spot plates from across Europe, tag them, and build your collection.",
   },
   twitter: {
     card: "summary_large_image",
     site: "@platevault",
-    title: "PlateVault — License Plate Spotting",
+    title: "PlateVault - License Plate Spotting",
     description: "License plate spotting for everyone. Spot plates from across Europe, tag them, and build your collection.",
   },
 };
@@ -60,11 +68,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   const unread = me ? await getUnreadCount(me.id) : 0;
   const info = statusInfo[maintenanceMode ? "maintenance" : "online"];
   return (
-    <html lang="en" suppressHydrationWarning data-theme="dark" className={inter.variable}>
+    <html lang="en" suppressHydrationWarning data-theme="dark" className={`${sans.variable} ${mono.variable}`}>
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('pv-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem('pv-theme')||'dark';document.documentElement.setAttribute('data-theme',t);var a=localStorage.getItem('pv-accent');if(a)document.documentElement.setAttribute('data-accent',a);}catch(e){}})();`,
           }}
         />
       </head>
@@ -73,8 +81,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <AuthProvider user={me} unread={unread}>
           <MaintenanceBanner />
           <AnnouncementBanner {...announcement} />
+          <SurveyBar />
           <NavProgress />
-          <ChunkReload />
+        <ChunkReload />
           <DirectVisitNotice {...directNotice} />
           <GeoAlertBeacon />
           <BirthdayCountdown />

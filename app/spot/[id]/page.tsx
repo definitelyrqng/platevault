@@ -36,7 +36,7 @@ function getGermanyFederalInfo(plateText: string, plateType: string | null): str
   if (/^de-federal-bd(-|$)/.test(plateType)) {
     if (num === null) return "Federal Ministry Vehicles (BD)";
     const agency = GERMANY_FEDERAL_BD.find((a) => a.num === num);
-    return agency ? `${agency.short} — ${agency.name}` : `BD ${num}`;
+    return agency ? `${agency.short} - ${agency.name}` : `BD ${num}`;
   }
   if (/^de-federal-bp(-|$)/.test(plateType)) {
     if (num === null) return "Federal Police (BP)";
@@ -124,7 +124,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const label = [spot.plateText, spot.brand, spot.model].filter(Boolean).join(" · ");
   const countryUpper = spot.country.toUpperCase();
   const title = `${spot.plateText} (${countryUpper}) license plate`;
-  const desc = `${label} — spotted by @${spot.user.username} on PlateVault.`;
+  const desc = `${label} - spotted by @${spot.user.username} on PlateVault.`;
   return {
     title,
     description: desc,
@@ -184,13 +184,12 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
 
   if (!upload) return notFound();
 
-  // Hidden spot — non-mods see a placeholder instead of a 404
+  // Hidden spot - non-mods see a placeholder instead of a 404
   const isMod_ = currentUser?.role === "SUPERADMIN" || currentUser?.role === "ADMIN" || currentUser?.role === "MOD";
   if (upload.hidden && !isMod_) {
     return (
       <main className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center px-6">
         <div className="max-w-md text-center">
-          <div className="text-4xl mb-4">🚫</div>
           <h1 className="text-xl font-semibold">This spot has been hidden</h1>
           <p className="mt-3 text-zinc-400 text-sm">This content has been temporarily hidden by a moderator pending review.</p>
           <a href="/home" className="mt-6 inline-flex rounded-xl border border-indigo-900/40 bg-indigo-950/20 px-5 py-2.5 text-sm text-indigo-300 hover:bg-indigo-950/40 transition-colors">
@@ -201,7 +200,7 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
     );
   }
 
-  // Everything below is independent — fetch it all at once instead of one query after another
+  // Everything below is independent - fetch it all at once instead of one query after another
   const isOwnerEarly = currentUser?.id === upload.userId;
   const [otherSightings, moreFromCountry, moreFromModel, ownerPinned] = await Promise.all([
   // Other sightings of the same plate
@@ -272,7 +271,7 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
     ? getGermanyDistrict(upload.plateRegion)
     : null;
 
-  // Germany federal info (BD/BP/BW/THW — number in plate text)
+  // Germany federal info (BD/BP/BW/THW - number in plate text)
   const germanyFederal = upload.country === "germany" && upload.plateType?.startsWith("de-federal-")
     ? getGermanyFederalInfo(upload.plateText, upload.plateType)
     : null;
@@ -304,7 +303,7 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
 
         {/* ─── Title bar: plate number + quick links (PlatesMania style) ─── */}
         <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-zinc-800/60 pb-4">
-          <h1 className="font-plate text-3xl tracking-wide text-white sm:text-4xl">
+          <h1 className="font-plate text-3xl tracking-wide text-zinc-50 sm:text-4xl">
             {formatPlateText(upload.country, upload.plateText)}
           </h1>
           <nav className="flex items-center gap-2 text-sm text-zinc-500">
@@ -352,12 +351,12 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
                 <div className="overflow-hidden rounded-xl bg-black">
                   <img
                     src={upload.imageUrl}
-                    alt={`${upload.plateText} — ${meta.name}`}
+                    alt={`${upload.plateText} - ${meta.name}`}
                     className="mx-auto max-h-[70vh] w-full object-contain"
                   />
                 </div>
 
-                {/* Vehicle, plate, place & date — centred */}
+                {/* Vehicle, plate, place & date - centred */}
                 <div className="mt-6 flex flex-col items-center text-center">
                   <h2 className="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1 text-2xl font-semibold tracking-tight text-zinc-100">
                     {fullCarLabel ? (
@@ -385,7 +384,7 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
                   {(upload.generation || upload.trim) && (
                     <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-zinc-400">
                       {upload.generation && upload.brand && upload.model ? (
-                        /* one link, shown exactly as named — opens every {model} on that platform */
+                        /* one link, shown exactly as named - opens every {model} on that platform */
                         <GenerationLink name={upload.generation} brandSlug={toSlug(upload.brand)} modelSlug={toSlug(upload.model)} />
                       ) : upload.generation}
                       {upload.generation && upload.trim && <span className="text-zinc-600">·</span>}
@@ -393,7 +392,7 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
                     </div>
                   )}
 
-                  {/* The plate — big and centred */}
+                  {/* The plate - big and centred */}
                   <div className="mt-6 max-w-full">
                     <div className="hidden sm:block">
                       <PlateBadge country={upload.country} text={upload.plateText} plateType={upload.plateType} size="xl" />
@@ -517,7 +516,7 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
                 </div>
               </div>
 
-              {/* Report — visible to everyone; guests are sent to log in first */}
+              {/* Report - visible to everyone; guests are sent to log in first */}
               {(
                 <div className="mt-4">
                   {currentUser ? (
@@ -556,7 +555,7 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
                   <li>
                     <a href={"/catalog/" + toSlug(upload.brand) + "/" + toSlug(upload.model) + "?platform=" + codeSlug(platformOf(upload.generation)!)}
                       className="flex items-center gap-2 text-zinc-300 transition-colors hover:text-white">
-                      <span className="w-4 text-center text-zinc-500">⚙</span> All {upload.model} {platformOf(upload.generation)}
+All {upload.model} {platformOf(upload.generation)}
                     </a>
                   </li>
                 )}
@@ -666,7 +665,7 @@ export default async function SpotPage({ params }: { params: Promise<{ id: strin
             <div className="flex items-center gap-3 mb-4">
               <h2 className="text-lg font-semibold text-zinc-100">Multi Spots</h2>
               <span className="rounded-full bg-indigo-500/20 border border-indigo-500/30 px-2.5 py-0.5 text-xs text-indigo-400 font-medium">
-                📍 {otherSightings.length} other sighting{otherSightings.length !== 1 ? "s" : ""}
+                {otherSightings.length} other sighting{otherSightings.length !== 1 ? "s" : ""}
               </span>
             </div>
             <p className="text-sm text-zinc-400 mb-5">

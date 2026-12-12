@@ -20,7 +20,7 @@ export default function DirectNoticeSettings({ initial }: { initial: DirectNotic
       if (!res.ok) { setMsg({ ok: false, text: data.error ?? "Could not save." }); return; }
       setN(data); setMsg({ ok: true, text: "Saved." });
     } catch {
-      setMsg({ ok: false, text: "Network error — try again." });
+      setMsg({ ok: false, text: "Network error - try again." });
     } finally { setBusy(false); }
   }
 
@@ -53,8 +53,8 @@ export default function DirectNoticeSettings({ initial }: { initial: DirectNotic
           </label>
         </div>
         <div className="rounded-xl border border-amber-500/40 bg-zinc-900 p-3 text-[13px]">
-          <p className="font-semibold text-zinc-100">⚠ {n.title || <span className="text-zinc-600">(no title)</span>}</p>
-          <p className="mt-0.5 text-zinc-400">{n.text || <span className="text-zinc-600">(empty — the warning will not show)</span>}</p>
+          <p className="font-semibold text-zinc-100">{n.title || <span className="text-zinc-600">(no title)</span>}</p>
+          <p className="mt-0.5 text-zinc-400">{n.text || <span className="text-zinc-600">(empty - the warning will not show)</span>}</p>
           {n.link.trim() && n.linkText.trim() && <p className="mt-1 text-amber-300 underline">{n.linkText}</p>}
         </div>
         <div className="flex items-center gap-3">

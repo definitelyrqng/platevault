@@ -17,7 +17,7 @@ import czechFont from "@/app/lib/czechFont.json";
  *
  * Bakes a plate into a PNG (artwork + lettering) so it can be right-click
  * copied / saved as one image. Output is deterministic for its query, so it
- * is cached forever at the CDN — bump PLATE_IMAGE_VERSION in PlateBadge when
+ * is cached forever at the CDN - bump PLATE_IMAGE_VERSION in PlateBadge when
  * the rendering changes.
  */
 
@@ -32,7 +32,7 @@ function getFont() {
 }
 
 let ddPromise: Promise<opentype.Font> | null = null;
-/** D-DIN (SIL OFL, Datto Inc.) — the Croatian plate lettering. */
+/** D-DIN (SIL OFL, Datto Inc.) - the Croatian plate lettering. */
 function getDD() {
   ddPromise ??= readFile(path.join(process.cwd(), "assets/fonts/D-DIN.ttf")).then((buf) =>
     opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)),
@@ -157,7 +157,8 @@ export async function GET(req: Request) {
   const text = (searchParams.get("t") ?? "").slice(0, 24);
   const height = Math.round(Math.min(400, Math.max(16, Number(searchParams.get("h")) || 172)));
 
-  if (!/^[a-z-]{2,30}$/.test(country) || !text.trim()) {
+  const blank = searchParams.get("blank") === "1";                 // an empty plate (the home search starts blank)
+  if (!/^[a-z-]{2,30}$/.test(country) || (!text.trim() && !blank)) {
     return new Response("Bad plate request", { status: 400 });
   }
 

@@ -14,10 +14,10 @@ export default function HiddenSpotActions({ uploadId, canDelete }: { uploadId: s
     setBusy(true); setErr("");
     try {
       const res = await fetch(url, { ...init, headers: { "Content-Type": "application/json" } });
-      if (!res.ok) { setErr("Failed — try again."); return; }
+      if (!res.ok) { setErr("Failed - try again."); return; }
       router.refresh();
     } catch {
-      setErr("Failed — try again.");
+      setErr("Failed - try again.");
     } finally {
       setBusy(false);
     }

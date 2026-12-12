@@ -22,7 +22,7 @@ interface Props {
 const IN = "w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono tracking-widest text-zinc-100 text-center uppercase outline-none focus:border-zinc-600 placeholder:text-zinc-700 placeholder:tracking-normal placeholder:font-sans placeholder:normal-case placeholder:text-center";
 const SEL = "w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-zinc-600";
 
-/** Plate number input: pick the layout, then type — dashes and fixed letters fill in for you. */
+/** Plate number input: pick the layout, then type - dashes and fixed letters fill in for you. */
 export default function CroatiaPlateInput({ category, format, onFormatChange, onChange, variant, onVariantChange, onComplete }: Props) {
   const [text, setText] = useState("");
   // like PlatesMania: region and letters are picked from lists, the digits typed
@@ -95,7 +95,7 @@ export default function CroatiaPlateInput({ category, format, onFormatChange, on
         {structured ? (
           <div className="flex flex-wrap items-center gap-2">
             <select value={region} onChange={(e) => setRegion(e.target.value)} className={SEL + " !w-auto"} aria-label="Region">
-              {CROATIA_REGIONS.map((r) => <option key={r.code} value={r.code}>{r.code} — {r.city}</option>)}
+              {CROATIA_REGIONS.map((r) => <option key={r.code} value={r.code}>{r.code} - {r.city}</option>)}
             </select>
             <input value={digits} onChange={(e) => setDigits(e.target.value.replace(/\D/g, "").slice(0, 4))} inputMode="numeric" placeholder="1234" maxLength={4}
               className={IN + " !w-24"} aria-label="Digits" autoComplete="off" />
@@ -115,7 +115,7 @@ export default function CroatiaPlateInput({ category, format, onFormatChange, on
           const owner = croatiaDiplomaticOwner(text);
           return owner
             ? <p className="mt-1.5 text-xs text-emerald-300">Detected: {owner}</p>
-            : <p className="mt-1.5 text-xs text-zinc-600">Type the code — the country or organisation is detected for you.</p>;
+            : <p className="mt-1.5 text-xs text-zinc-600">Type the code - the country or organisation is detected for you.</p>;
         })()}
         {catMeta?.hint && <p className="mt-1.5 text-xs text-zinc-600">{catMeta.hint}</p>}
       </div>

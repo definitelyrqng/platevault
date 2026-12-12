@@ -222,7 +222,7 @@ export default async function SearchPage({
             <div className="mt-16 text-center">
               <div className="text-4xl mb-3">#</div>
               <p className="text-sm text-zinc-400">No spots tagged <span className="font-mono text-zinc-200">{query}</span> yet.</p>
-              <p className="mt-1 text-xs text-zinc-600">Be the first — upload a spot and use this hashtag in the description!</p>
+              <p className="mt-1 text-xs text-zinc-600">Be the first - upload a spot and use this hashtag in the description!</p>
             </div>
           ) : (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -256,13 +256,11 @@ export default async function SearchPage({
 
       {!isHashtagQuery && !hasQuery ? (
         <div className="mt-20 text-center">
-          <div className="text-5xl mb-4">🔍</div>
           <p className="text-base font-semibold text-zinc-300">Search the vault</p>
-          <p className="mt-2 text-sm text-zinc-500 max-w-sm mx-auto">Type a plate number above — works with dashes, spaces, or none. AB-123-CD, AB123CD, same thing.</p>
+          <p className="mt-2 text-sm text-zinc-500 max-w-sm mx-auto">Type a plate number above - works with dashes, spaces, or none. AB-123-CD, AB123CD, same thing.</p>
         </div>
       ) : !isHashtagQuery && results.length === 0 ? (
         <div className="mt-20 text-center">
-          <div className="text-5xl mb-4">🪪</div>
           <p className="text-base font-semibold text-zinc-300">Nothing in the vault</p>
           <p className="mt-2 text-sm text-zinc-500">No plates found for <span className="font-mono text-zinc-300">"{query}"</span>. Try a shorter format.</p>
         </div>

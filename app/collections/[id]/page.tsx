@@ -72,7 +72,6 @@ export default async function CollectionPage({
 
         {collection.items.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 px-6 py-12 text-center">
-            <div className="text-4xl">🗂️</div>
             <p className="mt-4 text-sm text-zinc-400">This collection is empty.</p>
           </div>
         ) : (

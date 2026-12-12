@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 /**
  * Makes navigation feel instant, site-wide:
  *  - turns clicks on ordinary internal <a href="/…"> links into client-side
- *    navigation (no full page reload — header, fonts and scripts stay put);
+ *    navigation (no full page reload - header, fonts and scripts stay put);
  *  - prefetches a page when its link is hovered / touched, so the click lands
  *    on an already-loaded (or at least skeleton-ready) page;
  *  - shows a thin progress bar while the next page is loading.
@@ -85,7 +85,7 @@ export default function NavProgress() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-x-0 top-0 z-[200] h-0.5">
       <div
-        className={`h-full bg-indigo-500 shadow-[0_0_8px_rgba(99,102,241,0.7)] ${bar === "run" ? "nav-progress-run" : "nav-progress-done"}`}
+        className={`h-full bg-indigo-500 ${bar === "run" ? "nav-progress-run" : "nav-progress-done"}`}
       />
     </div>
   );

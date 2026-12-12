@@ -31,7 +31,7 @@ function locationTooExact(loc: string) {
 }
 function validateFile(f: File): string | null {
   if (!ALLOWED_TYPES.includes(f.type)) return "Only JPG and PNG files are allowed.";
-  if (f.size > MAX_SIZE_MB * 1024 * 1024) return `File too large — max ${MAX_SIZE_MB} MB.`;
+  if (f.size > MAX_SIZE_MB * 1024 * 1024) return `File too large - max ${MAX_SIZE_MB} MB.`;
   return null;
 }
 
@@ -112,7 +112,7 @@ export default function BelgiumUploadPage() {
 
   const locationWarning = useMemo(() => {
     if (!location.trim()) return "";
-    return locationTooExact(locationOf(location)) ? "Keep it broad — city or area only, no street + number." : "";
+    return locationTooExact(locationOf(location)) ? "Keep it broad - city or area only, no street + number." : "";
   }, [location]);
 
   const catMeta = BELGIUM_CATEGORIES.find((c) => c.id === category);
@@ -149,7 +149,7 @@ export default function BelgiumUploadPage() {
     setMultiSpotWarning(null); setStatus("uploading"); setErrorMsg("");
     try {
       const uploaded = await startUpload([file]);
-      if (!uploaded || !uploaded[0]?.ufsUrl) throw new Error("Image upload failed — please try again.");
+      if (!uploaded || !uploaded[0]?.ufsUrl) throw new Error("Image upload failed - please try again.");
       const imageUrl = uploaded[0].ufsUrl;
       setStatus("saving");
       const composedType = category === "year-1951" ? `${format}__${era}` : `${category}__${format}`;
@@ -265,7 +265,6 @@ export default function BelgiumUploadPage() {
         {multiSpotWarning && (
           <div ref={warningRef} className="mt-6 space-y-3 rounded-xl border border-amber-800 bg-amber-950/30 px-5 py-4">
             <div className="flex items-start gap-3">
-              <span className="shrink-0 text-xl">📍</span>
               <div>
                 <p className="text-sm font-semibold text-amber-300">This plate has already been spotted!</p>
                 <p className="mt-1 text-sm text-amber-200/70">
@@ -284,7 +283,7 @@ export default function BelgiumUploadPage() {
         <form onSubmit={handleSubmit} className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
           <div className="min-w-0 space-y-6">
 
-            {/* ── 1. Plate type — visual picker, common types first ── */}
+            {/* ── 1. Plate type - visual picker, common types first ── */}
             <section className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 sm:p-6">
               <StepTitle n={1} title="Which plate is it?" done />
               <div className="space-y-4">
@@ -386,7 +385,6 @@ export default function BelgiumUploadPage() {
                   </div>
                 ) : (
                   <div className="px-4 py-8 text-center">
-                    <div className="mb-2 text-3xl">📷</div>
                     <div className="text-sm text-zinc-300">Drop your photo here, or <span className="text-indigo-300 underline">browse</span></div>
                     <div className="mt-1 text-xs text-zinc-500">Make sure the plate is readable</div>
                   </div>

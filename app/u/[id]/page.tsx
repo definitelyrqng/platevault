@@ -165,15 +165,15 @@ export default async function UserProfilePage({
   const likes = likesAgg._count._all;
   type Achievement = { icon: string; label: string; desc: string; have: number; goal: number };
   const ACHIEVEMENTS: Achievement[] = [
-    { icon: "📷", label: "First Spot",     desc: "Upload your first plate",       have: totalSpots,       goal: 1 },
-    { icon: "🔟", label: "Ten Spots",      desc: "Upload 10 plates",              have: totalSpots,       goal: 10 },
-    { icon: "💯", label: "Century",        desc: "Upload 100 plates",             have: totalSpots,       goal: 100 },
-    { icon: "🚀", label: "Half Thousand",  desc: "Upload 500 plates",             have: totalSpots,       goal: 500 },
-    { icon: "🌍", label: "Globe Trotter",  desc: "Spot plates from 3 countries",  have: countriesSpotted, goal: 3 },
-    { icon: "🗺️", label: "World Explorer", desc: "Spot plates from 10 countries", have: countriesSpotted, goal: 10 },
-    { icon: "🗳️", label: "Voter",          desc: "Cast your first poll vote",     have: pollVoteCount,    goal: 1 },
-    { icon: "❤️", label: "Crowd Pleaser",  desc: "Receive 50 likes",              have: likes,            goal: 50 },
-    { icon: "🏆", label: "Fan Favourite",  desc: "Receive 500 likes",             have: likes,            goal: 500 },
+    { icon: "", label: "First Spot",     desc: "Upload your first plate",       have: totalSpots,       goal: 1 },
+    { icon: "", label: "Ten Spots",      desc: "Upload 10 plates",              have: totalSpots,       goal: 10 },
+    { icon: "", label: "Century",        desc: "Upload 100 plates",             have: totalSpots,       goal: 100 },
+    { icon: "", label: "Half Thousand",  desc: "Upload 500 plates",             have: totalSpots,       goal: 500 },
+    { icon: "", label: "Globe Trotter",  desc: "Spot plates from 3 countries",  have: countriesSpotted, goal: 3 },
+    { icon: "10", label: "World Explorer", desc: "Spot plates from 10 countries", have: countriesSpotted, goal: 10 },
+    { icon: "", label: "Voter",          desc: "Cast your first poll vote",     have: pollVoteCount,    goal: 1 },
+    { icon: "", label: "Crowd Pleaser",  desc: "Receive 50 likes",              have: likes,            goal: 50 },
+    { icon: "", label: "Fan Favourite",  desc: "Receive 500 likes",             have: likes,            goal: 500 },
   ];
   const earnedCount = ACHIEVEMENTS.filter((x) => x.have >= x.goal).length;
 
@@ -231,7 +231,7 @@ export default async function UserProfilePage({
               ))}
             </div>
           ) : (
-            <div className="h-full w-full bg-[radial-gradient(ellipse_80%_100%_at_20%_40%,rgba(99,102,241,0.25),transparent)]" />
+            <div className="h-full w-full bg-[radial-gradient(ellipse_80%_100%_at_20%_40%,rgba(16,185,129,0.22),transparent)]" />
           )}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/30 to-transparent" />
         </div>
@@ -277,11 +277,11 @@ export default async function UserProfilePage({
             <a href="/settings/profile" className="mt-5 block text-center text-sm text-indigo-300 hover:text-indigo-200 md:text-left">+ Add a bio to your profile</a>
           ) : null}
 
-          {/* Ban notice — shown to the banned user themselves */}
+          {/* Ban notice - shown to the banned user themselves */}
           {isOwnProfile && isBanned && (
             <div className="mt-5 rounded-2xl border border-red-800 bg-red-950/30 px-5 py-4 max-w-2xl">
               <p className="text-sm font-semibold text-red-300">
-                🚫 Your account is {user.banExpiresAt ? `temporarily restricted until ${new Date(user.banExpiresAt).toLocaleDateString("en-GB")}` : "permanently restricted"}.
+                Your account is {user.banExpiresAt ? `temporarily restricted until ${new Date(user.banExpiresAt).toLocaleDateString("en-GB")}` : "permanently restricted"}.
               </p>
               {user.banReason && <p className="mt-1 text-xs text-red-400">Reason: {user.banReason}</p>}
             </div>
@@ -291,8 +291,8 @@ export default async function UserProfilePage({
           {!isOwnProfile && isAdmin && isBanned && (
             <div className="mt-5 rounded-xl border border-red-900/40 bg-red-950/20 px-4 py-2 max-w-2xl">
               <p className="text-xs text-red-400">
-                🚫 Banned{user.banExpiresAt ? ` until ${new Date(user.banExpiresAt).toLocaleDateString("en-GB")}` : " permanently"}
-                {user.banReason ? ` — ${user.banReason}` : ""}
+                Banned{user.banExpiresAt ? ` until ${new Date(user.banExpiresAt).toLocaleDateString("en-GB")}` : " permanently"}
+                {user.banReason ? ` - ${user.banReason}` : ""}
               </p>
             </div>
           )}
@@ -315,7 +315,7 @@ export default async function UserProfilePage({
             {stats.map((x, i) => (
               <div key={x.label} className={`bg-zinc-950 px-4 py-3.5 text-center ${i === stats.length - 1 ? "col-span-2 sm:col-span-1" : ""}`}>
                 <dt className="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">{x.label}</dt>
-                <dd className={`mt-1 text-2xl font-bold tabular-nums ${x.hot ? "text-amber-400" : "text-zinc-50"}`}>{x.hot && "🔥 "}{x.value.toLocaleString()}</dd>
+                <dd className={`mt-1 text-2xl font-bold tabular-nums ${x.hot ? "text-amber-400" : "text-zinc-50"}`}>{x.hot && ""}{x.value.toLocaleString()}</dd>
                 <dd className="truncate text-xs text-zinc-600">{x.hint}</dd>
               </div>
             ))}
@@ -365,7 +365,7 @@ export default async function UserProfilePage({
                 const earned = x.have >= x.goal;
                 return (
                   <li key={x.label} className="flex items-center gap-3">
-                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl border text-lg ${earned ? "border-indigo-700/60 bg-indigo-950/40" : "border-zinc-800 bg-zinc-950/50 opacity-50 grayscale"}`}>{x.icon}</span>
+                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg border font-mono text-xs font-bold tabular-nums ${earned ? "border-indigo-700/60 bg-indigo-950/40" : "border-zinc-800 bg-zinc-950/50 opacity-50 grayscale"}`}>{x.icon}</span>
                     <div className="min-w-0 flex-1">
                       <p className={`truncate text-sm font-medium ${earned ? "text-zinc-100" : "text-zinc-400"}`}>{x.label}</p>
                       <p className="truncate text-xs text-zinc-600">{x.desc}</p>

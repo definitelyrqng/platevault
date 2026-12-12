@@ -18,7 +18,7 @@ async function getSessionUser() {
 const ALLOWED_ROLES = ["USER", "MOD", "ADMIN"] as const;
 type AllowedRole = (typeof ALLOWED_ROLES)[number];
 
-// PATCH — change a user's role
+// PATCH - change a user's role
 // Body: { role: "USER" | "MOD" | "ADMIN" }
 export async function PATCH(
   req: Request,
@@ -42,7 +42,7 @@ export async function PATCH(
   if (!target) return NextResponse.json({ error: "User not found" }, { status: 404 });
 
   // Role hierarchy:
-  // - SUPERADMIN can set anyone to USER/MOD/ADMIN (but not SUPERADMIN — that's CLI only)
+  // - SUPERADMIN can set anyone to USER/MOD/ADMIN (but not SUPERADMIN - that's CLI only)
   // - ADMIN can set USER↔MOD only
   if (target.role === "SUPERADMIN") return NextResponse.json({ error: "The Founder role cannot be changed" }, { status: 403 });
 

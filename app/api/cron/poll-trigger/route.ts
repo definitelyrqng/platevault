@@ -80,7 +80,7 @@ export async function POST(req: NextRequest) {
   const month = now.getMonth() + 1; // 1–12
 
   if (!isLastDayOfMonth(now) && !force) {
-    return NextResponse.json({ message: "Not the last day of the month — skipping." });
+    return NextResponse.json({ message: "Not the last day of the month - skipping." });
   }
 
   const startOfMonth = new Date(year, month - 1, 1);
@@ -112,7 +112,7 @@ export async function POST(req: NextRequest) {
 
     const messages: { monthly: string; yearly?: string } = {
       monthly: monthlyCountries.length > 0
-        ? `🗳️ Plate of the Month — ${monthName} ${year} polls are open for: ${monthlyCountries.join(", ")}. You have 7 days to vote!`
+        ? `🗳️ Plate of the Month - ${monthName} ${year} polls are open for: ${monthlyCountries.join(", ")}. You have 7 days to vote!`
         : "",
     };
 
@@ -126,8 +126,8 @@ export async function POST(req: NextRequest) {
         rows.push({
           userId: u.id,
           type: "POLL" as const,
-          title: `🗳️ Plate of the Month — ${monthName} ${year}`,
-          message: `Voting is open for ${monthlyCountries.length} countr${monthlyCountries.length === 1 ? "y" : "ies"}. Pick your favourite — polls close in 7 days.`,
+          title: `🗳️ Plate of the Month - ${monthName} ${year}`,
+          message: `Voting is open for ${monthlyCountries.length} countr${monthlyCountries.length === 1 ? "y" : "ies"}. Pick your favourite - polls close in 7 days.`,
           url: "/polls",
         });
       }

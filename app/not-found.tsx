@@ -19,7 +19,7 @@ export default function NotFound() {
         </h1>
         <p className="text-sm text-zinc-500 leading-relaxed mb-8">
           The page you're looking for doesn't exist, was moved, or you typed something cursed into the address bar.
-          Either way — it's not here.
+          Either way - it's not here.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-3 justify-center">

@@ -15,7 +15,7 @@ export default function ForgotPasswordPage() {
         headers: { "Content-Type": "application/json" },
         body:    JSON.stringify({ email }),
       });
-      // Always show "sent" — never reveal if the email exists
+      // Always show "sent" - never reveal if the email exists
       setStatus("sent");
     } catch {
       setStatus("error");
@@ -95,7 +95,7 @@ export default function ForgotPasswordPage() {
                 </div>
 
                 {status === "error" && (
-                  <p className="text-xs text-red-400">Something went wrong — please try again.</p>
+                  <p className="text-xs text-red-400">Something went wrong - please try again.</p>
                 )}
 
                 <button

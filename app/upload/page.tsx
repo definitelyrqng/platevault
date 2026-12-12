@@ -11,7 +11,7 @@ const COUNTRIES = [
     href: "/upload/albania",
     name: "Albania",
     iso: "al",
-    desc: "Cars, motorcycles, trailers — modern and legacy Albanian plates",
+    desc: "Cars, motorcycles, trailers - modern and legacy Albanian plates",
   },
   {
     href: "/upload/austria",
@@ -23,7 +23,7 @@ const COUNTRIES = [
     href: "/upload/belgium",
     name: "Belgium",
     iso: "be",
-    desc: "Regular, oldtimer, motorcycle, taxi, trailer, dealer, diplomatic and more — with auto-detection",
+    desc: "Regular, oldtimer, motorcycle, taxi, trailer, dealer, diplomatic and more - with auto-detection",
   },
   {
     href: "/upload/bosnia",
@@ -53,7 +53,7 @@ const COUNTRIES = [
     href: "/upload/germany",
     name: "Germany",
     iso: "de",
-    desc: "Single-line, two-line, US-style, motorcycles — modern euroband & historical DIN plates with all district codes",
+    desc: "Single-line, two-line, US-style, motorcycles - modern euroband & historical DIN plates with all district codes",
   },
 ];
 

@@ -4,15 +4,46 @@ import { useTheme } from "@/app/components/ThemeProvider";
 import { Card } from "./ui";
 
 // fixed colours: the little previews must not change with the current theme
+// fixed swatch colours (same hues as --ah in globals.css)
+const ACCENTS = [
+  { id: "green",  label: "Green",  color: "oklch(0.62 0.15 158)" },
+  { id: "blue",   label: "Blue",   color: "oklch(0.62 0.15 262)" },
+  { id: "violet", label: "Violet", color: "oklch(0.62 0.15 292)" },
+  { id: "rose",   label: "Rose",   color: "oklch(0.64 0.17 12)" },
+  { id: "orange", label: "Orange", color: "oklch(0.68 0.16 52)" },
+  { id: "amber",  label: "Amber",  color: "oklch(0.76 0.15 85)" },
+  { id: "teal",   label: "Teal",   color: "oklch(0.66 0.12 195)" },
+] as const;
+
 const THEMES = [
   { id: "dark",  label: "Dark",  page: "#09090b", card: "#18181b", line: "#3f3f46" },
   { id: "light", label: "Light", page: "#faf8f4", card: "#ffffff", line: "#d6d3cb" },
 ] as const;
 
 export default function AppearanceSection() {
-  const { theme, toggle } = useTheme();
+  const { theme, toggle, accent, setAccent } = useTheme();
 
   return (
+    <div className="space-y-6">
+      <Card title="Accent colour" description="Buttons, links and highlights. Saved on this device.">
+        <div role="radiogroup" aria-label="Accent colour" className="flex flex-wrap gap-3">
+          {ACCENTS.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              role="radio"
+              aria-checked={accent === a.id}
+              aria-label={a.label}
+              title={a.label}
+              onClick={() => setAccent(a.id)}
+              className={`grid h-10 w-10 place-items-center rounded-full ring-offset-2 ring-offset-zinc-950 transition ${accent === a.id ? "ring-2 ring-zinc-100" : "hover:scale-110"}`}
+              style={{ background: a.color }}
+            >
+              {accent === a.id && <span className="text-sm font-bold text-white drop-shadow">✓</span>}
+            </button>
+          ))}
+        </div>
+      </Card>
     <Card title="Theme" description="Saved on this device.">
       <div className="grid gap-4 sm:grid-cols-2">
         {THEMES.map((t) => {
@@ -45,5 +76,6 @@ export default function AppearanceSection() {
         })}
       </div>
     </Card>
+    </div>
   );
 }

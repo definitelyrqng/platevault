@@ -40,9 +40,9 @@ export const BELGIUM_CATEGORIES: {
   { id: "testing",       label: "Testing",                     color: "green", example: "Y-AAA-123",      hint: "Y-AAA-123 or Y-QAA-123, green" },
   { id: "professional",  label: "Professional plates",         color: "green", example: "V-AAX-123",   hint: "V-AAX-123 or V-QAA-123, green" },
   { id: "vanity",        label: "Vanity",                      color: "red",   example: "HELLO",      hint: "Custom text (since 2014)" },
-  // (1951 year system hidden for now — re-add its entry here to bring it back)
+  // (1951 year system hidden for now - re-add its entry here to bring it back)
   { id: "diplomatic",    label: "Diplomatic",                  color: "red",   example: "01 CD 123",  hint: "Freetype diplomatic format" },
-  { id: "military",      label: "Military",                    color: "red",   example: "26287",      hint: "Belgian Defence — digits only, flag strip" },
+  { id: "military",      label: "Military",                    color: "red",   example: "26287",      hint: "Belgian Defence - digits only, flag strip" },
 ];
 
 // 1951 era sub-formats
@@ -74,7 +74,7 @@ export function detectBelgiumCategory(raw: string): BelgiumCategoryId | null {
   if (/^O-/i.test(t)) return "oldtimer";
   // Motorcycle: M-X or 1-M
   if (/^[MW]-/i.test(t) || /^[0-9]-[MW]/i.test(t)) return "motorcycle";
-  // Taxi: T-XA (second segment ends with A — wait for at least T-X)
+  // Taxi: T-XA (second segment ends with A - wait for at least T-X)
   if (/^T-/i.test(t) || /^[0-9]-TX/i.test(t)) return "taxi";
   // Trailer
   if (/^[QU]-/i.test(t)) return "trailer";
@@ -107,7 +107,7 @@ export function detect1951Era(raw: string): string | null {
   for (const era of BELGIUM_1951_ERAS) {
     if (era.regex.test(t)) return era.id;
   }
-  // Partial matching — try prefix hints while typing
+  // Partial matching - try prefix hints while typing
   if (/^[A-Z]{3}/.test(t) && !/^[A-Z]{4}/.test(t)) return "1973-2008";  // AAA...
   if (/^\d{3}[^A-Z]/.test(t)) return "2008-2010";                        // 111-...
   if (/^[A-Z][.\-]\d/.test(t)) return "1971-1973";                       // A.1...

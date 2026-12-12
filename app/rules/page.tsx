@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Community Rules — PlateVault",
+  title: "Community Rules - PlateVault",
   description: "Rules and guidelines for the PlateVault community.",
 };
 
@@ -68,17 +68,17 @@ export default function RulesPage() {
         <h2 className="mb-3 text-xs font-bold uppercase tracking-widest text-zinc-500">The short version</h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {[
-            { icon: "📸", title: "Real photos only", text: "Your own, not AI-made, not edited beyond light tone fixes.", href: "#uploads" },
-            { icon: "🔍", title: "Plate must be readable", text: "Whole plate legible, vehicle clearly in the frame.", href: "#quality" },
-            { icon: "📍", title: "Place first", text: "The description starts with city + country — never a street or house number.", href: "#location" },
-            { icon: "♻️", title: "No pointless duplicates", text: "A repeat is fine only when something is new: plate, angle, change, country.", href: "#uploads" },
-            { icon: "🤝", title: "Be decent", text: "Respect everyone, no spam or ads. Say thanks with a like, not a comment.", href: "#comments" },
-            { icon: "🚩", title: "Report, don't argue", text: "Spotted a mistake? Use the report button and let the team handle it.", href: "#moderation" },
+            { icon: "01", title: "Real photos only", text: "Your own, not AI-made, not edited beyond light tone fixes.", href: "#uploads" },
+            { icon: "02", title: "Plate must be readable", text: "Whole plate legible, vehicle clearly in the frame.", href: "#quality" },
+            { icon: "03", title: "Place first", text: "The description starts with city + country - never a street or house number.", href: "#location" },
+            { icon: "04", title: "No pointless duplicates", text: "A repeat is fine only when something is new: plate, angle, change, country.", href: "#uploads" },
+            { icon: "05", title: "Be decent", text: "Respect everyone, no spam or ads. Say thanks with a like, not a comment.", href: "#comments" },
+            { icon: "06", title: "Report, don't argue", text: "Spotted a mistake? Use the report button and let the team handle it.", href: "#moderation" },
           ].map((c) => (
             <a key={c.title} href={c.href}
               className="group rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4 transition-colors hover:border-indigo-500/60 hover:bg-zinc-900">
               <div className="flex items-center gap-2.5">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-indigo-500/10 text-lg ring-1 ring-indigo-500/20" aria-hidden="true">{c.icon}</span>
+                <span className="grid h-9 w-9 place-items-center rounded-lg bg-indigo-500/10 font-mono text-xs font-bold text-indigo-300 ring-1 ring-indigo-500/20" aria-hidden="true">{c.icon}</span>
                 <span className="text-sm font-semibold text-zinc-100 group-hover:text-white">{c.title}</span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-zinc-400">{c.text}</p>
@@ -89,7 +89,7 @@ export default function RulesPage() {
 
       <div className="flex gap-12 items-start">
 
-        {/* Table of contents — sticky sidebar */}
+        {/* Table of contents - sticky sidebar */}
         <aside className="hidden lg:block shrink-0 w-52 sticky top-8">
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-4">
             <div className="text-xs font-semibold text-indigo-400 uppercase tracking-wider mb-3">Contents</div>
@@ -128,7 +128,7 @@ export default function RulesPage() {
 
           <Section id="registration" title="2. Registration">
             <Rule n="2.1">
-              Registration is free, personal, and voluntary. Only natural persons may register — registering on behalf of a legal entity,
+              Registration is free, personal, and voluntary. Only natural persons may register - registering on behalf of a legal entity,
               organisation, or government body is prohibited.
             </Rule>
             <Rule n="2.2">
@@ -164,11 +164,11 @@ export default function RulesPage() {
             <SubRule n="3.3.b">Photos of counterfeit, replica, souvenir, or otherwise non-genuine license plates.</SubRule>
             <SubRule n="3.3.c">Photos taken from a screen, monitor, TV, or another photograph (a photo of a photo).</SubRule>
             <SubRule n="3.3.d">Photos in which the license plate has been digitally modified, obscured, or fabricated.</SubRule>
-            <SubRule n="3.3.e">Photos that do not show a real, road-registered vehicle with a plate fitted to it (exceptions apply for standalone plate photos — see 3.6).</SubRule>
+            <SubRule n="3.3.e">Photos that do not show a real, road-registered vehicle with a plate fitted to it (exceptions apply for standalone plate photos - see 3.6).</SubRule>
             <SubRule n="3.3.f">Photos where the primary subject is not the vehicle or plate (e.g. landscapes, portraits, unrelated objects).</SubRule>
             <Rule n="3.4">
               Each upload must include the correct plate text as it appears on the physical plate, the country of registration, and a description that starts with the
-              place it was spotted (city + country at minimum — see Section 6).
+              place it was spotted (city + country at minimum - see Section 6).
             </Rule>
             <Rule n="3.5">
               Plate text must be entered exactly as it appears on the plate, including spacing and separators where they are part of the official format.
@@ -196,7 +196,7 @@ export default function RulesPage() {
               Otherwise, add what you know as a comment on the original spot instead of uploading it again.
             </Rule>
             <Rule n="3.11">
-              <strong className="text-zinc-100">Replacing photos.</strong> Ask for a replacement only when the new photo is clearly better — sharper, better lit, plate fully readable.
+              <strong className="text-zinc-100">Replacing photos.</strong> Ask for a replacement only when the new photo is clearly better - sharper, better lit, plate fully readable.
               Do not swap photos back and forth, and do not replace a good photo with a similar one.
             </Rule>
           </Section>
@@ -242,7 +242,7 @@ export default function RulesPage() {
 
           <Section id="location" title="6. Location">
             <Rule n="6.1">
-              Every spot has one <strong className="text-zinc-100">Description</strong>. It starts with the place where the photo was taken — at minimum the city
+              Every spot has one <strong className="text-zinc-100">Description</strong>. It starts with the place where the photo was taken - at minimum the city
               and country, for example <span className="font-mono text-zinc-200">Berlin, Germany</span> or <span className="font-mono text-zinc-200">Tirana, Albania</span> —
               and then, if you like, anything else worth saying about the sighting (and #hashtags).
             </Rule>
@@ -264,7 +264,7 @@ export default function RulesPage() {
 
           <Section id="comments" title="7. Comments & Conduct">
             <Rule n="7.1">
-              All communication on PlateVault — comments, profile information, and any other user-generated text — must adhere to basic
+              All communication on PlateVault - comments, profile information, and any other user-generated text - must adhere to basic
               standards of respect and decency.
             </Rule>
             <Rule n="7.2">The following are prohibited in comments and all other user-submitted text:</Rule>
@@ -284,7 +284,7 @@ export default function RulesPage() {
               The administration reserves the right to remove any comment at any time without explanation.
             </Rule>
             <Rule n="7.6">
-              To say thanks or show you like a spot, use the like button — a comment that only says "nice" or "thanks" is noise.
+              To say thanks or show you like a spot, use the like button - a comment that only says "nice" or "thanks" is noise.
             </Rule>
             <Rule n="7.7">
               No advertising, no asking for likes or follows, and no posting the same comment on many spots. Links are fine when they genuinely relate to the spot
@@ -362,7 +362,7 @@ export default function RulesPage() {
               the content they submit.
             </Rule>
             <Rule n="10.3">
-              PlateVault is not liable for any damages — direct, indirect, or consequential — arising from use of or inability to use the platform.
+              PlateVault is not liable for any damages - direct, indirect, or consequential - arising from use of or inability to use the platform.
             </Rule>
             <Rule n="10.4">
               Links to third-party websites are provided for convenience only. PlateVault has no control over and accepts no responsibility

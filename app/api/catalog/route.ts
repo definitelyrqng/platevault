@@ -14,7 +14,7 @@ async function getSessionUser() {
   return session.user;
 }
 
-// GET /api/catalog — returns all brands with models and generations
+// GET /api/catalog - returns all brands with models and generations
 export async function GET() {
   const brands = await (prisma as any).carBrand.findMany({
     orderBy: { name: "asc" },
@@ -30,7 +30,7 @@ export async function GET() {
   return NextResponse.json(brands);
 }
 
-// POST /api/catalog — create brand (superadmin only)
+// POST /api/catalog - create brand (superadmin only)
 export async function POST(req: Request) {
   const user = await getSessionUser();
   if (!user || user.role !== "SUPERADMIN")

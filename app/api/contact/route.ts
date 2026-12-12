@@ -24,7 +24,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid email address." }, { status: 400 });
   }
 
-  // Awaited — fire-and-forget gets killed on Vercel before it completes
+  // Awaited - fire-and-forget gets killed on Vercel before it completes
   const res = await fetch(WEBHOOK, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

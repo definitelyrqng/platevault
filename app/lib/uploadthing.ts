@@ -2,9 +2,9 @@ import { createUploadthing, type FileRouter } from "uploadthing/next";
 import { UploadThingError } from "uploadthing/server";
 import { prisma } from "@/app/lib/prisma";
 
-// Only UploadThingError messages reach the browser — a plain Error becomes the
+// Only UploadThingError messages reach the browser - a plain Error becomes the
 // generic "Failed to run middleware", so users never learn *why* it failed.
-const NOT_LOGGED_IN = "Your session has expired — please log in again to upload.";
+const NOT_LOGGED_IN = "Your session has expired - please log in again to upload.";
 
 const f = createUploadthing();
 

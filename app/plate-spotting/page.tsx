@@ -23,7 +23,7 @@ const content: GuideContent = {
 };
 
 export const metadata: Metadata = {
-  title: "License Plate Spotting (Platespotting) — How to Start",
+  title: "License Plate Spotting (Platespotting) - How to Start",
   description: "What license plate spotting is, what to look for and how to start. Upload number plates, browse spots by country and decode any plate on PlateVault, free.",
   alternates: { canonical: content.path },
 };

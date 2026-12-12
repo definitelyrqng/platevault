@@ -10,7 +10,7 @@ export const BOSNIA_CATEGORIES: {
 }[] = [
   { id: "regular",     label: "Regular plates",    example: "A12-E-345", hint: "Letter + 2 digits – canton letter – 3 digits" },
   { id: "taxi",        label: "Taxi",              example: "TA-123456", hint: "Starts with TA-" },
-  { id: "provisional", label: "Testing & portable", example: "TT-123456", hint: "TT = testing plates (Testne tablice), MT = portable plates (Prenosne tablice) — red" },
+  { id: "provisional", label: "Testing & portable", example: "TT-123456", hint: "TT = testing plates (Testne tablice), MT = portable plates (Prenosne tablice) - red" },
   { id: "agricultural", label: "Agricultural vehicles", example: "M80-T-096", hint: "Same format as regular plates, green frame and lettering" },
   { id: "diplomatic",   label: "Diplomatic",         example: "14-A-094",  hint: "Country / organisation code – letter – 3 digits. Blue plate, gold lettering, no euroband" },
   { id: "year-1998",   label: "1998 year system",  example: "123-A-456", hint: "3 digits – letter – 3 digits (pre-reform)" },

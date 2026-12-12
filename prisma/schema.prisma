@@ -69,6 +69,7 @@ model User {
   comments            Comment[]
   notifications       Notification[]
   pollVotes           PollVote[]
+  surveyVotes         SurveyVote[]
   companies           TransportCompany[]
   followers           Follow[]              @relation("Following")
   following           Follow[]              @relation("Follower")
@@ -456,4 +457,43 @@ model Report {
 
   @@index([status, createdAt])
   @@index([uploadId])
+}
+
+/// A site-wide question with a few answers (e.g. "which country next?"), shown to everyone until closed.
+model Survey {
+  id        String   @id @default(cuid())
+  question  String   @db.VarChar(200)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  closedAt  DateTime?
+
+  options SurveyOption[]
+  votes   SurveyVote[]
+}
+
+model SurveyOption {
+  id       String @id @default(cuid())
+  surveyId String
+  label    String @db.VarChar(80)
+  sort     Int    @default(0)
+
+  survey Survey       @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  votes  SurveyVote[]
+
+  @@index([surveyId])
+}
+
+model SurveyVote {
+  id        String   @id @default(cuid())
+  surveyId  String
+  optionId  String
+  userId    String
+  createdAt DateTime @default(now())
+
+  survey Survey       @relation(fields: [surveyId], references: [id], onDelete: Cascade)
+  option SurveyOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([surveyId, userId])
+  @@index([optionId])
 }

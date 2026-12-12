@@ -77,7 +77,7 @@ function RegionPicker2001({ value, onChange }: { value: string; onChange: (v: st
           ))}
         </div>
       )}
-      {sel && <p className="mt-1 text-xs text-indigo-400">{sel.code} — {sel.name}</p>}
+      {sel && <p className="mt-1 text-xs text-indigo-400">{sel.code} - {sel.name}</p>}
     </div>
   );
 }
@@ -116,7 +116,7 @@ function RegionPicker1960({ value, onChange }: { value: string; onChange: (v: st
           ))}
         </div>
       )}
-      {sel && <p className="mt-1 text-xs text-indigo-400">{sel.code} — {sel.name}</p>}
+      {sel && <p className="mt-1 text-xs text-indigo-400">{sel.code} - {sel.name}</p>}
     </div>
   );
 }
@@ -161,7 +161,7 @@ export default function CzechUploadPage() {
   const [num1, setNum1]                     = useState("");
   const [num2, setNum2]                     = useState("");
   const [motoType1960, setMotoType1960]     = useState("trap60");
-  // the two inspection stickers (technical inspection = red, emissions = green) — some plates have them, some don't
+  // the two inspection stickers (technical inspection = red, emissions = green) - some plates have them, some don't
   const [stickerTop, setStickerTop]       = useState(true);
   const [stickerBottom, setStickerBottom] = useState(true);
   const [location, setLocation]     = useState("");
@@ -203,7 +203,7 @@ export default function CzechUploadPage() {
   const twoStickers = hasStickers && category !== "moto2001";
   const stickerSuffix = hasStickers ? `-st${(stickerTop ? 1 : 0) + (twoStickers && stickerBottom ? 2 : 0)}` : "";
   const plateTypeStored = useMemo(() => baseType + stickerSuffix, [baseType, stickerSuffix]);
-  const locationWarning = useMemo(() => { if (!location.trim()) return ""; return locationTooExact(locationOf(location)) ? "Keep it broad — city or area only." : ""; }, [location]);
+  const locationWarning = useMemo(() => { if (!location.trim()) return ""; return locationTooExact(locationOf(location)) ? "Keep it broad - city or area only." : ""; }, [location]);
   const is1960 = ["car1960","moto1960","commercial1960","agricultural1960","trailer1977"].includes(category);
   const is2001RegionBased = ["car2001","moto2001","dealer2001","sport2001","oldtimer2001","electric"].includes(category);
   const isFreeText = ["vanity","export","military","car1992","foreign"].includes(category);
@@ -341,7 +341,6 @@ export default function CzechUploadPage() {
           {multiSpotWarning && (
             <div ref={warningRef} className="mt-6 rounded-2xl border border-amber-800 bg-amber-950/30 px-5 py-4 space-y-3">
               <div className="flex items-start gap-3">
-                <span className="text-xl shrink-0">📍</span>
                 <div>
                   <p className="text-sm font-semibold text-amber-300">This plate has already been spotted!</p>
                   <p className="mt-1 text-sm text-amber-200/70">
@@ -360,7 +359,7 @@ export default function CzechUploadPage() {
           <form onSubmit={handleSubmit} className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
             <div className="min-w-0 space-y-6">
 
-              {/* ── 1. Plate type — visual picker, common types first ── */}
+              {/* ── 1. Plate type - visual picker, common types first ── */}
               <section className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 sm:p-6">
                 <StepTitle n={1} title="Which plate is it?" done />
                 <div className="space-y-4">
@@ -463,7 +462,7 @@ export default function CzechUploadPage() {
                     <div>
                       <label className="mb-1 block text-xs text-zinc-500">Region (01–14)</label>
                       <select value={regionNum} onChange={(e) => setRegionNum(e.target.value)} className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono outline-none focus:border-zinc-600">
-                        {CZECH_REGION_NUMS.map((r) => <option key={r.code} value={r.code}>{r.code} — {r.name}</option>)}
+                        {CZECH_REGION_NUMS.map((r) => <option key={r.code} value={r.code}>{r.code} - {r.name}</option>)}
                       </select>
                     </div>
                     <div>
@@ -549,7 +548,7 @@ export default function CzechUploadPage() {
                             { id: "trap86", label: "Two-row trapezoidal (1986)", rental: false },
                             { id: "rect94", label: "Two-row rectangular (1994)", rental: false },
                             { id: "rect99", label: "Two-row rectangular (1999)", rental: false },
-                            { id: "rent99", label: "Two-row rectangular — Rental (1999)", rental: true },
+                            { id: "rent99", label: "Two-row rectangular - Rental (1999)", rental: true },
                           ].map((t) => (
                             <button key={t.id} type="button" onClick={() => setMotoType1960(t.id)}
                               className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition-all ${motoType1960 === t.id ? "border-indigo-600 bg-indigo-950/50 text-indigo-200" : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-600"}`}>
@@ -662,7 +661,6 @@ export default function CzechUploadPage() {
                     </div>
                   ) : (
                     <div className="px-4 py-8 text-center">
-                      <div className="mb-2 text-3xl">📷</div>
                       <div className="text-sm text-zinc-300">Drop your photo here, or <span className="text-indigo-300 underline">browse</span></div>
                       <div className="mt-1 text-xs text-zinc-500">Make sure the plate is readable</div>
                     </div>

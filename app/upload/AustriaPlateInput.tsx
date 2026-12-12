@@ -47,10 +47,19 @@ export function austriaExample(category: AustriaCategoryId) {
   return segs.map((s) => EXAMPLE_PREFIX[s.kind] ?? s.placeholder).join(category === "diplomatic" ? "-" : " ");
 }
 
+/** Vanity text may be spaced out (e.g. "AYA 7"): single spaces are kept, and only the letters and digits count towards the limit. */
+function spaced(v: string, max: number) {
+  const t = v.replace(/[^A-Za-z0-9 ]/g, "").toUpperCase().replace(/^ +/, "").replace(/ {2,}/g, " ");
+  let n = 0, out = "";
+  for (const ch of t) { if (ch !== " ") { if (n >= max) break; n++; } out += ch; }
+  return out;
+}
+
 const clean = (seg: Seg, v: string) =>
   seg.kind === "digits" ? v.replace(/\D/g, "").slice(0, seg.len)
   : seg.kind === "letters" ? v.replace(/[^A-Za-z]/g, "").toUpperCase().slice(0, seg.len)
-  : seg.kind === "alnum" || seg.kind === "code" ? v.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, seg.len)
+  : seg.kind === "alnum" ? spaced(v, seg.len)
+  : seg.kind === "code" ? v.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, seg.len)
   : v;
 
 const BOX = "h-12 rounded-xl border border-zinc-700 bg-zinc-950 text-center font-mono text-lg font-semibold uppercase tracking-[0.2em] text-zinc-100 outline-none transition-colors placeholder:text-zinc-700 focus:border-indigo-500 focus:bg-zinc-900";
@@ -112,7 +121,7 @@ export default function AustriaPlateInput({
                 aria-label={placeholderFor(s.kind).replace("…", "")}
                 className={SELECT}>
                 <option value="">{placeholderFor(s.kind)}</option>
-                {options(s.kind).map((r) => <option key={r.code} value={r.code}>{r.code}{s.kind === "diplo" ? "" : ` — ${r.name}`}</option>)}
+                {options(s.kind).map((r) => <option key={r.code} value={r.code}>{r.code}{s.kind === "diplo" ? "" : ` - ${r.name}`}</option>)}
               </select>
             );
           }
@@ -122,7 +131,7 @@ export default function AustriaPlateInput({
               onChange={(e) => {
                 const v = clean(s, e.target.value);
                 setAt(i, v);
-                if (v.length === s.len) focusNext(i);
+                if (v.replace(/ /g, "").length === s.len) focusNext(i);
               }}
               onKeyDown={(e) => { if (e.key === "Backspace" && !vals[i]) focusPrev(i); }}
               placeholder={s.placeholder}

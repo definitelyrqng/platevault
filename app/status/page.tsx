@@ -3,7 +3,7 @@ import { getMaintenanceSettings } from "@/app/lib/maintenance";
 
 export const metadata = {
   title: "System Status",
-  description: "Live status of PlateVault services — website, uploads, database, and authentication.",
+  description: "Live status of PlateVault services - website, uploads, database, and authentication.",
   openGraph: { title: "System Status · PlateVault", description: "Is PlateVault up? Check here." },
 };
 

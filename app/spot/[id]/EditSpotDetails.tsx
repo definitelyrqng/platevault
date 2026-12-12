@@ -62,7 +62,7 @@ export default function EditSpotDetails({ uploadId, initial }: Props) {
         onClick={() => setOpen((o) => !o)}
         className="text-xs text-zinc-500 hover:text-indigo-300 transition-colors"
       >
-        {open ? "Cancel" : "✏ Edit spot"}
+        {open ? "Cancel" : "Edit spot"}
       </button>
 
       {open && (

@@ -181,7 +181,7 @@ export const CZECH_MOTO1960_TYPES: { id: string; label: string; rental?: boolean
   { id: "trap86",   label: "Two-row trapezoidal (1986)" },
   { id: "rect94",   label: "Two-row rectangular (1994)" },
   { id: "rect99",   label: "Two-row rectangular (1999)" },
-  { id: "rent99",   label: "Two-row rectangular — Rental (1999)", rental: true },
+  { id: "rent99",   label: "Two-row rectangular - Rental (1999)", rental: true },
 ];
 
 // ── Categories ───────────────────────────────────────────────────────────────
@@ -221,11 +221,11 @@ export const CZECH_CATEGORIES: CzechCategory[] = [
   { id: "sport2001",       label: "Sportscar",            emoji: "🏎️", example: "12R-3456",  hint: "Region number + R + digits",                      group: "current"   },
   { id: "oldtimer2001",    label: "Oldtimer",             emoji: "🏛️", example: "12V-3456",  hint: "Region number + V + digits",                      group: "current"   },
   { id: "electric",        label: "Electric",             emoji: "⚡", example: "EL1 06AC",  hint: "Always starts with EL + a digit, then 2 digits and 2 letters (EL1 06AC)",                    group: "current"   },
-  { id: "vanity",          label: "Vanity",               emoji: "✨", example: "AYA V4ULT",  hint: "Your own text, up to 8 characters (split 3 + 5) with at least one digit. Czech plates have no G, O, Q or W — use a 0 instead of an O",                  group: "current"   },
+  { id: "vanity",          label: "Vanity",               emoji: "✨", example: "AYA V4ULT",  hint: "Your own text, up to 8 characters (split 3 + 5) with at least one digit. Czech plates have no G, O, Q or W - use a 0 instead of an O",                  group: "current"   },
   { id: "diplomatic",      label: "Diplomatic",           emoji: "🟦", example: "017 CD75", hint: "New system: country code + CD + number (blue, euroband). Old system: three letters + 4 digits (turquoise)", group: "current"   },
-  { id: "military",        label: "Military",             emoji: "🪖", example: "022 61-25", hint: "Military vehicle registration — no euroband",    group: "current"   },
-  { id: "car1992",         label: "Car (1992–2001)",      emoji: "🗂️", example: "ALA 40-11", hint: "Three letters (district), 2 digits, dash, 2 digits — no euroband", group: "historical" },
-  { id: "export",          label: "Export",               emoji: "🟧", example: "6SN X4E", hint: "Export plate — three characters, space, three characters; red month grid at the right end",                        group: "current"   },
+  { id: "military",        label: "Military",             emoji: "🪖", example: "022 61-25", hint: "Military vehicle registration - no euroband",    group: "current"   },
+  { id: "car1992",         label: "Car (1992–2001)",      emoji: "🗂️", example: "ALA 40-11", hint: "Three letters (district), 2 digits, dash, 2 digits - no euroband", group: "historical" },
+  { id: "export",          label: "Export",               emoji: "🟧", example: "6SN X4E", hint: "Export plate - three characters, space, three characters; red month grid at the right end",                        group: "current"   },
   // Historical (1960/1977)
   { id: "car1960",         label: "Car (1960)",           emoji: "🗂️", example: "NBI 47-69", hint: "Region + serial letter + number range",           group: "historical" },
   { id: "moto1960",        label: "Motorcycle (1960)",    emoji: "🏍️", example: "NBI 47-69", hint: "Two-row, trapezoidal or rectangular",             group: "historical" },
@@ -233,7 +233,7 @@ export const CZECH_CATEGORIES: CzechCategory[] = [
   { id: "agricultural1960",label: "Agricultural (1960)",  emoji: "🚜", example: "NBI 47-69", hint: "Yellow agricultural plate (1960 era)",            group: "historical" },
   { id: "trailer1977",     label: "Trailer (1977)",       emoji: "🚛", example: "NBI 47-69", hint: "Trailer plate, same format as 1960 car",          group: "historical" },
   // Special
-  { id: "foreign",         label: "Foreign Citizen",      emoji: "🇪🇺", example: "SUJ 22-45", hint: "Blue plate with yellow/orange lettering for foreign citizens — three letters, 2 digits, dash, 2 digits",       group: "special"   },
+  { id: "foreign",         label: "Foreign Citizen",      emoji: "🇪🇺", example: "SUJ 22-45", hint: "Blue plate with yellow/orange lettering for foreign citizens - three letters, 2 digits, dash, 2 digits",       group: "special"   },
 ];
 
 // ── Plate format options ─────────────────────────────────────────────────────
@@ -293,14 +293,14 @@ export const CZECH_FORMATS: Record<CzechCategoryId, CzechPlateFormat[]> = {
     { id: "trap86",        label: "Two-row trapezoidal (1986)" },
     { id: "rect94",        label: "Two-row rectangular (1994)" },
     { id: "rect99",        label: "Two-row rectangular (1999)" },
-    { id: "rent99",        label: "Two-row rectangular — Rental (1999)" },
+    { id: "rent99",        label: "Two-row rectangular - Rental (1999)" },
   ],
   moto1960: [
     { id: "trap60",        label: "Two-row trapezoidal (1960)" },
     { id: "trap86",        label: "Two-row trapezoidal (1986)" },
     { id: "rect94",        label: "Two-row rectangular (1994)" },
     { id: "rect99",        label: "Two-row rectangular (1999)" },
-    { id: "rent99",        label: "Two-row rectangular — Rental (1999)" },
+    { id: "rent99",        label: "Two-row rectangular - Rental (1999)" },
   ],
   commercial1960: [
     { id: "trap60",        label: "Two-row trapezoidal (1960)" },

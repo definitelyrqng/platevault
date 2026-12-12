@@ -106,7 +106,6 @@ export default function ForYouPage() {
 
       {!personalised && !loading && (
         <div className="mb-6 rounded-2xl border border-zinc-800/60 bg-zinc-900/30 px-5 py-4 text-sm text-zinc-400 flex items-center gap-3">
-          <span className="text-2xl">👋</span>
           {loggedIn
             ? <span>Like or follow a few spots and spotters and your feed will tune itself to your favourite countries, brands and models. Until then it shows what is fresh and popular.</span>
             : <span>Sign in and start liking spots to get a personalised feed based on your favourite countries and car brands.</span>
@@ -119,8 +118,7 @@ export default function ForYouPage() {
         <SkeletonGrid count={16} />
       ) : spots.length === 0 ? (
         <div className="mt-16 text-center">
-          <div className="text-4xl mb-3">🌍</div>
-          <p className="text-sm text-zinc-400">No spots to show yet — try liking some plates!</p>
+          <p className="text-sm text-zinc-400">No spots to show yet - try liking some plates!</p>
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

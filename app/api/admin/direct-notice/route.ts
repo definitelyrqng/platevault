@@ -19,7 +19,7 @@ export async function GET() {
   return NextResponse.json(await getDirectNotice());
 }
 
-/** POST { enabled, title, text, link, linkText } — super admin only */
+/** POST { enabled, title, text, link, linkText } - super admin only */
 export async function POST(req: Request) {
   if (!(await getSuperAdmin())) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const b = await req.json().catch(() => ({}));

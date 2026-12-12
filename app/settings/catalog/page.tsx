@@ -70,11 +70,11 @@ function EditableLabel({
       <span className="text-sm text-zinc-200">{value}</span>
       <button onClick={() => { setDraft(value); setEditing(true); }}
         className="opacity-0 group-hover:opacity-100 transition-opacity text-xs text-zinc-500 hover:text-indigo-400 px-1 py-0.5 rounded">
-        ✏️
+        
       </button>
       <button onClick={del} disabled={saving}
         className="opacity-0 group-hover:opacity-100 transition-opacity text-xs text-zinc-500 hover:text-red-400 px-1 py-0.5 rounded disabled:opacity-40">
-        🗑
+        
       </button>
       {err && <span className="text-xs text-red-400">{err}</span>}
     </span>
@@ -232,7 +232,6 @@ export default function CatalogPage() {
   if (!authorized) {
     return (
       <main className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col items-center justify-center gap-3">
-        <div className="text-4xl">🔒</div>
         <h1 className="text-xl font-bold">Access denied</h1>
         <p className="text-sm text-zinc-400">Only the Founder can manage the vehicle catalog.</p>
         <a href="/" className="mt-2 text-xs text-indigo-400 hover:text-indigo-300">← Back home</a>

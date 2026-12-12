@@ -6,7 +6,7 @@ import { CZECH_CATEGORIES, CZECH_FORMATS, type CzechCategoryId } from "./czechDa
 
 /**
  * Every plate type a country's upload form offers, with a sample plate text, so the country page
- * can show them all — also the ones nobody has spotted yet.
+ * can show them all - also the ones nobody has spotted yet.
  */
 export function catalogPlateTypes(country: string): { type: string; sample: string }[] | null {
   switch (country.toLowerCase()) {

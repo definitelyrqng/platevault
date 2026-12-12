@@ -5,7 +5,7 @@ import { sendPasswordResetEmail } from "@/app/lib/email";
 import { logPasswordResetRequest } from "@/app/lib/discord";
 import { consume, blocked, forget, clientIp, tooMany } from "@/app/lib/rateLimit";
 
-// Always return 200 — never reveal whether an email exists (prevents enumeration)
+// Always return 200 - never reveal whether an email exists (prevents enumeration)
 const OK = NextResponse.json({ ok: true });
 
 export async function POST(req: Request) {
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
       select: { id: true, username: true, email: true },
     });
 
-    if (!user) return OK; // silent — don't reveal non-existence
+    if (!user) return OK; // silent - don't reveal non-existence
 
     // Invalidate any existing unused tokens for this user
     await prisma.passwordResetToken.deleteMany({
@@ -50,6 +50,6 @@ export async function POST(req: Request) {
     return OK;
   } catch (e) {
     console.error("[forgot-password]", e);
-    return OK; // still 200 — never expose internals
+    return OK; // still 200 - never expose internals
   }
 }

@@ -179,7 +179,6 @@ function MessagesInner() {
             {!withId ? (
               <div className="flex-1 grid place-items-center text-center p-8">
                 <div>
-                  <div className="text-4xl mb-3">💬</div>
                   <p className="text-zinc-400 text-sm">Select a conversation or search for a user to start messaging.</p>
                 </div>
               </div>
@@ -204,7 +203,7 @@ function MessagesInner() {
                 {/* Messages */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-3">
                   {messages.length === 0 && (
-                    <p className="text-center text-sm text-zinc-600 py-8">No messages yet. Say hi! 👋</p>
+                    <p className="text-center text-sm text-zinc-600 py-8">No messages yet. Say hi! </p>
                   )}
                   {messages.map((msg) => {
                     const isMe = myId ? msg.senderId === myId : false;

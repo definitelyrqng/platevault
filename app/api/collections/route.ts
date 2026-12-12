@@ -10,7 +10,7 @@ export async function GET(req: Request) {
   const userIdParam = searchParams.get("userId");
 
   if (userIdParam) {
-    // Public profile — show public collections
+    // Public profile - show public collections
     const target = await prisma.user.findUnique({
       where: { numericId: Number(userIdParam) },
       select: { id: true },

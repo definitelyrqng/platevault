@@ -129,7 +129,7 @@ export default function CommentSection({
       </h2>
 
       {comments.length === 0 ? (
-        <p className="text-sm text-zinc-500 mb-5">No comments yet — be the first!</p>
+        <p className="text-sm text-zinc-500 mb-5">No comments yet - be the first!</p>
       ) : (
         <div className="space-y-4 mb-5">
           {comments.map((c) => (

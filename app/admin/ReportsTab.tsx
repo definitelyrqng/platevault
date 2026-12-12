@@ -78,7 +78,7 @@ export default async function ReportsTab({ rs, rc, rp, openCount }: { rs?: strin
 
       {rows.length === 0 ? (
         <div className="rounded-xl border border-dashed border-zinc-800 p-10 text-center text-sm text-zinc-500">
-          {status === "open" ? "No open reports. 🎉" : "Nothing here."}
+          {status === "open" ? "No open reports. " : "Nothing here."}
         </div>
       ) : (
         <ul className="space-y-3">

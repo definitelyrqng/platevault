@@ -14,7 +14,7 @@ async function getSessionUser() {
   return session.user;
 }
 
-// GET — fetch notifications for current user
+// GET - fetch notifications for current user
 export async function GET(req: Request) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -43,7 +43,7 @@ export async function GET(req: Request) {
   return NextResponse.json({ notifications });
 }
 
-// PATCH — mark all notifications as read
+// PATCH - mark all notifications as read
 export async function PATCH() {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

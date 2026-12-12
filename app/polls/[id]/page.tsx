@@ -103,7 +103,7 @@ export default async function PollPage({
   const pollTitle =
     poll.type === "YEARLY"
       ? `Plate of the Year ${poll.year}`
-      : `Plate of the Month — ${MONTH_NAMES[poll.month]} ${poll.year}`;
+      : `Plate of the Month - ${MONTH_NAMES[poll.month]} ${poll.year}`;
 
   // Sort nominees: winner first if closed, otherwise by upload likes
   const nominees = [...poll.nominees].sort((a, b) =>
@@ -135,7 +135,7 @@ export default async function PollPage({
                 ? "border-emerald-700 bg-emerald-950/40 text-emerald-400"
                 : "border-zinc-700 bg-zinc-900/40 text-zinc-400"
             }`}>
-              {isOpen ? "🟢 Open" : "🔒 Closed"}
+              {isOpen ? "Open" : "Closed"}
             </span>
           </div>
           <p className="mt-2 text-sm text-zinc-400">
@@ -147,7 +147,7 @@ export default async function PollPage({
             <p className="mt-1 text-xs text-indigo-400">Pick your favourite plate below. You get one vote!</p>
           )}
           {userVote && (
-            <p className="mt-1 text-xs text-zinc-500">You&apos;ve voted — results shown below.</p>
+            <p className="mt-1 text-xs text-zinc-500">You&apos;ve voted - results shown below.</p>
           )}
         </div>
       </div>
@@ -155,7 +155,6 @@ export default async function PollPage({
       {/* ─── Winner banner ─── */}
       {winner && !isOpen && (
         <div className="mb-8 rounded-2xl border border-yellow-700/50 bg-yellow-950/20 px-6 py-4 flex items-center gap-4">
-          <span className="text-3xl shrink-0">🏆</span>
           <div>
             <div className="text-sm font-semibold text-yellow-300">Winner</div>
             <div className="font-mono text-xl font-bold text-zinc-100">{winner.upload.plateText}</div>
@@ -193,7 +192,7 @@ export default async function PollPage({
             >
               {isWinner && (
                 <div className="absolute top-2.5 left-2.5 z-10 rounded-full bg-yellow-500 px-2 py-0.5 text-[10px] font-bold text-zinc-950">
-                  🏆 Winner
+                  Winner
                 </div>
               )}
 
@@ -211,12 +210,12 @@ export default async function PollPage({
                 <div>
                   <div className="font-mono text-lg font-bold tracking-widest text-zinc-100">{u.plateText}</div>
                   {carLabel && <div className="text-xs text-zinc-400 mt-0.5">{carLabel}</div>}
-                  {u.location && <div className="text-xs text-zinc-500 mt-0.5">📍 {u.location}</div>}
+                  {u.location && <div className="text-xs text-zinc-500 mt-0.5">{u.location}</div>}
                 </div>
 
                 <div className="text-xs text-zinc-600">♡ {u._count.likes} likes</div>
 
-                {/* Vote bar — shown after voting or when closed */}
+                {/* Vote bar - shown after voting or when closed */}
                 {showVoteCounts && (
                   <div className="space-y-1">
                     <div className="flex items-center justify-between text-xs">

@@ -22,7 +22,7 @@ interface Props {
 const IN = "w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm font-mono tracking-widest text-zinc-100 text-center uppercase outline-none focus:border-zinc-600 placeholder:text-zinc-700 placeholder:tracking-normal placeholder:font-sans placeholder:normal-case placeholder:text-center";
 const SEL = "w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm text-zinc-100 outline-none focus:border-zinc-600";
 
-/** Plate number input: pick the layout, then type — dashes and fixed letters fill in for you. */
+/** Plate number input: pick the layout, then type - dashes and fixed letters fill in for you. */
 export default function BulgariaPlateInput({ category, format, onFormatChange, onChange, variant, onVariantChange, onComplete }: Props) {
   const [text, setText] = useState("");
   const patterns = BULGARIA_PATTERNS[category] ?? [];
@@ -74,7 +74,7 @@ export default function BulgariaPlateInput({ category, format, onFormatChange, o
       <div>
         <div className="flex items-center justify-between mb-1.5">
           <p className="text-xs text-zinc-500">Plate text</p>
-          <span className="text-[10px] text-zinc-600 italic">{pattern ? "spaces and fixed letters fill in for you" : category === "military" ? "BA is filled in — type the digits" : "type the plate as it is"}</span>
+          <span className="text-[10px] text-zinc-600 italic">{pattern ? "spaces and fixed letters fill in for you" : category === "military" ? "BA is filled in - type the digits" : "type the plate as it is"}</span>
         </div>
         {patterns.length > 1 && (
           <div className="mb-2 flex gap-2">

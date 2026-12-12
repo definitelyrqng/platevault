@@ -7,13 +7,13 @@ import { useEffect, useState } from "react";
 type Tab = "spots" | "likes" | "countries";
 type User = { numericId: number; username: string; avatarUrl: string | null; value: number };
 
-const TABS: { id: Tab; label: string; emoji: string; unit: string }[] = [
-  { id: "spots",     label: "Most Spots",     emoji: "📷", unit: "spots" },
-  { id: "likes",     label: "Most Liked",     emoji: "♥",  unit: "likes" },
-  { id: "countries", label: "Globe Trotters", emoji: "🌍", unit: "countries" },
+const TABS: { id: Tab; label: string; unit: string }[] = [
+  { id: "spots",     label: "Most Spots",     unit: "spots" },
+  { id: "likes",     label: "Most Liked",      unit: "likes" },
+  { id: "countries", label: "Globe Trotters", unit: "countries" },
 ];
 
-const MEDAL = ["🥇", "🥈", "🥉"];
+const MEDAL = ["1", "2", "3"];
 
 function Initials({ username, avatarUrl }: { username: string; avatarUrl: string | null }) {
   if (avatarUrl) return <img src={avatarUrl} alt={username} className="h-10 w-10 rounded-full object-cover ring-1 ring-zinc-700 shrink-0" />;
@@ -42,7 +42,7 @@ export default function LeaderboardPage() {
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
       <div className="mx-auto max-w-2xl px-4 py-10">
-        <h1 className="text-3xl font-black text-zinc-50 mb-1.5">🏆 Leaderboard</h1>
+        <h1 className="text-3xl font-black text-zinc-50 mb-1.5">Leaderboard</h1>
         <p className="text-sm text-zinc-500 mb-8">The top spotters in the vault. Respect.</p>
 
         {/* Tab switcher */}
@@ -57,7 +57,7 @@ export default function LeaderboardPage() {
                   : "text-zinc-400 hover:text-zinc-200"
               }`}
             >
-              {t.emoji} {t.label}
+              {t.label}
             </button>
           ))}
         </div>
@@ -92,7 +92,7 @@ export default function LeaderboardPage() {
                   {/* Rank */}
                   <div className="w-7 text-center shrink-0">
                     {isTop3 ? (
-                      <span className="text-xl">{MEDAL[i]}</span>
+                      <span className="font-mono text-base font-bold tabular-nums text-zinc-300">{MEDAL[i]}</span>
                     ) : (
                       <span className="text-sm font-bold text-zinc-600">#{i + 1}</span>
                     )}
