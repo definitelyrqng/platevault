@@ -135,6 +135,37 @@ function buildResetHtml(opts: { username: string; resetUrl: string }): string {
 </html>`;
 }
 
+// ── Username changed by an administrator ──────────────────────────────────────
+
+const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+export async function sendUsernameChangedEmail(opts: { to: string; oldUsername: string; newUsername: string; reason?: string }): Promise<boolean> {
+  return sendEmail({
+    to: opts.to,
+    subject: "Your PlateVault username was changed",
+    html: `<!DOCTYPE html>
+<html lang="en"><body style="margin:0;padding:0;background:#09090b;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+  <div style="max-width:480px;margin:0 auto;padding:40px 16px;">
+    <p style="margin:0 0 24px;text-align:center;font-size:22px;font-weight:800;color:#e4e4e7;">Plate<span style="color:#0f8f63;">Vault</span></p>
+    <div style="background:#18181b;border:1px solid #27272a;border-radius:16px;padding:32px;">
+      <p style="margin:0 0 16px;font-size:20px;font-weight:700;color:#f4f4f5;">Your username was changed</p>
+      <p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#a1a1aa;">
+        An administrator changed your PlateVault username from <strong style="color:#f4f4f5;">@${esc(opts.oldUsername)}</strong>
+        to <strong style="color:#f4f4f5;">@${esc(opts.newUsername)}</strong>.
+      </p>
+      ${opts.reason ? `<p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#a1a1aa;">Reason: ${esc(opts.reason)}</p>` : ""}
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#a1a1aa;">
+        Your spots, likes and comments are all still there, and your password is unchanged. Sign in with your new username or your email address.
+      </p>
+    </div>
+    <p style="margin:24px 0 0;text-align:center;font-size:12px;color:#52525b;line-height:1.6;">
+      This is a no-reply address. Questions? Use <a href="https://platevault.app/contact" style="color:#0f8f63;">platevault.app/contact</a>.
+    </p>
+  </div>
+</body></html>`,
+  });
+}
+
 export function digestHtml({
   username,
   weekLabel,

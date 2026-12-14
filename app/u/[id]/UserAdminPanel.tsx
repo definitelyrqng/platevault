@@ -50,6 +50,12 @@ export default function UserAdminPanel({
   const [selectedRole, setSelectedRole] = useState(targetRole);
   const [savingRole, setSavingRole] = useState(false);
 
+  // Username state
+  const [newName, setNewName] = useState(targetUsername);
+  const [oldName, setOldName] = useState("");
+  const [renameReason, setRenameReason] = useState("");
+  const [renaming, setRenaming] = useState(false);
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -101,6 +107,26 @@ export default function UserAdminPanel({
     } finally { setSavingRole(false); }
   }
 
+  const noticeOnly = newName.trim() === targetUsername;
+
+  async function handleRename() {
+    setRenaming(true); clearMessages();
+    try {
+      const res = await fetch(`/api/admin/users/${targetId}/rename`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: newName.trim(), oldUsername: oldName.trim(), reason: renameReason }),
+      });
+      const data = await res.json();
+      if (!res.ok) { setError(data.error ?? "Failed."); return; }
+      const done = data.changed ? `Renamed to @${newName.trim()}.` : "Notice sent.";
+      if (data.emailed) setSuccess(`${done} Email sent.`);
+      else setError(`${done} The email could NOT be sent.`);
+      setOldName(""); setRenameReason("");
+      router.refresh();
+    } finally { setRenaming(false); }
+  }
+
   const canSetAdmin = actorRole === "SUPERADMIN";
   const roleOptions = canSetAdmin ? ROLE_OPTIONS : ROLE_OPTIONS.filter((r) => r.value !== "ADMIN");
 
@@ -138,6 +164,23 @@ export default function UserAdminPanel({
                 {savingRole ? "Saving…" : "Apply"}
               </button>
             </div>
+          </div>
+
+          {/* Username */}
+          <div className="space-y-2">
+            <div className="text-xs text-zinc-500 uppercase tracking-wider">Username</div>
+            <input value={newName} onChange={(e) => setNewName(e.target.value)} maxLength={20} aria-label="New username"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-zinc-600" />
+            {noticeOnly && (
+              <input value={oldName} onChange={(e) => setOldName(e.target.value)} maxLength={40} placeholder="Already changed it in the database? Old username"
+                className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-zinc-600" />
+            )}
+            <input value={renameReason} onChange={(e) => setRenameReason(e.target.value)} maxLength={300} placeholder="Reason (optional, included in the email)"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2 text-sm outline-none focus:border-zinc-600" />
+            <button onClick={handleRename} disabled={renaming || !newName.trim() || (noticeOnly && !oldName.trim())}
+              className="w-full rounded-xl bg-zinc-100 px-4 py-2 text-xs font-medium text-zinc-950 hover:bg-white disabled:opacity-40">
+              {renaming ? "Sending…" : noticeOnly ? "Send the email only" : "Rename and email them"}
+            </button>
           </div>
 
           {/* Ban */}
