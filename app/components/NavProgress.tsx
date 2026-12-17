@@ -56,8 +56,12 @@ export default function NavProgress() {
       // Safety net: if the client-side navigation never finishes (a stalled or blocked request, a stale
       // build after a deploy), load the page the normal way instead of leaving the click hanging.
       if (watchdog) clearTimeout(watchdog);
+      // Only step in if the page is still exactly where it was at the click: if you have since gone back,
+      // forward or clicked elsewhere, the page already changed and we must not pull you to the old target.
+      const from = location.pathname + location.search;
       watchdog = setTimeout(() => {
-        if (location.pathname + location.search !== url.pathname + url.search) location.assign(target);
+        watchdog = undefined;
+        if (location.pathname + location.search === from && from !== url.pathname + url.search) location.assign(target);
       }, 6000);
     }
 
@@ -70,11 +74,15 @@ export default function NavProgress() {
       router.prefetch(path);
     }
 
+    // any back/forward navigation (mouse side buttons, keyboard, browser buttons) cancels a pending fallback
+    const cancelWatchdog = () => { if (watchdog) { clearTimeout(watchdog); watchdog = undefined; } };
+    window.addEventListener("popstate", cancelWatchdog);
     document.addEventListener("click", onClick);
     document.addEventListener("mouseover", warm, { passive: true });
     document.addEventListener("touchstart", warm, { passive: true });
     return () => {
       if (watchdog) clearTimeout(watchdog);
+      window.removeEventListener("popstate", cancelWatchdog);
       document.removeEventListener("click", onClick);
       document.removeEventListener("mouseover", warm);
       document.removeEventListener("touchstart", warm);
