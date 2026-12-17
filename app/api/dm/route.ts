@@ -24,6 +24,7 @@ export async function GET(req: Request) {
 
   const { searchParams } = new URL(req.url);
   const withId = searchParams.get("with");
+  const after = Number(searchParams.get("after")) || 0;   // only messages newer than this numericId (used for live updates)
 
   if (withId) {
     // Conversation with a specific user
@@ -39,9 +40,10 @@ export async function GET(req: Request) {
           { senderId: user.id, receiverId: partner.id },
           { senderId: partner.id, receiverId: user.id },
         ],
+        ...(after ? { numericId: { gt: after } } : {}),
       },
-      orderBy: { createdAt: "asc" },
-      take: 100,
+      orderBy: { createdAt: after ? "asc" : "desc" },
+      take: after ? 200 : 100,
       select: {
         id: true,
         numericId: true,
@@ -51,6 +53,8 @@ export async function GET(req: Request) {
         createdAt: true,
       },
     }) as { id: string; numericId: number; content: string; senderId: string; readAt: Date | null; createdAt: Date }[];
+
+    if (!after) messages.reverse();   // newest 100, oldest first
 
     // Mark unread messages as read
     const unreadIds = messages
@@ -63,7 +67,11 @@ export async function GET(req: Request) {
       });
     }
 
-    return NextResponse.json({ partner, messages });
+    const [iBlocked, theyBlocked] = await Promise.all([
+      prisma.userBlock.findFirst({ where: { blockerId: user.id, blockedId: partner.id }, select: { id: true } }),
+      prisma.userBlock.findFirst({ where: { blockerId: partner.id, blockedId: user.id }, select: { id: true } }),
+    ]);
+    return NextResponse.json({ meId: user.id, partner, messages, blockedByMe: !!iBlocked, blockedMe: !!theyBlocked });
   }
 
   // Inbox: one entry per conversation partner, latest message
@@ -95,11 +103,13 @@ export async function GET(req: Request) {
   }[];
 
   // Build conversation list (dedupe by partner)
+  const myBlocks = new Set((await prisma.userBlock.findMany({ where: { blockerId: user.id }, select: { blockedId: true } })).map((b) => b.blockedId));
   const seen = new Set<string>();
   const conversations = [];
   for (const msg of allMessages) {
     const isMe = msg.senderId === user.id;
     const partnerId = isMe ? msg.receiverId : msg.senderId;
+    if (myBlocks.has(partnerId)) continue;
     const partner = isMe ? msg.receiver : msg.sender;
     if (!seen.has(partnerId)) {
       seen.add(partnerId);
@@ -116,6 +126,16 @@ export async function GET(req: Request) {
   }
 
   return NextResponse.json({ conversations });
+}
+
+// DELETE /api/dm?id=<numericId> - unsend one of your own messages
+export async function DELETE(req: Request) {
+  const user = await getUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const id = Number(new URL(req.url).searchParams.get("id"));
+  if (!Number.isInteger(id)) return NextResponse.json({ error: "Invalid message" }, { status: 400 });
+  const res = await prisma.directMessage.deleteMany({ where: { numericId: id, senderId: user.id } });
+  return NextResponse.json({ ok: res.count > 0 });
 }
 
 // POST /api/dm - send a message
@@ -141,6 +161,17 @@ export async function POST(req: Request) {
   });
   if (!receiver) return NextResponse.json({ error: "User not found" }, { status: 404 });
   if (receiver.id === user.id) return NextResponse.json({ error: "Cannot message yourself" }, { status: 400 });
+
+  const block = await prisma.userBlock.findFirst({
+    where: { OR: [{ blockerId: user.id, blockedId: receiver.id }, { blockerId: receiver.id, blockedId: user.id }] },
+    select: { blockerId: true },
+  });
+  if (block) {
+    return NextResponse.json(
+      { error: block.blockerId === user.id ? "You blocked this person. Unblock them to send a message." : "You can't message this person." },
+      { status: 403 },
+    );
+  }
 
   const message = await (prisma as any).directMessage.create({
     data: { senderId: user.id, receiverId: receiver.id, content: trimmed },

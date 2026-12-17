@@ -3,6 +3,7 @@ import { getCountryMeta } from "@/app/lib/countries";
 import PlateBadge from "@/app/components/PlateBadge";
 import { REPORT_CATEGORIES, reportCategory } from "@/app/lib/reports";
 import ReportActions from "./ReportActions";
+import MessageReportActions from "./MessageReportActions";
 
 const PER = 20;
 
@@ -46,6 +47,13 @@ export default async function ReportsTab({ rs, rc, rp, openCount }: { rs?: strin
       },
     }),
   ]);
+
+  const msgReports = await prisma.messageReport.findMany({
+    where: status === "all" ? {} : { status: status === "done" ? "DONE" : "OPEN" },
+    orderBy: { createdAt: "desc" },
+    take: 30,
+    select: { id: true, content: true, reason: true, status: true, createdAt: true, reporter: { select: { username: true, numericId: true } }, reportedUser: { select: { username: true, numericId: true } } },
+  });
 
   const countOf = new Map(byCat.map((r) => [r.category, r._count.id]));
   const pages = Math.max(1, Math.ceil(total / PER));
@@ -116,6 +124,32 @@ export default async function ReportsTab({ rs, rc, rp, openCount }: { rs?: strin
             );
           })}
         </ul>
+      )}
+
+      {msgReports.length > 0 && (
+        <div className="space-y-3 pt-2">
+          <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-500">Reported private messages</h3>
+          <ul className="space-y-3">
+            {msgReports.map((m) => (
+              <li key={m.id} className={`overflow-hidden rounded-xl border bg-zinc-900/40 ${m.status === "DONE" ? "border-zinc-800/60 opacity-70" : "border-zinc-800"}`}>
+                <div className="flex items-center justify-between gap-3 border-b border-zinc-800/70 bg-zinc-900/60 px-4 py-2 text-xs">
+                  <span className="font-semibold text-zinc-200">
+                    Message from <a href={`/u/${m.reportedUser.numericId}`} className="text-indigo-300 hover:underline">@{m.reportedUser.username}</a>
+                  </span>
+                  <span className="text-zinc-500">{ago(m.createdAt)}</span>
+                </div>
+                <div className="space-y-1.5 p-4">
+                  <p className="whitespace-pre-wrap break-words rounded-lg bg-zinc-950 p-3 text-sm text-zinc-200">{m.content}</p>
+                  <p className="text-xs text-zinc-500">
+                    Reported by <a href={`/u/${m.reporter.numericId}`} className="hover:underline">@{m.reporter.username}</a>
+                    {m.reason ? <> · {m.reason}</> : null}
+                  </p>
+                </div>
+                <div className="border-t border-zinc-800/70 px-4 py-2.5"><MessageReportActions id={m.id} status={m.status} /></div>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {pages > 1 && (
