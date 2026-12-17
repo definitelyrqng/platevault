@@ -368,6 +368,33 @@ export async function sendReport(opts: {
   }
 }
 
+/** A private message was reported: send the text to the moderation channel. */
+export async function sendMessageReport(opts: { reporterUsername: string; reportedUsername: string; content: string; reason: string }): Promise<boolean> {
+  const url = W.moderation ?? W.default;
+  if (!url) return false;
+  const body = JSON.stringify({
+    embeds: [{
+      title: "Private message reported",
+      color: C.red,
+      fields: [
+        { name: "Reporter", value: `@${opts.reporterUsername}`, inline: true },
+        { name: "Sent by",  value: `@${opts.reportedUsername}`, inline: true },
+        { name: "Message",  value: opts.content.slice(0, 900), inline: false },
+        { name: "Reason",   value: opts.reason || "No reason given", inline: false },
+        { name: "Admin",    value: "https://www.platevault.app/admin?tab=reports", inline: false },
+      ],
+      footer: { text: "PlateVault Report System" },
+      timestamp: new Date().toISOString(),
+    }],
+  });
+  try {
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // PROFILE
 // ─────────────────────────────────────────────────────────────────────────────
