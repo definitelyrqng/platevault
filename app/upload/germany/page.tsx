@@ -324,7 +324,7 @@ export default function GermanyUploadPage() {
   const plateText = useMemo(() => buildGermanyPlateText({
     category,
     regionCode,
-    plateSuffix: plateFormat === "moto-old" ? plateSuffix.slice(0, 3) : plateFormat === "moto" ? plateSuffix.slice(0, 4) : plateSuffix,
+    plateSuffix,
     date: category === "transit-5day" ? transitDate : category === "export" ? exportDate : undefined,
     exportCheckLetter: category === "export" ? exportCheckLetter : undefined,
     seasonStart: (category === "seasonal" || category === "seasonal-h" || category === "seasonal-electric") ? seasonStart : undefined,
@@ -491,8 +491,8 @@ export default function GermanyUploadPage() {
   const dinFormats     = GERMANY_PLATE_FORMATS.filter((f) => f.group === "din");
   const selectedCat = GERMANY_CATEGORIES.find((c) => c.id === category)!;
 
-  // motorcycle plates are short: the lower row holds 3 characters on the old plate and 4 on the new one, so the letters stay big
-  const maxSfx = plateFormat === "moto-old" ? Math.min(3, maxSuffixChars(regionCode)) : plateFormat === "moto" ? Math.min(4, maxSuffixChars(regionCode)) : maxSuffixChars(regionCode);
+  // motorcycle plates carry the full number too (e.g. M-JK 496): the lettering just gets narrower
+  const maxSfx = maxSuffixChars(regionCode);
 
   // plate kinds that are typed as district + letters + digits (+ E / H / a Wechsel number)
   const isFamily = ["regular", "din", "oldtimer", "seasonal", "seasonal-h", "seasonal-electric", "electric", "transferable"].includes(category);
