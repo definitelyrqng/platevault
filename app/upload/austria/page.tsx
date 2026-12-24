@@ -19,44 +19,40 @@ import Flag from "@/app/components/Flag";
 
 const { useUploadThing } = generateReactHelpers<OurFileRouter>();
 
-/* ─── Plate types (one flat, visual list) ─── */
-
-type PlateTypeDef = { id: string; category: AustriaCategoryId; label: string; hint: string; adminOnly?: boolean };
-
-/** Stored as "at-<category>-<format>" (see austriaData.ts). */
-const PLATE_TYPES: PlateTypeDef[] = [
-  { id: "at-regular-single-euroband",     category: "regular",         label: "Standard",         hint: "Single line, euroband" },
-  { id: "at-regular-double-euroband",     category: "regular",         label: "Two-line",         hint: "District above digits" },
-  { id: "at-regular-single-no-euroband",  category: "regular",         label: "No euroband",      hint: "Single line" },
-  { id: "at-regular-double-no-euroband",  category: "regular",         label: "Two-line, no euro", hint: "Square plate" },
-  { id: "at-vanity-single-euroband",      category: "vanity",          label: "Vanity",           hint: "Wunschkennzeichen, e.g. W-BMW3" },
-  { id: "at-electric-single-euroband",    category: "electric",        label: "Electric",         hint: "Electric vehicles" },
-  { id: "at-electric-vanity-single-euroband", category: "electric-vanity", label: "Electric vanity", hint: "Electric, e.g. W-AYA7" },
-  { id: "at-regular-repeater",            category: "regular",         label: "Repeater",         hint: "Red repeater plate" },
-  { id: "at-official-single-no-euroband", category: "official",        label: "Official",         hint: "Police, army, post…" },
-  { id: "at-diplomatic-single-euroband",  category: "diplomatic",      label: "Diplomatic",       hint: "e.g. WD-56" },
-  { id: "at-export-single-no-euroband",   category: "export",          label: "Export transit",   hint: "Green, single line" },
-  { id: "at-export-double-no-euroband",   category: "export",          label: "Export two-line",  hint: "Green, two rows" },
-  { id: "at-provisional-single-no-euroband", category: "provisional",  label: "Provisional",      hint: "Blue, red band" },
-  { id: "at-provisional-double-no-euroband", category: "provisional",  label: "Provisional two-line", hint: "Blue, two rows" },
-  { id: "at-dealer-single-no-euroband",   category: "dealer",          label: "Dealer",           hint: "W-1DSJ or vanity" },
-  { id: "at-dealer-double-no-euroband",   category: "dealer",          label: "Dealer two-line",  hint: "Blue, two rows" },
-  { id: "at-1947-single-no-euroband",     category: "1947",            label: "1947 system",      hint: "Single line, e.g. K 146.804" },
-  { id: "at-1947-double-no-euroband",     category: "1947",            label: "1947 two-line",    hint: "Square plate" },
-  { id: "at-dealer-1947-single-no-euroband", category: "dealer-1947",  label: "Dealer 1947",      hint: "1947 dealer" },
-];
-
 /** True when this type's artwork is a tall two-line plate (so it needs a bigger preview). */
 function isSquarish(plateType: string) {
   const art = plateArtFor("austria", plateType);
   return !!art && art.w / art.h < 3;
 }
 
-/** Tile preview size by plate shape: tall plates bigger, long ones smaller. */
-function tileSize(plateType: string): "sm" | "md" | "xl" {
-  const art = plateArtFor("austria", plateType);
-  const r = art ? art.w / art.h : 5;
-  return r < 2 ? "xl" : r < 3 ? "md" : "sm";
+/** The picker works like the German one: one tile per kind of plate, the row layout and euroband go under "Plate options". */
+type Tile = { id: string; label: string; desc: string; category: AustriaCategoryId; group: "common" | "special" | "trade" | "historic"; types: string[] };
+const TILES: Tile[] = [
+  { id: "regular", label: "Standard", desc: "The everyday plate: district, letters and digits. Single or two-line, with or without the euroband.", category: "regular", group: "common",
+    types: ["at-regular-single-euroband", "at-regular-double-euroband", "at-regular-single-no-euroband", "at-regular-double-no-euroband"] },
+  { id: "vanity", label: "Vanity", desc: "Wunschkennzeichen with your own letters, e.g. W-BMW3.", category: "vanity", group: "common", types: ["at-vanity-single-euroband"] },
+  { id: "electric", label: "Electric", desc: "Electric vehicles (green details).", category: "electric", group: "common", types: ["at-electric-single-euroband"] },
+  { id: "electric-vanity", label: "Electric vanity", desc: "Electric vehicle with a vanity plate, e.g. W-AYA7.", category: "electric-vanity", group: "common", types: ["at-electric-vanity-single-euroband"] },
+  { id: "repeater", label: "Repeater", desc: "Red repeater plate (Wiederholungskennzeichen) for the second set on racks and trailers.", category: "regular", group: "common", types: ["at-regular-repeater"] },
+  { id: "official", label: "Official", desc: "Police, army, post and other authorities.", category: "official", group: "common", types: ["at-official-single-no-euroband"] },
+  { id: "diplomatic", label: "Diplomatic", desc: "Embassies and diplomats, e.g. WD-56.", category: "diplomatic", group: "special", types: ["at-diplomatic-single-euroband"] },
+  { id: "dealer", label: "Dealer", desc: "Blue dealer plates, e.g. W-1DSJ or a vanity one.", category: "dealer", group: "trade", types: ["at-dealer-single-no-euroband", "at-dealer-double-no-euroband"] },
+  { id: "export", label: "Export transit", desc: "Green transit plates for vehicles leaving the country.", category: "export", group: "trade", types: ["at-export-single-no-euroband", "at-export-double-no-euroband"] },
+  { id: "provisional", label: "Provisional", desc: "Blue plate with a red band for temporary registration.", category: "provisional", group: "trade", types: ["at-provisional-single-no-euroband", "at-provisional-double-no-euroband"] },
+  { id: "1947", label: "1947 system", desc: "The old numbering from 1947, e.g. K 146.804.", category: "1947", group: "historic", types: ["at-1947-single-no-euroband", "at-1947-double-no-euroband"] },
+  { id: "dealer-1947", label: "Dealer 1947", desc: "Old-style dealer plate from the 1947 system.", category: "dealer-1947", group: "historic", types: ["at-dealer-1947-single-no-euroband"] },
+];
+const TILE_GROUPS = [
+  { id: "special", label: "Special" },
+  { id: "trade", label: "Trade & temporary" },
+  { id: "historic", label: "Historic" },
+] as const;
+const COMMON_TILES = TILES.filter((t) => t.group === "common");
+
+/** "at-regular-double-no-euroband" → { rows: "double", euro: false } (the repeater has one fixed look). */
+function parseVariant(id: string): { rows: "single" | "double"; euro: boolean } {
+  const m = id.match(/-(single|double)-(euroband|no-euroband)$/);
+  return m ? { rows: m[1] as "single" | "double", euro: m[2] === "euroband" } : { rows: "single", euro: true };
 }
 
 const MAX_SIZE_MB = 8;
@@ -93,7 +89,10 @@ function StepTitle({ n, title, done, children }: { n: number; title: string; don
 export default function AustriaUploadPage() {
   const router = useRouter();
 
-  const [plateTypeId, setPlateTypeId] = useState<string>(PLATE_TYPES[0].id);
+  const [tileId, setTileId] = useState<string>("regular");
+  const [rows, setRows] = useState<"single" | "double">("single");
+  const [euro, setEuro] = useState(true);
+  const [moreTypes, setMoreTypes] = useState(false);
   const [plateText, setPlateText] = useState("");
   const [location, setLocation] = useState("");
   const [plateRegion, setPlateRegion] = useState("");
@@ -135,12 +134,21 @@ export default function AustriaUploadPage() {
     }
   }, [multiSpotWarning]);
 
-  const [isAdmin, setIsAdmin] = useState(false);
-  useEffect(() => {
-    fetch("/api/users/me/profile").then((r) => r.json()).then((d) => setIsAdmin(["SUPERADMIN", "ADMIN"].includes(d.user?.role))).catch(() => {});
-  }, []);
-
-  const selectedType = PLATE_TYPES.find((p) => p.id === plateTypeId) ?? PLATE_TYPES[0];
+  const tile = TILES.find((t) => t.id === tileId) ?? TILES[0];
+  const variants = tile.types.map((id) => ({ id, ...parseVariant(id) }));
+  const rowChoices = [...new Set(variants.map((v) => v.rows))];
+  const euroChoices = [...new Set(variants.map((v) => v.euro))];
+  const chosen = variants.find((v) => v.rows === rows && v.euro === euro) ?? variants.find((v) => v.rows === rows) ?? variants.find((v) => v.euro === euro) ?? variants[0];
+  const plateTypeId = chosen.id;
+  const selectedType = { id: plateTypeId, category: tile.category, label: tile.label };
+  const optionsSummary = [rowChoices.length > 1 ? (chosen.rows === "double" ? "Two-line" : "Single-line") : "", euroChoices.length > 1 ? (chosen.euro ? "euroband" : "no euroband") : ""].filter(Boolean).join(" · ");
+  function pickTile(id: string) {
+    setTileId(id);
+    const t = TILES.find((x) => x.id === id)!;
+    const vs = t.types.map(parseVariant);
+    if (!vs.some((v) => v.rows === rows)) setRows(vs[0].rows);
+    if (!vs.some((v) => v.euro === euro)) setEuro(vs[0].euro);
+  }
 
   // Live plate preview - debounced so typing doesn't request an image per keystroke
   const [previewText, setPreviewText] = useState("");
@@ -327,26 +335,50 @@ export default function AustriaUploadPage() {
             {/* ── 1. Plate type - visual picker ── */}
             <section className="rounded-2xl border border-zinc-800 bg-zinc-900/40 p-5 sm:p-6">
               <StepTitle n={1} title="Which plate is it?" done />
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">
-                {PLATE_TYPES.filter((t) => !t.adminOnly || isAdmin || plateTypeId === t.id).map((t) => {
-                  const active = plateTypeId === t.id;
+              {(() => {
+                const tileButton = (t: Tile) => {
+                  const active = tileId === t.id;
                   return (
-                    <button key={t.id} type="button" onClick={() => setPlateTypeId(t.id)} aria-pressed={active}
+                    <button key={t.id} type="button" onClick={() => pickTile(t.id)} aria-pressed={active}
                       className={`group flex flex-col items-center gap-2 rounded-xl border p-3 text-center transition-all ${
                         active ? "border-indigo-500 bg-indigo-600/10 ring-1 ring-indigo-500/50" : "border-zinc-800 bg-zinc-950/50 hover:border-zinc-600"
                       }`}>
-                      <span className="block h-[92px] w-full overflow-hidden text-center leading-[92px]">
-                        {/* two-line plates are tall and narrow - show them bigger so they read */}
-                        <PlateBadge country="austria" text={austriaExample(t.category)} plateType={t.id} size={tileSize(t.id)} />
+                      <span className="block h-[64px] w-full overflow-hidden text-center leading-[64px]">
+                        <PlateBadge country="austria" text={austriaExample(t.category)} plateType={t.types[0]} size="sm" />
                       </span>
-                      <span>
-                        <span className={`block text-sm font-medium ${active ? "text-white" : "text-zinc-300"}`}>{t.label}</span>
-                        <span className="block text-[11px] text-zinc-500">{t.hint}</span>
-                      </span>
+                      <span className={`block text-sm font-medium ${active ? "text-white" : "text-zinc-300"}`}>{t.label}</span>
                     </button>
                   );
-                })}
-              </div>
+                };
+                const restCount = TILES.length - COMMON_TILES.length;
+                return (
+                  <div className="space-y-4">
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{COMMON_TILES.map(tileButton)}</div>
+                    <button type="button" onClick={() => setMoreTypes((o) => !o)} aria-expanded={moreTypes}
+                      className="rounded-lg border border-zinc-700 bg-zinc-900 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:border-indigo-500 hover:text-white">
+                      {moreTypes ? "Fewer plate types ↑" : `More plate types (${restCount}) ↓`}
+                      {!moreTypes && tile.group !== "common" && <span className="ml-2 text-xs text-indigo-300">· {tile.label} selected</span>}
+                    </button>
+                    {moreTypes && (
+                      <div className="space-y-5">
+                        {TILE_GROUPS.map((g) => {
+                          const ts = TILES.filter((t) => t.group === g.id);
+                          if (!ts.length) return null;
+                          return (
+                            <div key={g.id}>
+                              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-600">{g.label}</p>
+                              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-4">{ts.map(tileButton)}</div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+              <p className="mt-4 text-xs leading-relaxed text-zinc-500">
+                <strong className="text-zinc-300">{tile.label}:</strong> {tile.desc}
+              </p>
             </section>
 
             {/* ── 2. Plate number + live preview ── */}
@@ -364,6 +396,48 @@ export default function AustriaUploadPage() {
               </div>
               <AustriaPlateInput category={selectedType.category} onChange={onPlateChange} />
               <p className="mt-2 text-xs text-zinc-500">Pick the district first - the plate preview updates with the right coat of arms.</p>
+
+              {(rowChoices.length > 1 || euroChoices.length > 1) && (
+                <details className="group mt-5 rounded-xl border border-zinc-800 bg-zinc-950/40">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm [&::-webkit-details-marker]:hidden">
+                    <span className="font-medium text-zinc-200">Plate options</span>
+                    <span className="flex min-w-0 items-center gap-2 text-xs text-zinc-500">
+                      <span className="truncate">{optionsSummary}</span>
+                      <span className="transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
+                    </span>
+                  </summary>
+                  <div className="space-y-5 border-t border-zinc-800 px-4 py-4">
+                    {rowChoices.length > 1 && (
+                      <div>
+                        <span className="mb-2 block text-sm text-zinc-300">Format</span>
+                        <div className="grid grid-cols-2 gap-2">
+                          {([["single", "Single-line", "One row, most common"], ["double", "Two-line", "District above the digits"]] as const).filter(([id]) => rowChoices.includes(id)).map(([id, label, desc]) => (
+                            <button key={id} type="button" onClick={() => setRows(id)}
+                              className={`rounded-xl border px-3 py-2 text-left text-sm transition-all ${chosen.rows === id ? "border-indigo-600 bg-indigo-950/50 text-indigo-200" : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-600"}`}>
+                              <div className="font-medium">{label}</div>
+                              <div className="mt-0.5 text-xs text-zinc-500">{desc}</div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {euroChoices.length > 1 && (
+                      <div>
+                        <span className="mb-2 block text-sm text-zinc-300">Euroband</span>
+                        <div className="grid grid-cols-2 gap-2">
+                          {([[true, "With euroband", "Blue EU strip on the left"], [false, "No euroband", "Plain plate, older style"]] as const).map(([val, label, desc]) => (
+                            <button key={String(val)} type="button" onClick={() => setEuro(val)}
+                              className={`rounded-xl border px-3 py-2 text-left text-sm transition-all ${chosen.euro === val ? "border-indigo-600 bg-indigo-950/50 text-indigo-200" : "border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-600"}`}>
+                              <div className="font-medium">{label}</div>
+                              <div className="mt-0.5 text-xs text-zinc-500">{desc}</div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </details>
+              )}
             </section>
 
             {/* ── 4. Where & what ── */}
@@ -436,7 +510,7 @@ export default function AustriaUploadPage() {
               <div className="mt-2 text-center text-sm text-zinc-300">
                 {[brand, model].filter(Boolean).join(" ") || <span className="text-zinc-600">Vehicle (optional)</span>}
               </div>
-              <div className="mt-0.5 text-center text-xs text-zinc-500">{selectedType.label}{location.trim() && ` · ${locationOf(location)}`}</div>
+              <div className="mt-0.5 text-center text-xs text-zinc-500">{tile.label}{location.trim() && ` · ${locationOf(location)}`}</div>
 
               <ul className="mt-4 space-y-1.5 border-t border-zinc-800 pt-4 text-sm">
                 {[
