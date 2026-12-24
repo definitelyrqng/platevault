@@ -222,7 +222,7 @@ export default function GermanyUploadPage() {
   const [moreTypes, setMoreTypes] = useState(false);          // the less common plate types
   const [plateFormat, setPlateFormat] = useState("single");
   // inspection sticker (HU) on the plate: its year (= colour), or none on front plates
-  const [huYear, setHuYear] = useState("25");
+  const [huYear, setHuYear] = useState("26");
   const [frontPlate, setFrontPlate] = useState(false);
   const [noSeals, setNoSeals] = useState(false);               // no seals and stickers on the plate
   const [shortPlate, setShortPlate] = useState(false);         // shortened plate (standard single row only): cut to the length of the registration
