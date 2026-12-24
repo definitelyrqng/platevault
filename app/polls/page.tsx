@@ -1,4 +1,5 @@
 import { prisma } from "@/app/lib/prisma";
+import { maybeOpenPolls } from "@/app/lib/pollTrigger";
 import Flag from "@/app/components/Flag";
 import { COUNTRY_META, getCountryMeta } from "@/app/lib/countries";
 
@@ -21,6 +22,7 @@ function timeLeft(d: Date) {
 }
 
 async function getPolls() {
+  await maybeOpenPolls();
   const now = new Date();
   const polls = await prisma.poll.findMany({
     orderBy: [{ closesAt: "desc" }, { createdAt: "desc" }],
