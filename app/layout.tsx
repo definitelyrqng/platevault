@@ -6,6 +6,7 @@ import ThemeProvider from "./components/ThemeProvider";
 import AnnouncementBanner from "./components/AnnouncementBanner";
 import MaintenanceBanner from "./components/MaintenanceBanner";
 import BirthdayCountdown from "./components/BirthdayCountdown";
+import ChristmasMode from "./components/ChristmasMode";
 import NavProgress from "./components/NavProgress";
 import ChunkReload from "./components/ChunkReload";
 import SurveyBar from "./components/SurveyBar";
@@ -81,6 +82,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <AuthProvider user={me} unread={unread}>
           <MaintenanceBanner />
           <AnnouncementBanner {...announcement} />
+          <ChristmasMode />
           <SurveyBar />
           <NavProgress />
         <ChunkReload />
