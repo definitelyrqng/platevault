@@ -71,6 +71,21 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   };
 }
 
+const ICON_PATHS: Record<string, string> = {
+  camera: "M4 8h3l1.5-2h7L17 8h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
+  layers: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17.5l9 5 9-5",
+  globe: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+  compass: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z",
+  vote: "M5 4h14v16H5zM9 12l2 2 4-4",
+  heart: "M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z",
+  star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",
+};
+function AchievementIcon({ name }: { name: string }) {
+  const d = ICON_PATHS[name];
+  if (!d) return <>{name}</>;   // "100" / "500": shown as text
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
+}
+
 export default async function UserProfilePage({
   params,
   searchParams,
@@ -165,15 +180,15 @@ export default async function UserProfilePage({
   const likes = likesAgg._count._all;
   type Achievement = { icon: string; label: string; desc: string; have: number; goal: number };
   const ACHIEVEMENTS: Achievement[] = [
-    { icon: "", label: "First Spot",     desc: "Upload your first plate",       have: totalSpots,       goal: 1 },
-    { icon: "", label: "Ten Spots",      desc: "Upload 10 plates",              have: totalSpots,       goal: 10 },
-    { icon: "", label: "Century",        desc: "Upload 100 plates",             have: totalSpots,       goal: 100 },
-    { icon: "", label: "Half Thousand",  desc: "Upload 500 plates",             have: totalSpots,       goal: 500 },
-    { icon: "", label: "Globe Trotter",  desc: "Spot plates from 3 countries",  have: countriesSpotted, goal: 3 },
-    { icon: "10", label: "World Explorer", desc: "Spot plates from 10 countries", have: countriesSpotted, goal: 10 },
-    { icon: "", label: "Voter",          desc: "Cast your first poll vote",     have: pollVoteCount,    goal: 1 },
-    { icon: "", label: "Crowd Pleaser",  desc: "Receive 50 likes",              have: likes,            goal: 50 },
-    { icon: "", label: "Fan Favourite",  desc: "Receive 500 likes",             have: likes,            goal: 500 },
+    { icon: "camera", label: "First Spot",     desc: "Upload your first plate",       have: totalSpots,       goal: 1 },
+    { icon: "layers", label: "Ten Spots",      desc: "Upload 10 plates",              have: totalSpots,       goal: 10 },
+    { icon: "100", label: "Century",        desc: "Upload 100 plates",             have: totalSpots,       goal: 100 },
+    { icon: "500", label: "Half Thousand",  desc: "Upload 500 plates",             have: totalSpots,       goal: 500 },
+    { icon: "globe", label: "Globe Trotter",  desc: "Spot plates from 3 countries",  have: countriesSpotted, goal: 3 },
+    { icon: "compass", label: "World Explorer", desc: "Spot plates from 10 countries", have: countriesSpotted, goal: 10 },
+    { icon: "vote", label: "Voter",          desc: "Cast your first poll vote",     have: pollVoteCount,    goal: 1 },
+    { icon: "heart", label: "Crowd Pleaser",  desc: "Receive 50 likes",              have: likes,            goal: 50 },
+    { icon: "star", label: "Fan Favourite",  desc: "Receive 500 likes",             have: likes,            goal: 500 },
   ];
   const earnedCount = ACHIEVEMENTS.filter((x) => x.have >= x.goal).length;
 
@@ -365,7 +380,7 @@ export default async function UserProfilePage({
                 const earned = x.have >= x.goal;
                 return (
                   <li key={x.label} className="flex items-center gap-3">
-                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg border font-mono text-xs font-bold tabular-nums ${earned ? "border-indigo-700/60 bg-indigo-950/40" : "border-zinc-800 bg-zinc-950/50 opacity-50 grayscale"}`}>{x.icon}</span>
+                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg border font-mono text-xs font-bold tabular-nums ${earned ? "border-indigo-700/60 bg-indigo-950/40 text-indigo-300" : "border-zinc-800 bg-zinc-950/50 text-zinc-400 opacity-50 grayscale"}`}><AchievementIcon name={x.icon} /></span>
                     <div className="min-w-0 flex-1">
                       <p className={`truncate text-sm font-medium ${earned ? "text-zinc-100" : "text-zinc-400"}`}>{x.label}</p>
                       <p className="truncate text-xs text-zinc-600">{x.desc}</p>
