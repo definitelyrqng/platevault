@@ -1,8 +1,9 @@
 "use client";
 
 import { roleLabel } from "@/app/lib/roles";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
 import CompanyPicker from "@/app/components/CompanyPicker";
 import TagPicker from "@/app/components/TagPicker";
 import { COUNTRY_META } from "@/app/lib/countries";
@@ -25,7 +26,7 @@ type Row = { id: number; name: string; gapBefore?: boolean };
 
 const COUNTRIES = Object.entries(COUNTRY_META).map(([slug, m]) => ({ slug, name: m.name })).sort((a, b) => a.name.localeCompare(b.name));
 
-const INPUT = "h-9 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 text-sm text-zinc-100 outline-none transition-colors placeholder:text-zinc-600 focus:border-indigo-500 disabled:opacity-40";
+const INPUT = "h-10 w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none transition-colors placeholder:text-zinc-600 focus:border-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-500/40 disabled:opacity-40";
 const LABEL = "mb-1 block text-[11px] font-medium uppercase tracking-wide text-zinc-500";
 
 function Btn({ children, onClick, tone = "default", disabled, active }: {
@@ -41,6 +42,15 @@ function Btn({ children, onClick, tone = "default", disabled, active }: {
       className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-colors disabled:opacity-40 ${tones[tone]} ${active ? "bg-zinc-800 ring-1 ring-zinc-600" : ""}`}>
       {children}
     </button>
+  );
+}
+
+function Group({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <fieldset className="rounded-xl border border-zinc-800 bg-zinc-950/40 p-4">
+      <legend className="px-1.5 text-sm font-semibold text-zinc-100">{title}{hint && <span className="ml-2 text-xs font-normal text-zinc-500">{hint}</span>}</legend>
+      <div className="mt-1 space-y-4">{children}</div>
+    </fieldset>
   );
 }
 
@@ -60,6 +70,9 @@ export default function SpotModPanel({ uploadId, role, initial, initialHidden }:
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const dirty = JSON.stringify(f) !== JSON.stringify(initial);
 
   // Catalog (brand → model → generation) is only loaded when the edit form opens
   const [brands, setBrands] = useState<Row[]>([]);
@@ -82,8 +95,33 @@ export default function SpotModPanel({ uploadId, role, initial, initialHidden }:
 
   function flash(ok: boolean, text: string) {
     setMsg({ ok, text });
-    setTimeout(() => setMsg((m) => (m?.text === text ? null : m)), 3000);
+    setTimeout(() => setMsg((m) => (m?.text === text ? null : m)), ok ? 3000 : 8000);
   }
+  function closeEdit() {
+    if (dirty && !window.confirm("Discard your changes?")) return;
+    setF(initial); setView(null); setMsg(null);
+  }
+
+  // The edit window: Esc closes it, Tab stays inside, the page behind doesn't scroll, focus goes back to the button afterwards
+  useEffect(() => {
+    if (view !== "edit") return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialogRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { e.stopPropagation(); closeEdit(); return; }
+      if (e.key !== "Tab" || !dialogRef.current) return;
+      const els = [...dialogRef.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter((x) => x.offsetParent !== null);
+      if (!els.length) return;
+      const first = els[0], last = els[els.length - 1];
+      if (e.shiftKey && (document.activeElement === first || document.activeElement === dialogRef.current)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; triggerRef.current?.focus(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [view]);
+
   const open = (v: View) => { setView((cur) => (cur === v ? null : v)); setReason(""); setMsg(null); };
 
   async function call(url: string, method: string, body?: unknown) {
@@ -151,7 +189,10 @@ export default function SpotModPanel({ uploadId, role, initial, initialHidden }:
         {hidden
           ? <Btn tone="good" onClick={() => toggleHidden(false)} disabled={busy}>↑ Restore</Btn>
           : <Btn onClick={() => open("hide")} active={view === "hide"}>↓ Hide</Btn>}
-        <Btn onClick={() => open("edit")} active={view === "edit"}>{canEdit ? "Edit spot" : "# Edit tags"}</Btn>
+        <button type="button" ref={triggerRef} onClick={() => open("edit")} aria-haspopup="dialog"
+          className="rounded-lg border border-indigo-700/60 bg-indigo-600/15 px-3 py-2 text-xs font-semibold text-indigo-200 transition-colors hover:bg-indigo-600/25">
+          {canEdit ? "Edit spot" : "Edit tags"}
+        </button>
         {canEdit && <Btn tone="danger" onClick={() => open("delete")} active={view === "delete"}>Delete</Btn>}
         {msg && <span className={`ml-auto self-center text-xs ${msg.ok ? "text-emerald-400" : "text-red-400"}`}>{msg.ok ? "✓ " : "✗ "}{msg.text}</span>}
       </div>
@@ -171,62 +212,92 @@ export default function SpotModPanel({ uploadId, role, initial, initialHidden }:
         </div>
       )}
 
-      {/* Edit */}
-      {view === "edit" && (
-        <div className="space-y-4 border-t border-zinc-800 px-4 py-4">
-          {canEdit && (
-            <>
-              <PlateEditor canMove value={{ country: f.country, plateType: f.plateType, plateText: f.plateText, plateRegion: f.plateRegion }}
-                onChange={(p) => setF((s) => ({ ...s, ...p }))} />
-
-              <label className="block"><span className={LABEL}>Location</span>
-                <input className={INPUT} value={f.location} maxLength={120} onChange={(e) => set("location", e.target.value)} placeholder="City or area" /></label>
-
-              <div className="grid grid-cols-3 gap-3">
-                <label><span className={LABEL}>Brand</span>
-                  <select className={INPUT} value={f.brand} onChange={(e) => setF((s) => ({ ...s, brand: e.target.value, model: "", generation: "" }))}>
-                    <option value="">—</option>
-                    {f.brand && !brands.some((b) => b.name === f.brand) && <option value={f.brand}>{f.brand}</option>}
-                    {brands.map((b) => <option key={b.id} value={b.name}>{b.name}</option>)}
-                  </select></label>
-                <label><span className={LABEL}>Model</span>
-                  <select className={INPUT} value={f.model} disabled={!f.brand} onChange={(e) => setF((s) => ({ ...s, model: e.target.value, generation: "" }))}>
-                    <option value="">—</option>
-                    {f.model && !models.some((m) => m.name === f.model) && <option value={f.model}>{f.model}</option>}
-                    {models.map((m) => <option key={m.id} value={m.name}>{m.name}</option>)}
-                  </select></label>
-                <label><span className={LABEL}>Generation</span>
-                  <select className={INPUT} value={f.generation} disabled={!f.model} onChange={(e) => set("generation", e.target.value)}>
-                    <option value="">—</option>
-                    {f.generation && !gens.some((g) => g.name === f.generation) && <option value={f.generation}>{f.generation}</option>}
-                    {gens.map((g) => [g.gapBefore ? <option key={"gap" + g.id} disabled>{" "}</option> : null, <option key={g.id} value={g.name}>{g.name}</option>])}
-                  </select></label>
+      {/* Edit - opens in a window with the fields sorted into sections */}
+      {view === "edit" && createPortal(
+        <div className="fixed inset-0 z-[300] flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-6" onMouseDown={(e) => { if (e.target === e.currentTarget) closeEdit(); }}>
+          <div ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="spot-edit-title" tabIndex={-1}
+            className="flex max-h-[100dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl border border-zinc-800 bg-zinc-900 shadow-2xl outline-none sm:max-h-[90vh] sm:rounded-2xl">
+            <header className="flex items-center gap-3 border-b border-zinc-800 px-5 py-4">
+              <div className="min-w-0 flex-1">
+                <h2 id="spot-edit-title" className="text-base font-semibold text-zinc-50">{canEdit ? "Edit spot" : "Edit tags"}</h2>
+                <p className="truncate text-xs text-zinc-500">{initial.plateText || "Plate"} · {COUNTRY_META[initial.country]?.name ?? initial.country}{canEdit ? "" : " · moderators can change tags only"}</p>
               </div>
+              {dirty && <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-300">Unsaved changes</span>}
+              <button type="button" onClick={closeEdit} aria-label="Close without saving"
+                className="grid h-9 w-9 place-items-center rounded-lg text-zinc-400 transition-colors hover:bg-zinc-800 hover:text-white focus-visible:ring-2 focus-visible:ring-indigo-500/60">
+                <svg width="14" height="14" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M1 1l10 10M11 1L1 11" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" /></svg>
+              </button>
+            </header>
 
-              <div className="grid grid-cols-3 gap-3">
-                <label><span className={LABEL}>Trim</span><input className={INPUT} value={f.trim} maxLength={60} onChange={(e) => set("trim", e.target.value)} /></label>
-                <label><span className={LABEL}>Badge</span><input className={INPUT} value={f.badge} maxLength={30} onChange={(e) => set("badge", e.target.value)} /></label>
-                <label><span className={LABEL}>Colour</span><input className={INPUT} value={f.color} maxLength={60} onChange={(e) => set("color", e.target.value)} /></label>
-              </div>
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-5 py-5">
+              {canEdit && (
+                <>
+                  <Group title="Plate" hint="country, type and number">
+                    <PlateEditor canMove value={{ country: f.country, plateType: f.plateType, plateText: f.plateText, plateRegion: f.plateRegion }}
+                      onChange={(p) => setF((s) => ({ ...s, ...p }))} />
+                  </Group>
 
-              <div><span className={LABEL}>Transport company</span>
-                <CompanyPicker value={f.companyId} onChange={(id) => set("companyId", id)} /></div>
+                  <Group title="The spot" hint="where it was and what was said">
+                    <label className="block"><span className={LABEL}>Location</span>
+                      <input className={INPUT} value={f.location} maxLength={120} onChange={(e) => set("location", e.target.value)} placeholder="City or area" /></label>
+                    <label className="block"><span className={LABEL}>Description <span className="normal-case text-zinc-600">{f.description.length}/1000</span></span>
+                      <textarea className={`${INPUT} h-auto resize-y py-2`} rows={3} maxLength={1000} value={f.description} onChange={(e) => set("description", e.target.value)} /></label>
+                  </Group>
 
-              <label className="block"><span className={LABEL}>Description <span className="normal-case text-zinc-600">{f.description.length}/1000</span></span>
-                <textarea className={`${INPUT} h-auto resize-none py-2`} rows={3} maxLength={1000} value={f.description} onChange={(e) => set("description", e.target.value)} /></label>
-            </>
-          )}
+                  <Group title="Vehicle" hint="brand, model and looks">
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <label><span className={LABEL}>Brand</span>
+                        <select className={INPUT} value={f.brand} onChange={(e) => setF((s) => ({ ...s, brand: e.target.value, model: "", generation: "" }))}>
+                          <option value="">—</option>
+                          {f.brand && !brands.some((b) => b.name === f.brand) && <option value={f.brand}>{f.brand}</option>}
+                          {brands.map((b) => <option key={b.id} value={b.name}>{b.name}</option>)}
+                        </select></label>
+                      <label><span className={LABEL}>Model</span>
+                        <select className={INPUT} value={f.model} disabled={!f.brand} onChange={(e) => setF((s) => ({ ...s, model: e.target.value, generation: "" }))}>
+                          <option value="">—</option>
+                          {f.model && !models.some((m) => m.name === f.model) && <option value={f.model}>{f.model}</option>}
+                          {models.map((m) => <option key={m.id} value={m.name}>{m.name}</option>)}
+                        </select></label>
+                      <label><span className={LABEL}>Generation</span>
+                        <select className={INPUT} value={f.generation} disabled={!f.model} onChange={(e) => set("generation", e.target.value)}>
+                          <option value="">—</option>
+                          {f.generation && !gens.some((g) => g.name === f.generation) && <option value={f.generation}>{f.generation}</option>}
+                          {gens.map((g) => [g.gapBefore ? <option key={"gap" + g.id} disabled>{" "}</option> : null, <option key={g.id} value={g.name}>{g.name}</option>])}
+                        </select></label>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-3">
+                      <label><span className={LABEL}>Trim</span><input className={INPUT} value={f.trim} maxLength={60} onChange={(e) => set("trim", e.target.value)} /></label>
+                      <label><span className={LABEL}>Badge</span><input className={INPUT} value={f.badge} maxLength={30} onChange={(e) => set("badge", e.target.value)} /></label>
+                      <label><span className={LABEL}>Colour</span><input className={INPUT} value={f.color} maxLength={60} onChange={(e) => set("color", e.target.value)} /></label>
+                    </div>
+                  </Group>
 
-          <div><span className={LABEL}>Tags</span><TagPicker selected={f.tags} onChange={(t) => set("tags", t)} /></div>
+                  <Group title="Company" hint="optional">
+                    <div><span className={LABEL}>Transport company</span>
+                      <CompanyPicker value={f.companyId} onChange={(id) => set("companyId", id)} /></div>
+                  </Group>
+                </>
+              )}
 
-          <div className="flex gap-2 border-t border-zinc-800 pt-4">
-            <button type="button" onClick={save} disabled={busy}
-              className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-indigo-500 disabled:opacity-50">
-              {busy ? "Saving…" : "Save changes"}
-            </button>
-            <Btn onClick={() => { setF(initial); setView(null); }}>Cancel</Btn>
+              <Group title="Tags" hint="shown on the spot and in search">
+                <TagPicker selected={f.tags} onChange={(t) => set("tags", t)} />
+              </Group>
+            </div>
+
+            <footer className="flex flex-wrap items-center gap-3 border-t border-zinc-800 bg-zinc-900 px-5 py-3">
+              <p role="status" aria-live="polite" className={`min-w-0 flex-1 text-xs ${msg ? (msg.ok ? "text-emerald-400" : "text-red-400") : "text-zinc-500"}`}>
+                {msg ? `${msg.ok ? "✓ " : "✗ "}${msg.text}` : dirty ? "You have unsaved changes." : "No changes yet."}
+              </p>
+              <button type="button" onClick={closeEdit}
+                className="rounded-lg border border-zinc-700 px-4 py-2 text-sm font-medium text-zinc-200 transition-colors hover:bg-zinc-800 focus-visible:ring-2 focus-visible:ring-indigo-500/60">Cancel</button>
+              <button type="button" onClick={save} disabled={busy || !dirty}
+                className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 focus-visible:ring-2 focus-visible:ring-indigo-300 disabled:cursor-not-allowed disabled:opacity-40">
+                {busy ? "Saving…" : "Save changes"}
+              </button>
+            </footer>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
 
       {/* Delete */}
