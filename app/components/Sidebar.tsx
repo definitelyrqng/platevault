@@ -66,7 +66,10 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
   );
 }
 
+// only countries people can actually upload to (the rest are still reachable via "All countries & stats")
+const SUPPORTED = new Set(["albania", "austria", "belgium", "bosnia", "bulgaria", "croatia", "czech", "germany"]);
 const COUNTRY_LIST = Object.entries(COUNTRY_META)
+  .filter(([key]) => SUPPORTED.has(key))
   .map(([key, m]) => ({ key, ...m }))
   .sort((a, b) => a.name.localeCompare(b.name));
 
