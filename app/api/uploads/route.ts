@@ -141,7 +141,7 @@ export async function POST(req: Request) {
           userId:  existingSpot.userId,
           type:    "MULTISPOT",
           title:   plateText + " was spotted again!",
-          message: "@" + user.username + " also spotted " + plateText + " in " + country.charAt(0).toUpperCase() + country.slice(1) + ".",
+          message: "@" + user.username + " also spotted " + plateText + ".",
           url:     "/spot/" + upload.numericId,
         },
       });

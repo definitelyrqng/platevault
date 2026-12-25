@@ -669,7 +669,7 @@ All {upload.model} {platformOf(upload.generation)}
               </span>
             </div>
             <p className="text-sm text-zinc-400 mb-5">
-              <span className="font-mono font-bold text-indigo-200">{upload.plateText}</span> has been spotted {otherSightings.length + 1} times in {meta.name} by the community.
+              <span className="font-mono font-bold text-indigo-200">{upload.plateText}</span> has been spotted {otherSightings.length + 1} times by the community.
             </p>
             <div className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-4">
               {otherSightings.map((s) => (
