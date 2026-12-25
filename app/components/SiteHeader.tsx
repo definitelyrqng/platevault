@@ -94,7 +94,7 @@ export default function SiteHeader() {
           const nr = await fetch("/api/notifications?unread=true");
           if (nr.ok) {
             const nd = await nr.json();
-            setUnread((nd.notifications ?? []).length);
+            setUnread(nd.unreadCount ?? (nd.notifications ?? []).length);
           }
         }
       } catch {
