@@ -338,8 +338,8 @@ export const PLATE_ART: Record<string, PlateArt> = {
   // ── Belgium: red plates. Euroband at the left; single row has the emblem / dash / DIV stamp as one seal between the first character and the rest ──
   "belgium:single-dash": { src: "/plates/belgium/regular-single.png", w: 1266, h: 261, rows: [{ y0: 31, y1: 229, x0: 143, x1: 1245, slots: 2, seal: true, gap: 0.08 }], split: "be-seal", seal: "/plates/belgium/seal.png", sealAspect: 60 / 184, sealH: 0.93, textColor: "#a3252b", tracking: 0.07, fill: 0.88, condense: 0.8 },
   "belgium:single-no-dash": { src: "/plates/belgium/regular-single.png", w: 1266, h: 261, rows: [{ y0: 31, y1: 229, x0: 143, x1: 1245, slots: 1 }], split: "whole", textColor: "#a3252b", tracking: 0.07, fill: 0.88, condense: 0.8 },
-  "belgium:two-line": { src: "/plates/belgium/regular-two.png", w: 1000, h: 600, rows: [{ y0: 40, y1: 300, x0: 70, x1: 930, slots: 1 }, { y0: 304, y1: 564, x0: 190, x1: 840, slots: 1, align: "right" }], split: "be-two", textColor: "#a3252b", tracking: 0.05, fill: 0.84, condense: 0.8 },
-  "belgium:two-line-us": { src: "/plates/belgium/regular-two.png", w: 1000, h: 600, rows: [{ y0: 40, y1: 300, x0: 70, x1: 930, slots: 1 }, { y0: 304, y1: 564, x0: 190, x1: 840, slots: 1, align: "right" }], split: "be-two", textColor: "#a3252b", tracking: 0.05, fill: 0.84, condense: 0.8 },
+  "belgium:two-line": { src: "/plates/belgium/regular-two.png", w: 1000, h: 714, rows: [{ y0: 55, y1: 352, x0: 80, x1: 930, slots: 2, seal: true, gap: 0.06 }, { y0: 398, y1: 688, x0: 190, x1: 930, slots: 1, align: "right" }], split: "be-two", seal: "/plates/belgium/seal.png", sealAspect: 60 / 184, sealH: 0.93, textColor: "#a3252b", tracking: 0.05, fill: 0.84, condense: 0.8 },
+  "belgium:two-line-us": { src: "/plates/belgium/regular-two.png", w: 1000, h: 714, rows: [{ y0: 55, y1: 352, x0: 80, x1: 930, slots: 2, seal: true, gap: 0.06 }, { y0: 398, y1: 688, x0: 190, x1: 930, slots: 1, align: "right" }], split: "be-two", seal: "/plates/belgium/seal.png", sealAspect: 60 / 184, sealH: 0.93, textColor: "#a3252b", tracking: 0.05, fill: 0.84, condense: 0.8 },
   "belgium:agricultural": { src: "/plates/belgium/agricultural-single.png", w: 1266, h: 261, rows: [{ y0: 31, y1: 229, x0: 143, x1: 1245, slots: 1 }], split: "whole", textColor: "#f4f4f4", tracking: 0.12, fill: 0.7 },
   // ── Belgium: military plates (digits only) - flag strip at x218–278, lettering to its right ──
   "belgium:military-single": { src: "/plates/belgium/military-single.png", w: 1040, h: 241, rows: [{ y0: 30, y1: 210, x0: 300, x1: 950, slots: 1 }], split: "whole" },
@@ -674,12 +674,12 @@ function splitText(rule: SplitRule, text: string): string[] | null {
   if (rule === "be-seal" || rule === "be-two") {                                         // Belgian: 1-ABC-123 → 1 | ABC-123   (two rows: 1-ABC | 123)
     const t = text.trim().toUpperCase();
     const m = t.match(/^(\d)-?([A-Z]{3})-?(\d{3})$/);
-    if (m) return rule === "be-seal" ? [m[1], `${m[2]}-${m[3]}`] : [`${m[1]}-${m[2]}`, m[3]];
+    if (m) return rule === "be-seal" ? [m[1], `${m[2]}-${m[3]}`] : [m[1], m[2], m[3]];
     const g = t.match(/^([A-Z0-9])-(.+)$/);                                               // O-ABC-123, T-AAA, Z-AAA …
     if (!g) return null;
     if (rule === "be-seal") return [g[1], g[2]];
     const parts = g[2].match(/^([A-Z]+)-?(\d+)$/);
-    return parts ? [`${g[1]}-${parts[1]}`, parts[2]] : null;
+    return parts ? [g[1], parts[1], parts[2]] : null;
   }
   if (rule === "hr-three") {                                                            // ZG 9619 GU → ZG | 9619 | GU  (motorcycle: region, digits, letters)
     const t = text.trim().split(" ");
