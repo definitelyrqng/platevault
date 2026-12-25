@@ -3,6 +3,7 @@
 import { useState, useCallback, useMemo, useRef, useEffect } from "react";
 import DescriptionField, { locationOf } from "@/app/components/DescriptionField";
 import { useRouter } from "next/navigation";
+import { prepareImage } from "@/app/lib/prepareImage";
 import { generateReactHelpers } from "@uploadthing/react";
 import type { OurFileRouter } from "@/app/lib/uploadthing";
 import CarDetailsFields from "@/app/upload/CarDetailsFields";
@@ -35,7 +36,7 @@ import {
 
 const { useUploadThing } = generateReactHelpers<OurFileRouter>();
 
-const MAX_SIZE_MB = 8;
+const MAX_SIZE_MB = 25;   // the photo is shrunk in the browser before upload (see prepareImage)
 const ALLOWED_TYPES = ["image/jpeg", "image/png"];
 
 function validateFile(f: File): string | null {
@@ -398,6 +399,7 @@ export default function GermanyUploadPage() {
     const err = validateFile(f);
     if (err) { setFileError(err); setFile(null); setPreview(null); return; }
     setFile(f);
+    void prepareImage(f);   // start shrinking now so it is ready when Upload is pressed
     setPreview(URL.createObjectURL(f));
   }
 
@@ -417,7 +419,9 @@ export default function GermanyUploadPage() {
     setStatus("uploading");
     setErrorMsg("");
     try {
-      const uploaded = await startUpload([file]);
+      const prepared = await prepareImage(file);
+      if (prepared.size > 8 * 1024 * 1024) throw new Error("This photo is still over 8 MB after shrinking - please pick a smaller one.");
+      const uploaded = await startUpload([prepared]);
       if (!uploaded || !uploaded[0]?.ufsUrl) throw new Error("Image upload failed.");
       const imageUrl = uploaded[0].ufsUrl;
       setStatus("saving");
