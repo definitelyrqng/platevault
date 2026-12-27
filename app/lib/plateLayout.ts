@@ -336,8 +336,8 @@ export const PLATE_ART: Record<string, PlateArt> = {
   "bosnia:single-no-euroband": { src: "/plates/bosnia/y1998-single.png", w: 1024, h: 196, rows: [{ y0: 10, y1: 186, x0: 72, x1: 952, slots: 1 }], split: "whole", font: "ba", fill: 0.88, fillWidth: true },
   "bosnia:two-line-no-euroband": { src: "/plates/bosnia/y1998-two.png", w: 1024, h: 620, rows: [{ y0: 40, y1: 318, x0: 80, x1: 944, slots: 1, align: "left" }, { y0: 302, y1: 580, x0: 80, x1: 944, slots: 1, align: "left" }], split: "ba-two", font: "ba", fill: 0.8, fillWidth: true, maxTrack: 0.08 },
   // ── Belgium: red plates. Euroband at the left; single row has the emblem / dash / DIV stamp as one seal between the first character and the rest ──
-  "belgium:single-dash": { src: "/plates/belgium/regular-single.png", w: 1266, h: 261, rows: [{ y0: 31, y1: 229, x0: 143, x1: 1245, slots: 2, seal: true, gap: 0.08 }], split: "be-seal", seal: "/plates/belgium/seal.png", sealAspect: 60 / 184, sealH: 0.93, textColor: "#a3252b", tracking: 0.07, fill: 0.88, condense: 0.8 },
-  "belgium:single-no-dash": { src: "/plates/belgium/regular-single.png", w: 1266, h: 261, rows: [{ y0: 31, y1: 229, x0: 143, x1: 1245, slots: 1 }], split: "whole", textColor: "#a3252b", tracking: 0.07, fill: 0.88, condense: 0.8 },
+  "belgium:single-dash": { src: "/plates/belgium/regular-single.png", w: 1266, h: 261, rows: [{ y0: 31, y1: 229, x0: 143, x1: 1245, slots: 2, seal: true, gap: 0.08 }], split: "be-seal", seal: "/plates/belgium/seal.png", sealAspect: 60 / 184, sealH: 0.93, font: "dd", textColor: "#a3252b", tracking: 0.05, fill: 0.9, condense: 0.92, thin: -0.04 },
+  "belgium:single-no-dash": { src: "/plates/belgium/regular-single.png", w: 1266, h: 261, rows: [{ y0: 31, y1: 229, x0: 143, x1: 1245, slots: 1 }], split: "whole", font: "dd", textColor: "#a3252b", tracking: 0.05, fill: 0.9, condense: 0.92, thin: -0.04 },
   "belgium:two-line": { src: "/plates/belgium/regular-two.png", w: 1000, h: 714, rows: [{ y0: 55, y1: 352, x0: 80, x1: 930, slots: 2, seal: true, gap: 0.06 }, { y0: 398, y1: 688, x0: 190, x1: 930, slots: 1, align: "right" }], split: "be-two", seal: "/plates/belgium/seal.png", sealAspect: 60 / 184, sealH: 0.93, textColor: "#a3252b", tracking: 0.05, fill: 0.84, condense: 0.8 },
   "belgium:two-line-us": { src: "/plates/belgium/regular-two.png", w: 1000, h: 714, rows: [{ y0: 55, y1: 352, x0: 80, x1: 930, slots: 2, seal: true, gap: 0.06 }, { y0: 398, y1: 688, x0: 190, x1: 930, slots: 1, align: "right" }], split: "be-two", seal: "/plates/belgium/seal.png", sealAspect: 60 / 184, sealH: 0.93, textColor: "#a3252b", tracking: 0.05, fill: 0.84, condense: 0.8 },
   "belgium:agricultural": { src: "/plates/belgium/agricultural-single.png", w: 1266, h: 261, rows: [{ y0: 31, y1: 229, x0: 143, x1: 1245, slots: 1 }], split: "whole", textColor: "#f4f4f4", tracking: 0.12, fill: 0.7 },
@@ -855,7 +855,9 @@ export function plateLayout(country: string, rawText: string, height: number, pl
 
     // Pieces per row. Text that doesn't match the plate's pattern goes, whole,
     // into the tallest row (no seal).
-    const pieces = splitText(art.split, printed);
+    let pieces = splitText(art.split, printed);
+    // Austrian plates always leave a gap between letters and digits: FK90 -> FK 90
+    if (key === "austria" && pieces && pieces.length === 2 && (art.split === "at-seal" || art.split === "at-two")) pieces = [pieces[0], pieces[1].replace(/([A-Z])(\d)/g, "$1 $2").replace(/(\d)([A-Z])/g, "$1 $2")];
     const totalSlots = art.rows.reduce((n, r) => n + r.slots, 0);
     let rows: { row: ArtRow; texts: string[] }[];
     if (pieces && pieces.length === totalSlots) {
