@@ -61,6 +61,8 @@ export function glyphKeys47(s: string): string[] {
  */
 export type ArtRow = {
   y0: number; y1: number; x0: number; x1: number; slots: number;
+  /** Letter spacing of this row only (default: the plate's tracking). */
+  tracking?: number;
   seal?: boolean | "left" | "right";
   /** Gap beside the seal as a fraction of the row height (default SEAL_GAP) - smaller on narrow rows. */
   gap?: number;
@@ -310,8 +312,8 @@ export const PLATE_ART: Record<string, PlateArt> = {
   "croatia:military": { src: "/plates/croatia/military-single.png", w: 1659, h: 393, rows: [{ y0: 74, y1: 321, x0: 90, x1: 524, slots: 1 }, { y0: 74, y1: 321, x0: 714, x1: 1600, slots: 1, align: "left" }], split: "seal", font: "dd", fill: 0.9, condense: 0.9, tracking: 0.03, thin: -0.02 },
   "croatia:export": { src: "/plates/croatia/export-single.png", w: 1659, h: 393, rows: [{ y0: 74, y1: 321, x0: 90, x1: 524, slots: 1 }, { y0: 74, y1: 321, x0: 714, x1: 1600, slots: 1, align: "left" }], split: "seal", font: "dd", fill: 0.9, condense: 0.9, tracking: 0.03, thin: -0.02, textColor: "#f5d928" },
   // no euroband: the same plate, region centred on the left of the coat of arms
-  "croatia:single-line": { src: "/plates/croatia/standard-single-noband.png", w: 1659, h: 393, rows: [{ y0: 74, y1: 321, x0: 180, x1: 524, slots: 1 }, { y0: 74, y1: 321, x0: 714, x1: 1600, slots: 1, align: "left" }], split: "seal", font: "dd", fill: 0.9, condense: 0.92, tracking: 0.15, thin: -0.012, dots: true },
-  "croatia:single-line-euroband": { src: "/plates/croatia/standard-single.png", w: 1659, h: 393, rows: [{ y0: 74, y1: 321, x0: 216, x1: 540, slots: 1 }, { y0: 74, y1: 321, x0: 714, x1: 1600, slots: 1, align: "left" }], split: "seal", font: "dd", fill: 0.9, condense: 0.92, tracking: 0.18, thin: -0.012, dots: true },
+  "croatia:single-line": { src: "/plates/croatia/standard-single-noband.png", w: 1659, h: 393, rows: [{ y0: 74, y1: 321, x0: 192, x1: 548, slots: 1, tracking: 0.08, align: "left" }, { y0: 74, y1: 321, x0: 705, x1: 1600, slots: 1, tracking: 0.12, align: "left" }], split: "seal", font: "dd", fill: 0.95, condense: 0.84, tracking: 0.08, thin: -0.018, dots: true },
+  "croatia:single-line-euroband": { src: "/plates/croatia/standard-single.png", w: 1659, h: 393, rows: [{ y0: 74, y1: 321, x0: 226, x1: 548, slots: 1, tracking: 0.08, align: "left" }, { y0: 74, y1: 321, x0: 705, x1: 1600, slots: 1, tracking: 0.12, align: "left" }], split: "seal", font: "dd", fill: 0.95, condense: 0.84, tracking: 0.08, thin: -0.018, dots: true },
   // ── Bulgaria: standard plate (euroband, black frame). FE-Schrift for now - the real lettering has its own shapes. ──
   // two rows: letters (region + final letters) above, digits below, both right of the small euroband
   "bulgaria:two-line-euroband": { src: "/plates/bulgaria/standard-two.png", w: 1024, h: 660, rows: [{ y0: 42, y1: 300, x0: 196, x1: 1000, slots: 1 }, { y0: 347, y1: 605, x0: 196, x1: 1000, slots: 1 }], font: "bg", split: "bg-two", fill: 0.92 },
@@ -882,7 +884,7 @@ export function plateLayout(country: string, rawText: string, height: number, pl
       const sealD = !mode ? 0 : stateSrc ? sealH * sealAspect(stateSrc) : art.sealAspect ? sealH * art.sealAspect : rowH * SEAL_DIAMETER;
       const gap = mode ? rowH * (row.gap ?? SEAL_GAP) : 0;
       const gaps = mode === "between" ? 2 : mode === "left" || mode === "right" ? 1 : 0;   // gaps touching the seal
-      const ems = texts.map((t) => textWidthEm(art.dots ? t.replace(/-/g, "·") : t, rowFont, art.condense ?? (rowFont === "dd" ? 1 : CONDENSE)) + (art.tracking ?? 0) * [...t].length + (art.space !== undefined && rowFont === "fe" ? [...t].filter((c) => c === " ").length * (art.space - 0.5) * (art.condense ?? CONDENSE) : 0));
+      const ems = texts.map((t) => textWidthEm(art.dots ? t.replace(/-/g, "·") : t, rowFont, art.condense ?? (rowFont === "dd" ? 1 : CONDENSE)) + (row.tracking ?? art.tracking ?? 0) * [...t].length + (art.space !== undefined && rowFont === "fe" ? [...t].filter((c) => c === " ").length * (art.space - 0.5) * (art.condense ?? CONDENSE) : 0));
       return { row, texts, rowH, mode, sealD, sealH, gap, gaps, ems, rowFont, rowCap, avail: (row.x1 - row.x0) * s };
     });
     const fit = (l: (typeof lines)[number]) => Math.min((l.rowH * (art.fill ?? 0.72)) / l.rowCap, (l.avail - l.sealD - l.gaps * l.gap) / Math.max(l.ems.reduce((x, y) => x + y, 0), 0.5));
@@ -918,7 +920,7 @@ export function plateLayout(country: string, rawText: string, height: number, pl
       }
       l.texts.forEach((text, i) => {
         // Belgian lettering has no slashed zero: use the plain O
-        runs.push({ text: key === "belgium" ? text.replace(/0/g, "O") : art.dots ? text.replace(/-/g, "·") : text, x0: x, x1: x + widths[i], align: "left", fontSize: fs, centerY, tracking: (art.tracking ?? 0) + fillTrack, condense: art.condense ?? (l.rowFont === "dd" ? 1 : undefined), thin: art.thin, space: art.space, ...(l.rowFont !== font ? { font: l.rowFont } : {}), ...(l.rowFont === "dd" ? { capTop: -DD_CAP_HEIGHT, capBottom: 0 } : {}) });
+        runs.push({ text: key === "belgium" ? text.replace(/0/g, "O") : art.dots ? text.replace(/-/g, "·") : text, x0: x, x1: x + widths[i], align: "left", fontSize: fs, centerY, tracking: (l.row.tracking ?? art.tracking ?? 0) + fillTrack, condense: art.condense ?? (l.rowFont === "dd" ? 1 : undefined), thin: art.thin, space: art.space, ...(l.rowFont !== font ? { font: l.rowFont } : {}), ...(l.rowFont === "dd" ? { capTop: -DD_CAP_HEIGHT, capBottom: 0 } : {}) });
         x += widths[i];
         if (l.mode === "right" && i === l.texts.length - 1) {                 // text then ●
           seals.push({ cx: x + l.gap + l.sealD / 2, cy: centerY, d: l.sealD, h: l.sealH || undefined, src: stateSrc ?? undefined });
